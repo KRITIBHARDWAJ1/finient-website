@@ -6,7 +6,7 @@
 //   npm run check:copy            scan the default folders
 //   node scripts/check-copy.mjs path/to/file-or-folder ...
 //
-// From T2 the same rules also run over Sanity content.
+// Content files live under src/content/ (no CMS), so the default scan covers them.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";

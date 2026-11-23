@@ -2,7 +2,7 @@
 
 Website for **Finient Growth Advisory LLP**: CFO services, capital advisory, compliance, SME IPO readiness, equity fundraising support and US tax outsourcing.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Sanity CMS (from T2) · GitHub · Vercel
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GitHub · Vercel. **No CMS:** content is maintained in typed TypeScript files under `src/content/` (from T2).
 
 **Status:** T1 Project foundation. The site shows a holding page and is `noindex` until launch.
 
@@ -36,6 +36,7 @@ docs/                project documents and the client brief (source of truth)
 public/images/brand/ supplied logo files — do not edit
 scripts/             copy check and its rules
 src/app/             routes, layout, global styles, icons
+src/content/         typed content files (from T2; no CMS)
 src/lib/             shared constants (brand.ts) and helpers (format/inr.ts)
 tests/               unit tests
 .github/             CI workflow and PR template

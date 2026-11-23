@@ -12,6 +12,8 @@
 >
 > Every other task boundary was re-planned during reconstruction and may differ from the original.
 
+> **Revised 2026-11-23: no-CMS architecture.** T2 changed from "Sanity setup" to "Content model and content files", T13 and T14 were updated, and §5 (complimentary content handling) was added. See `technical-decisions.md` TD-01, TD-02 and TD-16.
+
 ---
 
 ## 1. How we work
@@ -27,8 +29,8 @@
 
 | # | Task | Main requirement IDs | Depends on client input |
 |---|---|---|---|
-| T1 | **Project foundation:** repo, Next 16 + TS + Tailwind v4, brand tokens, fonts (temporary), logo assets in `public/images/brand`, CLAUDE.md, CI (typecheck/lint/test/build), banned-words test, `.env.example`, noindex, Vercel preview — *built locally 2026-11-23, all checks green; awaiting commit, first CI run and preview* | NFR-02/03/04/06, BRD-01/02, GEN-06/11/15/16/17/18 | Repo/Vercel ownership (E9) |
-| T2 | **Sanity setup:** project and dataset, Studio at `/studio`, schemas (site settings, stats, service, industry, person, FAQ, lender, download, legal page), validation rules, webhook revalidation, draft preview, editor roles with 2FA | TECH-01/08/09, PRF-01, GEN-20, SEO-02 | Sanity account owner (E9) |
+| T1 | **Project foundation:** repo, Next 16 + TS + Tailwind v4, brand tokens, fonts (temporary), logo assets in `public/images/brand`, CLAUDE.md, CI (typecheck/lint/test/build), banned-words test, `.env.example`, noindex, Vercel preview — *built 2026-11-23; merged to `main` via PR #1; Vercel preview still to be set up* | NFR-02/03/04/06, BRD-01/02, GEN-06/11/15/16/17/18 | Repo/Vercel ownership (E9) |
+| T2 | **Content model and content files (no CMS):** `src/content/` structure and shared types; typed pending marker and placeholder component; `npm run check:pending`; `tests/content.test.ts` validation (SEO lengths, testimonial consent and length, `asOf` dates, logo permissions, chart notes); site-settings and stats files with **placeholders only**. No external services, no new dependencies | TECH-01 (revised, D12 pending), PRF-01, GEN-20, SEO-02, NFR-05 | None to start; real values arrive via `pending-data.md` |
 | T3 | **Site shell:** root layout, desktop header with mega-menu, mobile header, sticky bottom bar, WhatsApp button, footer with legal block, 404 page | NAV-01…09, LEG-01/02, LEAD-02, GEN-01/18 | Contact details (D6), LLPIN/GSTIN/address (D4), WhatsApp number |
 | T4 | **Design system components:** buttons, section bands, placeholder component, tables (mobile-safe), step lists, FAQ accordion with FAQPage schema, note box, tabs, cards | NFR-01, NFR-05, GEN-07, SVC-03 | Fonts (D2) |
 | T5 | **Service page template + six service pages** (copy applied page by page from here) | SVC-01…03, CFO-*, CAP-*, CMP-*, IPO-*, FUN-01…04, US-* | Section A of `pending-data.md` |
@@ -39,8 +41,8 @@
 | T10 | **Homepage:** 14 bands, sample MIS hero card, trust counters (server-rendered) | HOME-01…18, FEAT-01 | Numbers (B1–B5) |
 | T11 | **Sample MIS showcase:** `/sample-mis` with ECharts, views, industry/month switch, before/after slider, gated Excel/PDF pack | MIS-01…18, MIS-20/21, DL-01 (MIS pack) | Demo company + dataset + pack (F1–F5) |
 | T12 | **SEO:** metadata per page, JSON-LD (Organization, FinancialService, Service, FAQPage, Person, BreadcrumbList), sitemap, robots, canonical, OG images, redirects from finientcapital.com | SEO-01…05, SEO-07, TECH-10 | Domain + old URL list (A9), GBP (E5) |
-| T13 | **Analytics, consent and QA:** GTM/GA4/Clarity behind consent, conversion events, accessibility (axe), performance (LCP < 2.5 s mobile), link check, copy check over CMS content | TECH-03…07, TECH-06, MIS-18, NFR-01, REF-02 | Google accounts (E4) |
-| T14 | **Launch:** client content sign-off, legal and ICAI sign-offs, DNS, flip noindex → index, production checks, backups scheduled | PH-01, NFR-06, LEG-12/14, TECH-08 | ICAI (C7), legal (D8), domain (A9) |
+| T13 | **Analytics, consent and QA:** GTM/GA4/Clarity behind consent, conversion events, accessibility (axe), performance (LCP < 2.5 s mobile), link check, copy check over all content files | TECH-03…07, TECH-06, MIS-18, NFR-01, REF-02 | Google accounts (E4) |
+| T14 | **Launch:** client content sign-off, legal and ICAI sign-offs, DNS, flip noindex → index, production checks, zero P0 pending values (`check:pending`); **handover:** `docs/content-updates.md` (how a request becomes a live change), production go-live date recorded as the start of the complimentary handling period (§5) | PH-01, NFR-06, LEG-12/14, TECH-08 | ICAI (C7), legal (D8), domain (A9), handling terms (D12, I1–I7) |
 
 **Launch blockers** (cannot go live without): LEG-10 fee policy, LEG-12 ICAI confirmation, D8 legal review, D4 legal identifiers, B11 lender list, E1 CRM.
 
@@ -69,7 +71,29 @@
 - Regional-language loan pages (FEAT-10)
 - Automatic Tally-export reading (MIS-28)
 
-## 5. Definition of done (every task)
+## 5. Post-launch: complimentary content handling (3 months)
+
+The developer has made an **independent commitment** to handle routine content updates free of charge for **three months starting from the production go-live date**. The site has no CMS, so the client's team does not edit content directly (TD-01, TD-16).
+
+**Not yet agreed in writing.** Everything below is a draft until the client confirms it (`pending-data.md` D12 and I1–I7):
+
+| Item | Draft | Status |
+|---|---|---|
+| Start | Production go-live date (recorded at T14) | To confirm |
+| Scope: included | Routine updates to existing content: text, numbers and their "as of" dates, FAQs, team entries, lender list, testimonials and case studies (with consent on file), compliance due dates, sample MIS demo data, downloadable files, and legal text already approved by the client's legal advisor | To agree |
+| Scope: excluded | New pages, new features or tools, design changes, Phase 2 and Phase 3 development, content writing from scratch | To agree |
+| Request channel | [to agree] | Pending (I2) |
+| Client approver | [named person(s) at the client] | Pending (I1) |
+| Turnaround: standard | [X working days] | Pending (I6) |
+| Turnaround: compliance deadline extensions (CALC-15) | [faster than standard] | Pending (I6, I3) |
+| After 3 months | [paid arrangement, per-request, or handover] | Pending (I4) |
+
+**Points to raise with the client:**
+- Phase 2 (weeks 7–12) build work runs during the handling period. Handling covers content updates only, not Phase 2 development.
+- The brief plans Insights at two articles a month for six months (SEO-08). That runs past a three-month window, so the arrangement for the later months must be agreed.
+- Compliance calendar safeguard (CALC-15): the tool shows "last reviewed on [date]" and hides itself automatically if the dates have not been reviewed within an agreed period, so stale dates are never shown after the handling period ends.
+
+## 6. Definition of done (every task)
 
 1. Requirement IDs listed in the PR, and checklist statuses updated.
 2. `npm run check` passes locally, and CI is green.

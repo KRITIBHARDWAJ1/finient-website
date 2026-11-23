@@ -25,12 +25,21 @@ A finance partner's website for Indian promoter-led businesses (≈ ₹5–500 C
 ## Source of truth
 
 `docs/content-brief.pdf`: "Finient Growth Advisory — Website Content Brief", 17 Nov 2026, Bhavik Doshi, 47 pages.
-Copy in the brief is final unless it is in `[square brackets]`, which marks client data still to come. Those values are built as visible, CMS-editable placeholders and are **never invented** (see `pending-data.md`).
+Copy in the brief is final unless it is in `[square brackets]`, which marks client data still to come. Those values are built as visible placeholders in the typed content files and are **never invented** (see `pending-data.md`).
 
-## Agreed stack
+## Stack (revised 2026-11-23)
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Sanity CMS · GitHub · Vercel.
-The brief (p.39) suggests WordPress or Webflow. The client approved Next.js + Sanity **in discussions**, and it is recorded as decided (TECH-02, TD-01). **Written confirmation has not been received yet** (`pending-data.md` D11).
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GitHub · Vercel. **No CMS of any kind** and no content database.
+- Content is maintained in typed TypeScript files under `src/content/` (TD-01, TD-02).
+- The brief (p.39) suggests WordPress or Webflow. An earlier plan for Next.js + Sanity was agreed in discussions but never confirmed in writing and never built.
+- **Written confirmation of the no-CMS architecture has not been received yet** (`pending-data.md` D11).
+
+## Content updates and handling
+
+- The client's team does not edit the site directly. Content changes are made in code on the client's request, shown on a pull-request preview, confirmed by the client's approver, then merged and deployed (TD-16).
+- This departs from three brief requirements: TECH-01, CALC-15 and MIS-14. They stay marked **client written acceptance pending** (`pending-data.md` D12) and are not treated as completed or approved.
+- **Complimentary handling:** the developer has made an independent commitment to handle routine content updates free of charge for **three months from the production go-live date**.
+- **Still to be agreed in writing:** scope, response times, request channel, the client's approver, and the arrangement after three months (`pending-data.md` I1–I7; draft in `development-roadmap.md` §5).
 
 ## Repository
 
@@ -73,6 +82,8 @@ The brief (p.39) suggests WordPress or Webflow. The client approved Next.js + Sa
 5. Work on feature branches; `main` is protected (NFR-03). No secrets in Git (NFR-02).
 6. The site stays `noindex` until launch (NFR-06).
 7. Commit early and push. The 2026-11-23 loss happened because work existed in only one uncommitted folder.
+8. **No CMS.** Content goes in typed files under `src/content/`. Do not add CMS, database or headless-content packages (TD-01, TD-15).
+9. **Client branding only** (TD-18). The public website carries the client's approved company name, logo and colours, as the brief requires. Never add the developer's business name, any unrelated company name, the developer's personal name or independent business identity, or an invented alternative brand, anywhere in website content (copy, headings, metadata, footer, branding, placeholders or sample content).
 
 ## Location
 

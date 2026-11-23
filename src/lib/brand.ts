@@ -3,8 +3,9 @@
  *
  * Only values the brief states as final live here. Anything still in
  * [square brackets] in the brief (phone, address, LLPIN, GSTIN, numbers,
- * people) is NOT stored here and must never be invented. Those values move
- * to Sanity `siteSettings` in T2 and are tracked in docs/pending-data.md.
+ * people) is NOT stored here and must never be invented. Those values go
+ * into the typed content files under src/content/ (T2; no CMS) and are
+ * tracked in docs/pending-data.md.
  */
 
 /** GEN-01 / LEG-13: exact legal name. Never present Finient as a CA firm. */

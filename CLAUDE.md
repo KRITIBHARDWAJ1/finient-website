@@ -15,8 +15,11 @@
 4. **Logos**: only the supplied files in `public/images/brand/`, never redrawn or edited. Each PNG has a solid white or navy background; place it on exactly that colour (TD-12).
 5. **Indian formatting**: use `src/lib/format/inr.ts` (₹12,50,000 · ₹25 lakh · ₹1.25 Cr · FY 2026-27).
 6. **No new dependencies** without a recorded decision in `technical-decisions.md`. Don't hand-edit `package-lock.json`.
-7. **No personal data in Sanity**. Leads go to the CRM (TD-02, TD-05).
+7. **No personal data in the repository.** Leads go to the CRM. Testimonials store only the published text, consent date and consent reference (TD-05).
 8. The site stays `noindex` until launch (NFR-06).
+9. **No CMS.** Content lives in typed files under `src/content/` (TD-01, TD-02). Don't add Sanity, Payload, WordPress, any headless CMS, a content database, or their packages.
+10. **Client branding only (TD-18).** The website keeps the client's approved name, logo and colours as the brief requires. Never add the developer's business name, any unrelated company name, the developer's personal name or independent business identity, or an invented alternative brand to copy, headings, metadata, footer, branding, placeholders or sample content. The fictional demo company name for the sample MIS comes from the client (F1).
+11. **Client-acceptance items:** TECH-01, CALC-15 and MIS-14 stay marked "client written acceptance pending (D12)". Never mark them completed or approved without the written acceptance on file.
 
 ## Workflow
 

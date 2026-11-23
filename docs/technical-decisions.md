@@ -4,23 +4,39 @@
 > The original `technical-decisions.md` (created 2026-11-23) was lost when the duplicate folder `Desktop\finient-website` was permanently deleted. This version was rebuilt on 2026-11-23 from the brief, the recovered `requirements-checklist.md` v1.0, and the architecture agreed in the planning sessions.
 > **Numbering:** the recovered checklist refers to **TD-01** (stack) and **TD-11** (business-loan range rule), and both keep those numbers here. The other TD numbers were reassigned during reconstruction and may not match the lost original.
 
-**Status values:** Decided · Proposed (needs sign-off) · Open (waiting on client)
+**Status values:** Decided · Proposed (needs sign-off) · Open (waiting on client) · Superseded (kept for history)
+
+> **Architecture change, 2026-11-23: no CMS.** The project no longer uses Sanity or any other CMS. All content is maintained in typed TypeScript files under `src/content/`. TD-01, TD-02, TD-04, TD-05, TD-08, TD-10 and TD-15 were revised; TD-16, TD-17 and TD-18 were added. The earlier Sanity-based versions of TD-01 and TD-02 are kept below, marked **Superseded**, so the history stays readable.
 
 ---
 
-## TD-01 — Stack: Next.js 16 + Sanity instead of WordPress/Webflow — **Decided** (approved by the client in discussions; written confirmation pending, D11)
+## TD-01 — Stack: Next.js 16, no CMS — **Decided** (written client confirmation pending, D11)
 
-- **Context:** the brief (p.39) suggests WordPress or Webflow. Its real requirement is that Finient staff edit text, case studies, articles and compliance dates without a developer (TECH-01).
-- **Decision:** Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · Sanity CMS · GitHub · Vercel.
-- **Why:** the calculators, the interactive sample MIS and the projection playground are custom interactive tools, which a page builder handles poorly. Sanity meets the "editable without a developer" requirement.
-- **Follow-up:** file the client's written approval in `docs/` (TECH-02, `pending-data.md` D11).
+- **Context:** the brief (p.39) suggests WordPress or Webflow, and requires that the client's team edit text, case studies, articles and compliance dates without a developer (TECH-01).
+- **Decision (2026-11-23):** Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · GitHub · Vercel. **No CMS of any kind** (no Sanity, Payload, WordPress or other headless CMS) and no content database. Content lives in typed TypeScript files under `src/content/` (TD-02).
+- **Consequence:** the client's team does not edit the site themselves. Content changes are made in code on the client's request (TD-16). This departs from three brief requirements (TECH-01, CALC-15, MIS-14), which need the client's written acceptance (`pending-data.md` D12).
+- **Follow-up:** file the client's written confirmation of this architecture in `docs/` (TECH-02, D11).
 
-## TD-02 — Sanity holds content; code holds logic — **Decided**
+> **Superseded (2026-11-23) — previous TD-01:** "Stack: Next.js 16 + Sanity instead of WordPress/Webflow. Decision: Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Sanity CMS · GitHub · Vercel. Why: the custom tools suit a code-based site; Sanity meets the 'editable without a developer' requirement." Next.js + Sanity had been agreed with the client in discussions; no written confirmation was received before the change. No Sanity packages were installed and no Sanity integration was built.
 
-- **In Sanity:** site settings (contact, NAP, LLPIN, GSTIN, hours, tagline); published numbers with value, "as of" date and source (PRF-01); services; industries; people; case studies; testimonials (consent flag required); FAQs; lenders (logo-permission flag); downloads; compliance due dates (owner and last-reviewed date); sample MIS datasets; US seat pricing; legal pages; landing pages; articles.
-- **In code:** calculator formulas, layouts and components, the legal footer renderer, validation rules.
-- **Validation in Studio:** SEO title < 60 and description < 155 characters (SEO-02); testimonial ≤ 40 words and consent ticked (PRF-02); every number has an "as of" date (GEN-20); associate profiles behind one toggle (TEAM-03).
-- **Never in Sanity:** enquiries, uploaded documents or any personal data. These go to the CRM or WorkDrive (DPDP, LEG-09).
+## TD-02 — Content in typed TypeScript files — **Decided**
+
+- **Location:** `src/content/`, split by concern, with shared types in `src/content/types.ts`. Planned files (created in T2 onwards, placeholders only until client data arrives):
+  - `site.ts`: site settings (contact details, legal identifiers, hours, tagline), all pending
+  - `stats.ts`: published numbers, each with value, `asOf` date and source note (PRF-01, GEN-20)
+  - `services/*`, `industries.ts`, `team.ts`, `faqs/*`, `lenders.ts`, `testimonials.ts`, `case-studies/*`, `downloads.ts`, `work-samples.ts`
+  - `compliance-dates.ts` (CALC-15), `mis/*` demo datasets (MIS-14), `insights/*` (Phase 2, format per TD-17)
+- **In code elsewhere:** calculator formulas (`src/lib/calc/*`), layouts and components.
+- **Validation:** TypeScript types plus `tests/content.test.ts`, which fails CI if:
+  - an SEO title is 60+ characters or a description 155+ (SEO-02)
+  - a testimonial is over 40 words or lacks a consent date and consent reference (PRF-02, HOME-13)
+  - a number lacks an `asOf` date or source (GEN-20, PRF-01)
+  - a lender logo is shown without a permission flag (PRF-05)
+  - an MIS chart has no "What this tells you" note (MIS-09)
+  - associate profiles are not behind their single visibility flag (TEAM-03)
+- Pages import content directly, so every content value has one source and numbers can't contradict each other (REF-02).
+
+> **Superseded (2026-11-23) — previous TD-02:** "Sanity holds content; code holds logic", with validation in Sanity Studio and "never in Sanity" for personal data. Replaced by this decision and by TD-05.
 
 ## TD-03 — Hosting: Vercel, server functions in Mumbai (`bom1`) — **Proposed**
 
@@ -28,10 +44,10 @@ Accounts should be owned by Finient, with the developer as a member (`pending-da
 
 ## TD-04 — Rendering and caching — **Decided**
 
-- `cacheComponents: true` (already in `next.config.ts`): pages are static by default; CMS reads use `'use cache'` + `cacheTag()`.
-- A Sanity webhook calls `/api/revalidate` (shared secret), which calls `revalidateTag(tag, 'max')`. Note: in this Next version `revalidateTag` takes a second argument.
-- Draft previews use Next's `draftMode()`.
-- Read `node_modules/next/dist/docs/` before using any of these APIs (AGENTS.md).
+- `cacheComponents: true` stays on (already in `next.config.ts`); pages are static by default.
+- Content is imported from `src/content/` at build time, so content pages are fully static. **No `'use cache'`/`cacheTag()` for content, no revalidation webhook, no `revalidateTag`, and no `draftMode()` preview** are needed. A content change reaches the site through a new deployment (TD-16).
+- Request-time features that still need care under `cacheComponents` (e.g. form Server Actions in T8): read `node_modules/next/dist/docs/` before using any of these APIs (AGENTS.md).
+- *Revised 2026-11-23:* the previous version used Sanity webhooks, `cacheTag()` revalidation and draft mode.
 
 ## TD-05 — Forms: Server Actions → CRM — **Decided** (CRM choice Open)
 
@@ -39,6 +55,7 @@ Accounts should be owned by Finient, with the developer as a member (`pending-da
 - Server-side validation, Turnstile token check, rate limiting (LEAD-12, LEAD-13).
 - Leads go to Zoho CRM or HubSpot (E1), tagged with source and route. The email auto-reply goes from Finient's own domain (E6).
 - Never ask for PAN, Aadhaar or bank account numbers (LEAD-11).
+- **No personal data in the repository** (DPDP, LEG-09). Enquiries go to the CRM; uploaded documents go to the chosen secure upload service (MIS-27). For testimonials, the repo stores only the published text, the consent date and a consent reference; the signed consent stays with the client. *(Revised 2026-11-23: replaces "never in Sanity".)*
 
 ## TD-06 — Charts: Apache ECharts, loaded on demand — **Decided** (named in the brief, p.33)
 
@@ -52,7 +69,7 @@ Client component, imported only when the chart area is reached. A static image a
 
 ## TD-08 — Automated copy check — **Decided**
 
-A script (`scripts/check-copy.mjs`) scans source and, from T2, Sanity content for the brief's banned words (GEN-17), unprovable claims (GEN-15), loan promises (GEN-16) and reference-site mistakes (REF-02). It runs in CI and fails the build.
+A script (`scripts/check-copy.mjs`) scans everything under `src/`, which includes the content files in `src/content/`, for the brief's banned words (GEN-17), unprovable claims (GEN-15), loan promises (GEN-16) and reference-site mistakes (REF-02). It runs in CI and fails the build. *(Revised 2026-11-23: no separate CMS-content scan is needed.)*
 
 ## TD-09 — Single light theme — **Decided**
 
@@ -62,7 +79,8 @@ A script (`scripts/check-copy.mjs`) scans source and, from T2, Sanity content fo
 
 ## TD-10 — Pending client values shown as visible placeholders — **Decided**
 
-- Bracketed brief values render through one placeholder component that is visibly marked in previews (NFR-05).
+- Bracketed brief values are stored in content files as a typed pending marker that points to its `pending-data.md` item (for example `{ pending: "B2" }`), and render through one placeholder component that is visibly marked (NFR-05).
+- A planned `npm run check:pending` script (T2) lists every pending value with its `pending-data.md` ID. Launch (T14) requires zero pending values in P0 content.
 - Sections that need proof, such as testimonials and case studies, hide themselves until approved content exists (HOME-12, HOME-13).
 
 ## TD-11 — Business loan "indicative range" (low–high) rule — **Open**
@@ -93,4 +111,33 @@ A script (`scripts/check-copy.mjs`) scans source and, from T2, Sanity content fo
 ## TD-15 — Package versions — **Decided**
 
 - Versions are pinned as installed: `next` 16.4.6, `react` / `react-dom` 19.3.0, `tailwindcss` 4.3.3.
-- Before adding Sanity packages (T2), confirm their stated support for Next 16.4 and React 19.3.
+- No CMS, database or headless-content packages (TD-01). Any new dependency needs its own recorded decision. *(Revised 2026-11-23: the Sanity compatibility note was removed.)*
+
+## TD-16 — Content updates by request, through pull requests — **Decided** (client written acceptance pending, D12)
+
+- Every content change follows the same path: the client's named approver sends a request → the developer edits the content file on a branch → CI runs → a Vercel preview link is shared → the client's approver confirms → merge → automatic production deployment.
+- Git history on GitHub is the change log and the content backup (TECH-08). There is no separate content database to export.
+- **Complimentary content handling, 3 months from the production go-live date:** the developer has made an independent commitment to handle routine content updates free of charge for three months after the production go-live date. The following are **not yet agreed in writing** and must be settled with the client (`pending-data.md` D12, I1–I7):
+  - scope of "routine content updates", and what is excluded
+  - response and turnaround times, including a faster turnaround for compliance deadline extensions (CALC-15)
+  - the request channel
+  - the client's named content approver(s)
+  - the arrangement after the three months
+- See `development-roadmap.md` §5 for the draft scope.
+
+## TD-17 — Long-form content format — **Decided** for legal pages, **Open** for Insights
+
+- Legal pages (T7) are written as TSX components with text from the approved legal drafts. No new dependency.
+- The format for Insights articles (Phase 2, SEO-08) is decided before that work starts. MDX would add packages, so it needs its own decision under TD-15.
+
+## TD-18 — Website branding: client brand only, no other identities — **Decided** (2026-11-23, corrected the same day)
+
+- **The website carries the client's approved branding**, as the brief requires: the company name Finient Growth Advisory LLP, the supplied "Coin Stack" logo files and the brand colours (GEN-01, BRD-01, BRD-02, LEG-01/02). The existing T1 branding in `src/app/layout.tsx`, `src/app/page.tsx` and `src/lib/brand.ts` stays as it is.
+- **Not allowed anywhere in website content** (copy, headings, metadata, footer, branding, placeholders or sample content):
+  - the developer's own business name, or any unrelated company name
+  - the developer's personal name or independent business identity
+  - any invented alternative brand identity for the client
+- **Fictional demo company (MIS-01…03):** the brief requires a fictional company for the sample MIS and other showcase pieces. Its name is supplied by the client and checked on the MCA portal (`pending-data.md` F1). It is never invented by the developer.
+- The developer's complimentary content handling (TD-16) is a documentation matter only and is not credited on the website.
+
+> **Correction (2026-11-23):** the first version of TD-18 said no company or brand identity should be added to website content, and flagged the existing client branding as a conflict. That was wrong. The restriction covers only the developer's identities and invented brands; the client's approved branding must stay on the public website.

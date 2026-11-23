@@ -1,6 +1,8 @@
 # Pending client inputs — Finient Growth Advisory website
 
-Everything we need from Finient to finish the site. The layout can be built without these. Until each value arrives it shows as a clearly marked placeholder that can be edited in Sanity. **No value will be invented.**
+Everything we need from Finient to finish the site. The layout can be built without these. Until each value arrives it shows as a clearly marked placeholder, stored in the typed content files under `src/content/` and updated in code when the value arrives. **No value will be invented.**
+
+> *Updated 2026-11-23 (no-CMS architecture):* D11 reworded, D12 added, E9 updated, section I added. The site has no CMS (`technical-decisions.md` TD-01).
 
 **Priority:** 🔴 blocks Phase 1 launch · 🟠 needed during Phase 1 build (weeks 1–6) · 🟡 Phase 2 · ⚪ Phase 3 / optional
 **Owner** column: who at Finient should supply it (to be confirmed).
@@ -71,7 +73,8 @@ Everything we need from Finient to finish the site. The layout can be built with
 | D8 | Legal review of footer text, privacy notice, terms, disclaimer (by Finient's legal advisor) | LEG-01/03/05/14 | 🔴 go-live blocker | Requested |
 | D9 | Grievance officer name, email, phone, response time | LEG-03 | 🔴 | Requested |
 | D10 | Will marketing pixels be used (Meta, LinkedIn, Google Ads)? Decides whether a cookie banner is needed | LEG-04 | 🟠 | Requested |
-| D11 | Written approval of the Next.js + Sanity stack (the brief on p.39 says WordPress/Webflow), to file in the repo. *Approved by the client in discussions; written confirmation not yet received (updated 2026-11-23).* | TECH-02 | 🟠 | Requested |
+| D11 | Written approval of the **code-based Next.js architecture with no CMS** (the brief on p.39 says WordPress/Webflow), to file in the repo. *History: Next.js + Sanity was agreed in discussions; no written confirmation was received. On 2026-11-23 the architecture changed to no CMS, so the written confirmation must cover the no-CMS architecture.* | TECH-02 | 🔴 | Requested |
+| D12 | Written acceptance that, because there is no CMS, the client's team will **not** edit the site directly, departing from three brief requirements: TECH-01 (p.39, staff edit text, case studies, articles and compliance dates), CALC-15 (p.28, compliance due dates editable by the team) and MIS-14 (p.32, sample MIS data editable by the team). Content changes are made in code on request (TD-16), with three months of complimentary content handling from the production go-live date, on terms still to be agreed (section I) | TECH-01, CALC-15, MIS-14 | 🔴 | Requested |
 
 ## E. Accounts and tools (p.36–39, 45)
 
@@ -85,7 +88,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | E6 | Email-sending domain (for auto-replies and gated downloads), e.g. a Google Workspace/Zoho Mail address and DNS access for SPF/DKIM | LEAD-08, DL-01 | 🔴 | Requested |
 | E7 | WhatsApp Business API provider (Interakt / WATI / AiSensy) for automated WhatsApp acknowledgements. Without it, the 1-minute WhatsApp auto-reply isn't possible; email auto-reply still works | LEAD-08, FEAT-02 | 🟠 | Requested |
 | E8 | Email digest tool: Zoho Campaigns or Mailchimp | FEAT-04 | 🟡 | Requested |
-| E9 | Owner of the Vercel team / Sanity project / GitHub org (should be a Finient-owned account, with the developer as a member) | NFR-02 | 🔴 | Requested |
+| E9 | Owner of the Vercel team and the GitHub repository (should be a Finient-owned account, with the developer as a member). With no CMS, all content lives in the repository, so also agree what access the client receives when the complimentary handling period ends. *(Updated 2026-11-23: Sanity project removed.)* | NFR-02 | 🔴 | Requested |
 
 ## F. Lead magnets, showcase and tools (p.45)
 
@@ -124,3 +127,17 @@ Everything we need from Finient to finish the site. The layout can be built with
 | H2 | AI assistant tool choice (Tidio, Intercom Fin or custom) | FEAT-08 | ⚪ |
 | H3 | Zoho Sign / Razorpay accounts; fixed-fee packages to sell online | FEAT-09 | ⚪ |
 | H4 | Languages (Hindi / Marathi / Gujarati) and professional translations | FEAT-10 | ⚪ |
+
+## I. Content handling (no CMS) — added 2026-11-23
+
+The site has no CMS, so content changes are made in code on the client's request (`technical-decisions.md` TD-16). The developer has made an independent commitment to three months of complimentary content handling from the production go-live date. **None of the terms below is agreed in writing yet.** Draft scope: `development-roadmap.md` §5.
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| I1 | Client's named content approver(s): who requests and signs off each content change | TECH-01, D12 | 🔴 | Requested |
+| I2 | Request channel for content changes | TECH-01 | 🔴 | Requested |
+| I3 | Client-side owner who reports compliance deadline extensions as soon as they are announced (links to F7) | CALC-15 | 🟡 | Requested |
+| I4 | Arrangement after the three-month complimentary period (paid arrangement, per request, or handover) | TECH-01, SEO-08 | 🔴 | Requested |
+| I5 | Production go-live date, which starts the three-month period (recorded at T14) | PH-01 | 🟠 | Requested |
+| I6 | Response and turnaround times: standard changes, and a faster turnaround for compliance deadline extensions | TECH-01, CALC-15 | 🔴 | Requested |
+| I7 | Scope of "routine content updates": what is included and excluded (draft in roadmap §5) | TECH-01 | 🔴 | Requested |
