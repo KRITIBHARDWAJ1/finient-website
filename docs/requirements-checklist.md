@@ -1,0 +1,429 @@
+# Requirements Traceability Checklist — Finient Growth Advisory website
+
+**Source of truth:** `docs/content-brief.pdf` — "Finient Growth Advisory — Website Content Brief", Nov 17, 2026, Bhavik Doshi, 47 pages.
+**Checklist version:** v1.0 · created 2026-11-23 · built from a full read of all 47 pages, including the 3 diagram pages (p.4 sitemap, p.31 sample-MIS wireframe, p.38 lead flow).
+**Agreed stack (approved by the client in discussions; written confirmation still pending, see `pending-data.md` D11; replaces the brief's WordPress/Webflow suggestion on p.39):** Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Sanity CMS · GitHub · Vercel.
+
+## How to read this file
+
+| Column | Meaning |
+|---|---|
+| **ID** | Stable reference used in commits, PRs and daily progress (e.g. `HOME-03`) |
+| **Requirement** | What the brief asks for, condensed but not changed. Exact copy lives in the PDF and is moved into Sanity at build time |
+| **Src** | PDF page number(s) |
+| **Affects** | Route, component, tool or system affected |
+| **Ph** | Phase: **1** = Launch (weeks 1–6) · **2** = Grow (weeks 7–12) · **3** = Deepen (months 4–6), per the phasing table on p.45. **1\*** = phase inferred by us because the brief doesn't state it (reason given in the requirement text) |
+| **Pri** | **P0** = launch blocker or legal/compliance must · **P1** = core Phase deliverable · **P2** = enhancement / optional |
+| **Status** | `Not started` · `In progress` · `Built` (code done) · `Verified` (tested against acceptance) · `Blocked`. **PENDING CLIENT INPUT** = cannot be completed without data/decision from Finient (see `pending-data.md`) |
+| **Acceptance** | How we test it before ticking it off |
+
+Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data still to come. We build them as **visible, CMS-editable placeholders** and never invent the values.
+
+**Totals at v1.0:** 246 requirements — by starting phase: Phase 1 = 213 · Phase 2 = 27 · Phase 3 = 6 (a few rows span phases and say so) · 0 Built · 0 Verified · 98 carry PENDING CLIENT INPUT · 8 need LEGAL REVIEW · 2 Blocked (LEG-10 fee policy, LEG-12 ICAI confirmation) · TECH-02 Decided.
+
+**v1.1 (2026-11-23, documentation recovery):** this file was recovered byte-for-byte from the v1.0 copy in Downloads. The 246 client-brief requirements in sections 1–29 are unchanged. One **additional project requirement** (not from the client brief) was added in section 30: NFR-06. Total tracked: **246 client requirements + 1 project requirement = 247 rows**.
+
+**Status after T1 (2026-11-23, rebuilt in the main folder, not yet committed):** Built 5 (GEN-11, GEN-17, BRD-02, NFR-04, NFR-06) · In progress 13 · Not started 220 · Blocked 2 (LEG-10, LEG-12) · Decided 1 (TECH-02) · 6 summary rows (IN-01…06) PENDING CLIENT INPUT · **Verified 0**. "Built" means local `lint`, `typecheck`, `test`, `check:copy` and `build` all pass. "Verified" needs a green GitHub CI run and a Vercel preview.
+
+---
+
+## 1. Global rules, positioning and voice (p.1–3)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| GEN-01 | Entity is "Finient Growth Advisory LLP" ("Finient"). Never present it as a firm of Chartered Accountants | 1, 42–43 | All copy, logo lock-ups, schema, footer | 1 | P0 | In progress · `LEGAL_NAME` in `src/lib/brand.ts`; copy check blocks "Chartered Accountants" outside the approved disclaimer (T1). Schema and footer from T3/T12 | Site-wide search finds no "Chartered Accountants" in firm name/logo/tagline; Organization schema name matches exactly |
+| GEN-02 | Exactly six services shown: CFO Services · Capital Advisory · Compliance · SME IPO Readiness & DD · Equity Fundraising Support · US Taxation | 1 | Nav, home cards, footer, Sanity `service` docs | 1 | P0 | Not started | Six service docs exist; no other service appears anywhere |
+| GEN-03 | Never offer or imply: statutory audit, tax audit, attestation/certificate work, mutual funds, fixed deposits, insurance | 1, 9, 15–16, 42 | All copy, forms, chips, FAQ | 1 | P0 | Not started | Copy lint (banned-terms check) passes; no form option for these |
+| GEN-04 | Retail loans limited to: home loans, home loan balance transfer with top-up, loan against property | 1, 14 | Capital Advisory home-loan tab, home loan tool, lead chips | 1 | P0 | Not started | No other retail product (personal loan, car loan, etc.) appears |
+| GEN-05 | Audience: Indian SMEs / promoter-led businesses ≈ ₹5–500 Cr turnover; individuals for home loans & LAP | 2 | Copy tone, turnover bands | 1 | P1 | Not started | Content review sign-off |
+| GEN-06 | Indian English; ₹ with lakh/crore; financial year written "FY 2026-27" | 2 | All copy, number formatting utilities, calculators | 1 | P0 | In progress · `src/lib/format/inr.ts` built, unit tests pass (T1); applied to copy page by page from T5 | Unit tests for `formatINR()` (lakh/crore grouping, e.g. ₹12,50,000 / ₹1.25 Cr); copy review |
+| GEN-07 | Mobile-first: every page scannable on a phone (visitors arrive from WhatsApp/LinkedIn links) | 2 | All templates | 1 | P0 | Not started | Every page reviewed at 360px & 390px width; no horizontal scroll; tap targets ≥ 44px |
+| GEN-08 | Positioning: "the team preparing your loan file is the same team running your books and MIS" — every page should come back to it | 2 | All page copy | 1 | P1 | Not started | Each page contains at least one reference to the joined-up promise (content review) |
+| GEN-09 | Positioning statement is internal — must NOT appear on the site | 2 | Content | 1 | P0 | Not started | Search confirms text absent from site |
+| GEN-10 | Tagline: choose from 4 options; brief recommends "From books to bank to board." | 2 | Hero, meta, OG image | 1 | P1 | Not started · PENDING CLIENT INPUT (final tagline confirmation) | Tagline stored in Sanity `siteSettings`, changeable without code |
+| GEN-11 | One-line description: "Finient Growth Advisory is a Mumbai-based finance partner for growing businesses: outsourced CFO, business and home loans, and tax compliance under one roof." Used for meta, LinkedIn, Google Business Profile | 2 | `siteSettings`, default meta | 1 | P1 | Built (T1) · default meta description in `layout.tsx`, confirmed in built HTML | Present as default meta description fallback |
+| GEN-12 | Three message pillars — Clarity, Capital, Control — every page supports at least one, with the stated proof | 2–3 | All pages | 1 | P1 | Not started | Pillar mapped per page in `sitemap.md`; content review |
+| GEN-13 | Voice: short sentences, one idea each; lead with numbers (₹, days, counts); promoter vocabulary (CC limit, MIS, GST notice, bank renewal, cash flow) | 3 | All copy | 1 | P1 | Not started | Content review |
+| GEN-14 | Explain DSCR, CMA and similar terms once, in brackets | 3 | Copy, glossary handling | 1 | P2 | Not started | First use of each term on a page has a bracketed explanation |
+| GEN-15 | No unprovable claims: no "best", "leading", "India's No. 1", "lowest interest rate", "guaranteed approval" | 3, 43 | All copy + ads | 1 | P0 | In progress · copy check over code passes and fails on planted claims (T1); scan over Sanity content added in T2 | Automated banned-phrase test over Sanity content + code strings passes |
+| GEN-16 | No loan promises ("we approach lenders that fit your profile", never "sanctioned in 48 hours") | 3, 43 | Capital pages, tools, LPs | 1 | P0 | In progress · copy check over code passes and fails on planted loan promises (T1); scan over Sanity content added in T2 | Banned-phrase test passes |
+| GEN-17 | Banned words: unlock, elevate, seamless, empower, holistic, synergy, cutting-edge, robust, leverage, world-class, one-stop solution, tailor-made, end-to-end, journey, navigate, game-changer | 3 | All copy, alt text, meta | 1 | P0 | Built (T1) · `scripts/check-copy.mjs`, all 16 words unit-tested; runs in `npm run check` and CI | Automated banned-word test passes on build |
+| GEN-18 | Same primary button text everywhere: "Talk to a partner" | 5, 4 | `Button` / CTA component | 1 | P0 | In progress · `PRIMARY_CTA` constant in `src/lib/brand.ts` (T1); used by buttons from T3/T4 | All primary CTAs use one shared constant |
+| GEN-19 | "Dev note:" lines are build instructions and never appear on the site | 1 | Content migration | 1 | P0 | In progress · copy check blocks "Dev note:" text (T1); applies to content migrated from T5 | Search confirms no "Dev note" text on site |
+| GEN-20 | Proof rule: publish only what Finient can show from its own records, round down, date-stamp ("as of March 2026") | 24 | Counters, results, numbers | 1 | P0 | Not started | Every published number has an "as of" date field in Sanity |
+
+## 2. Brand and design (p.1, 49 + logo files + approved brief)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| BRD-01 | Use finalised "Coin Stack" F logo | 1 | Header, footer, favicon, OG images | 1 | P0 | In progress · supplied PNGs used unchanged; favicon and Apple icon downscaled from the supplied square mark, not redrawn (T1); header/footer use from T3 | Only supplied logo files used; never redrawn |
+| BRD-02 | Colours per logo file: Navy #13212C · Gold #B8892E · Cream #F7F5F0 (verified by pixel sampling of all 8 PNGs) | 1 + logo files | Tailwind v4 theme tokens | 1 | P0 | Built (T1) · navy/gold/cream defined once in Tailwind `@theme` (`globals.css`), present in built CSS; contrast notes recorded | Tokens defined once in `@theme`; colour contrast AA checked (gold on cream fails for body text — gold for accents/large text only) |
+| BRD-03 | Fonts "per the logo file" | 1 | Typography tokens | 1 | P0 | In progress · Geist used as a temporary font token (TD-13) · PENDING CLIENT INPUT (font names/files) | Fonts self-hosted via `next/font`; no layout shift |
+| BRD-04 | Logo files in SVG and PNG | 44 | Header (needs transparent/vector) | 1 | P0 | Not started · PENDING CLIENT INPUT (SVG). Supplied: 8 PNGs, all on solid white or navy, none transparent | Header logo is SVG or transparent PNG, crisp at 2x/3x |
+| BRD-05 | Premium, credible, modern; strong typography; no excessive gradients, gratuitous animation or meaningless infographics | Approved brief | Design system | 1 | P1 | Not started | Design review sign-off by client |
+| BRD-06 | Same photo background and crop for all team photos | 23, 44 | Team cards | 1 | P1 | Not started · PENDING CLIENT INPUT (photos) | Visual check |
+
+## 3. Navigation, header, footer (p.3–4)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| NAV-01 | Six page groups under Home: Services (India) · US Taxation · Tools & sample work · Company · Insights · Legal & ad pages | 3–4 | Information architecture | 1 | P0 | Not started | Matches p.4 diagram (see `sitemap.md`) |
+| NAV-02 | US Taxation is its own top-level menu item, not among India services | 3, 19 | Header | 1 | P0 | Not started | Visible as separate menu item on desktop and mobile |
+| NAV-03 | Desktop header: Logo · Services ▾ (mega-menu: 5 India services + Industries, one line each) · US Taxation · Tools ▾ · Insights · About ▾ (About, Team, Results, Careers) · phone number · "Talk to a partner" button | 4 | `Header`, `MegaMenu` | 1 | P0 | Not started | Keyboard-navigable menus (Esc closes, focus visible); matches spec order |
+| NAV-04 | Mobile header: Logo, WhatsApp icon, call icon, menu | 4 | `MobileHeader` | 1 | P0 | Not started | Tested at 360px; icons have accessible labels |
+| NAV-05 | Mobile sticky bottom bar with two buttons: WhatsApp and Talk to a partner; stays fixed (incl. on /sample-mis) | 4, 31, 33 | `StickyBottomBar` | 1 | P0 | Not started | Visible on all pages < 768px; does not cover content (body padding) |
+| NAV-06 | Footer: 4 columns — Services · Tools · Company · Contact (address, phone, email, hours, map link); LinkedIn + other social; then the legal block | 4, 42 | `Footer` | 1 | P0 | Not started · PENDING CLIENT INPUT (contact details, social URLs) | All links resolve (no `#` links — see REF-AVOID) |
+| NAV-07 | Short lowercase URLs exactly as given in page headings | 4 | Routing | 1 | P0 | Not started | Route list matches `sitemap.md` |
+| NAV-08 | Every service page links to its matching tool; every tool result ends with "Talk to a partner" | 4 | Service template, tool template | 1 | P0 | Not started | Link check per page |
+| NAV-09 | Tools menu: Sample MIS is the first item | 29 | Tools dropdown | 1 | P1 | Not started | Order check |
+
+## 4. Homepage — 14 bands (p.5–9)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| HOME-01 | 14 bands in order; each band ends with one action | 5 | `/` | 1 | P0 | Not started | Band order matches; each band has exactly one CTA |
+| HOME-02 | Band 1 Hero: eyebrow "CFO SERVICES · BUSINESS & HOME LOANS · COMPLIANCE"; H1 "From books to bank to board. One finance partner for your business."; sub-head (with [25+] lenders); buttons Talk to a partner (primary) · Check loan eligibility (secondary); small print "A partner calls back within one working day. No obligation." | 5 | `HeroHome` | 1 | P0 | Not started · PENDING CLIENT INPUT ([25+]) | Copy matches brief; single H1 on page |
+| HOME-03 | Hero right side: animated "Sample MIS" card — Revenue vs Target (bar), Gross Margin %, EBITDA, Working capital days, Debtors > 90 days, GST/TDS filed on time; labelled "Sample MIS"; illustrative numbers only; link "Explore the full sample MIS →" /sample-mis | 5, 36 | `SampleMisHeroCard` | 1 | P0 | Not started | Label visible; respects `prefers-reduced-motion`; does not delay LCP (text is LCP element) |
+| HOME-04 | Band 2 Trust strip: 5 counters — Since 2014 · [X] businesses served · [₹X Cr] loans arranged · [25+] lending partners · [X] filings a year | 5 | `TrustCounters` | 1 | P0 | Not started · PENDING CLIENT INPUT (all counter values) | Values server-rendered (never show "0" before JS — REF avoid); each has "as of" date |
+| HOME-05 | Trust strip: scrolling logo strip — lending partners row; client logos row (written permission only) | 5, 25 | `LogoMarquee` | 1 | P1 | Not started · PENDING CLIENT INPUT (lender list + logo permissions; client logo permissions) | Pauses on hover/focus; reduced-motion = static; falls back to plain lender names if no logo permission |
+| HOME-06 | Band 3 "Sound familiar?": six pain cards (exact copy p.5) + line "If two of these apply to you, we should talk. → Talk to a partner" | 5 | `PainCards` | 1 | P0 | Not started | Copy matches |
+| HOME-07 | Band 4 "What we do": six service cards — title, one line, four ticks, link (table p.6) | 6 | `ServiceCard` grid | 1 | P0 | Not started | 6 cards, links resolve |
+| HOME-08 | Band 5 "Why one firm for all three": heading, body, comparison table Typical set-up vs With Finient (5 rows) | 6–7 | `ComparisonTable` | 1 | P0 | Not started · PENDING CLIENT INPUT ([10th]) | Table readable on mobile (stacked cards or scroll with sticky first column) |
+| HOME-09 | Band 5 also hosts the Before/After slider (showcase #2) | 29 | `BeforeAfterSlider` | 1 | P1 | Not started · see MIS-20 | — |
+| HOME-10 | Band 6 "How we start": 4 steps (20-min call · free health check · proposal in [2] days · onboarding in [2] weeks, first MIS by [date]) | 7 | `StepList` | 1 | P0 | Not started · PENDING CLIENT INPUT ([2], [2], [date]) | Copy matches |
+| HOME-11 | Band 7 "What lands in your inbox every month": 6 items + button "Download a sample MIS pack" (gated: name, email, mobile) | 7–8 | `DeliverablesList`, `GatedDownload` | 1 | P0 | Not started · PENDING CLIENT INPUT ([10th], sample pack files) | Gate submits to CRM; file delivered by email |
+| HOME-12 | Band 8 Results: three case-study cards (industry & turnover band · problem · what we did · result as a number) | 8, 24 | `CaseStudyCard` | 1 | P1 | Not started · PENDING CLIENT INPUT (case studies + permission). Band hidden until ≥1 approved study | Cards render from Sanity; band auto-hides when empty |
+| HOME-13 | Band 9 What clients say: 2–3 named testimonials, name, designation, company, photo (written consent) | 8, 25 | `Testimonial` | 1 | P1 | Not started · PENDING CLIENT INPUT. Band hidden until supplied; no placeholder testimonials ever (REF avoid) | Each testimonial has a "consent on file" checkbox in Sanity; unpublished without it |
+| HOME-14 | Band 10 Free tools: six tiles — Finance Health Check · Business Loan Eligibility · Home Loan Eligibility · EMI Calculator · Working Capital Cycle · Compliance Calendar | 8 | `ToolTiles` | 1 | P1 | Not started | Phase-2 tools show as tile linking to /tools until built (no dead links) |
+| HOME-15 | Band 11 Industries: 8 chips linking to /industries | 8 | `IndustryChips` | 1 | P1 | Not started | Chips link to anchors on /industries |
+| HOME-16 | Band 12 People: photos + one line each for partners and associates; link Meet the team | 8 | `TeamStrip` | 1 | P1 | Not started · PENDING CLIENT INPUT (photos, Partner 2, Sagar surname) + ICAI check (LEG-12) | — |
+| HOME-17 | Band 13 FAQ: six questions (exact text p.8–9), FAQPage schema | 8–9 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT (fee answers Q2, Q3; cities Q6) | Accordion accessible; JSON-LD validates |
+| HOME-18 | Band 14 Closing band with form: heading; fields Name · Mobile (WhatsApp) · Company · Turnover band · What do you need? (multi-select chips) · consent tick; button "Book my call"; small print | 9 | `LeadForm` (closing variant) | 1 | P0 | Not started | See LEAD-*; validates; consent unticked by default |
+
+## 5. Service page template (p.9)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| SVC-01 | One reusable template, same 8 bands: hero · who it's for · what's included · how it works · engagement options · proof · FAQ · closing form. Pages only swap copy | 9 | `ServicePageTemplate`, Sanity `servicePage` | 1 | P0 | Not started | All 6 service pages render from one template; bands optional per page |
+| SVC-02 | Each service page links its matching tool | 4 | Template | 1 | P0 | Not started | Link present |
+| SVC-03 | Each service page carries Service schema; FAQPage schema where FAQ exists | 41 | Template | 1 | P1 | Not started | Rich Results Test passes |
+
+## 6. CFO Services `/cfo-services` (p.9–12)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| CFO-01 | H1, sub-head, buttons Talk to a partner · Download a sample MIS pack | 9 | Hero | 1 | P0 | Not started | Copy matches |
+| CFO-02 | "Who it's for": 6 bullets | 9–10 | Band | 1 | P0 | Not started | — |
+| CFO-03 | "When you don't need us" trust block (under ₹[3] Cr → Compliance plan) — must be kept | 10 | Band | 1 | P0 | Not started · PENDING CLIENT INPUT ([3]) | Present |
+| CFO-04 | "What's included" table: Reporting · Planning · Working capital · Banking · Controls · Decisions | 10 | Table | 1 | P0 | Not started | — |
+| CFO-05 | "Your first 90 days": 3 stages (month-end close by day [7]) | 10 | Timeline | 1 | P0 | Not started · PENDING CLIENT INPUT ([7]) | — |
+| CFO-06 | Engagement options table: Essential · Growth (most chosen) · Strategic — 8 rows incl. Fee | 11 | `PricingTiers` | 1 | P0 | Not started · PENDING CLIENT INPUT (turnover bands, fees, publish-or-not) | If fees not published, Fee row reads "Fixed fee, quoted after a free health check" — controlled by a Sanity toggle |
+| CFO-07 | Full-time CFO vs Finient comparison block (5 rows) | 11 | `ComparisonTable` | 1 | P0 | Not started · PENDING CLIENT INPUT ([2] weeks, [25+]) | — |
+| CFO-08 | FAQ (5 Qs) | 12 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT (lock-in terms Q4) | — |
+| CFO-09 | Before/After slider and walkthrough video placement; sample MIS link; gated pack | 29–30, 35 | Page | 1 (video 2) | P1 | Not started | — |
+
+## 7. Capital Advisory `/capital-advisory` (p.12–14)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| CAP-01 | H1, sub-head ([25+]), buttons Check loan eligibility · Talk to a partner | 12 | Hero | 1 | P0 | Not started · PENDING CLIENT INPUT ([25+]) | — |
+| CAP-02 | Two tabs: "For businesses" (default) and "For home loans and LAP" | 12 | `Tabs` (URL-addressable, e.g. `?tab=home-loans`) | 1 | P0 | Not started | Accessible tabs (arrow keys); deep-linkable |
+| CAP-03 | Business products table: 11 products (CC/OD, invoice/bill discounting incl. TReDS, export finance, BG/LC, term loans, CGTMSE, LAP, LRD, vehicle & equipment, balance transfer, project finance) | 12–13 | Table | 1 | P0 | Not started | — |
+| CAP-04 | "What we prepare for the lender" paragraph | 13 | Band | 1 | P0 | Not started | — |
+| CAP-05 | How it works: 6 steps ([3] working days; [3–5] lenders) | 13 | `StepList` | 1 | P0 | Not started · PENDING CLIENT INPUT ([3], [3–5]) | — |
+| CAP-06 | "What lenders check" SEO explainer: DSCR (~1.25), current ratio & leverage, GST vs books, banking conduct, credit scores (CMR, CIBIL), collateral cover | 13–14 | Band | 1 | P1 | Not started | — |
+| CAP-07 | Home loans & LAP tab: products, copy ([X] lenders, fee wording), buttons Home loan eligibility · EMI calculator | 14 | Tab panel | 1 | P0 | Not started · PENDING CLIENT INPUT ([X], fee policy) | — |
+| CAP-08 | Loan disclosure on this page (and footer): facilitator for lenders on Lending Partners page; lender decides approval/rate/terms; never collect EMIs; [fee policy] | 14, 42 | `LoanDisclosure` | 1 | P0 | Not started · PENDING CLIENT INPUT (fee policy) + LEGAL REVIEW | Present on page and in footer |
+| CAP-09 | FAQ (6 Qs) | 14 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT (timelines Q3, fees Q4) | — |
+
+## 8. Compliance `/compliance` (p.15–16)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| CMP-01 | H1, sub-head, buttons See your compliance calendar · Talk to a partner | 15 | Hero | 1 | P0 | Not started | Calendar button links to /tools/compliance-calendar (Phase 2) — until live, links to /tools with note |
+| CMP-02 | Note box near top: no statutory audit, tax audit or certification | 15 | `NoteBox` | 1 | P0 | Not started | Visible above fold on desktop |
+| CMP-03 | "What we handle" table: 8 areas (Accounting, GST, TDS/TCS, Income tax incl. Income-tax Act 2025, ROC/MCA, Payroll & labour, Notices, Registrations) with frequency | 15–16 | Table | 1 | P0 | Not started | — |
+| CMP-04 | "How we keep it on time" (WhatsApp reminder [7] days before) | 16 | Band | 1 | P0 | Not started · PENDING CLIENT INPUT ([7]) | — |
+| CMP-05 | Fees paragraph; optional "Plans from ₹X/month" | 16 | Band | 1 | P1 | Not started · PENDING CLIENT INPUT | Toggle in Sanity |
+| CMP-06 | FAQ (5 Qs) | 16 | `Faq` | 1 | P0 | Not started | — |
+
+## 9. SME IPO Readiness & DD `/ipo-readiness` (p.16–17)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| IPO-01 | H1, sub-head (BSE SME / NSE Emerge), buttons Book an IPO readiness check · Download the SME IPO checklist (gated) | 16 | Hero | 1 | P0 | Not started · PENDING CLIENT INPUT (checklist file) | — |
+| IPO-02 | Who it's for (₹[25–250] Cr, 12–36 months) | 16 | Band | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| IPO-03 | How we get you ready: 5 steps ([2–4] weeks, [3–9] months, [7] days) | 17 | `StepList` | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| IPO-04 | Due diligence table: Buyers & investors · Sellers · Lenders & IPO bankers | 17 | Table | 1 | P0 | Not started | — |
+| IPO-05 | Note box: not a merchant banker or SEBI-registered intermediary | 17 | `NoteBox` | 1 | P0 | Not started | Present |
+| IPO-06 | FAQ (3 Qs) ([12–24] months) | 17 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+
+## 10. Equity Fundraising Support `/fundraising` (p.18)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| FUN-01 | H1, sub-head, buttons Talk to a partner · Download the data room checklist (gated) | 18 | Hero | 1 | P0 | Not started · PENDING CLIENT INPUT (checklist file) | — |
+| FUN-02 | Who it's for; What's included (8 bullets); How it works (4 steps) | 18 | Bands | 1 | P0 | Not started | — |
+| FUN-03 | FAQ Q1 — investor introductions: client must pick one of two answers | 18 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT (decision) | — |
+| FUN-04 | FAQ Q2–Q3 ([3–5] weeks) | 18 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| FUN-05 | Links to projection playground (Phase 2) | 29 | Page | 2 | P2 | Not started | — |
+
+## 11. US Taxation `/us-tax-outsourcing` (p.19–21)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| US-01 | Audience US CPA firms, EAs, accounting firms; prices in USD; own top-level menu item; US-style FAQs; modelled on Finsmart | 16, 19 | Page | 1 | P0 | Not started | USD formatting used on this page only |
+| US-02 | H1, sub-head, buttons Book a discovery call · See seat pricing (anchor) | 19 | Hero | 1 | P0 | Not started | — |
+| US-03 | Trust strip: [X] returns last season · active PTINs · [X] hours' overlap with US Eastern · NDA for every preparer | 19 | Strip | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| US-04 | Who it's for | 19 | Band | 1 | P0 | Not started | — |
+| US-05 | Returns table: list ONLY forms the team prepares today (1041/706, 990/990-EZ marked "confirm") | 19 | Table | 1 | P0 | Not started · PENDING CLIENT INPUT (confirm form list) | Each row has a "confirmed" flag in Sanity |
+| US-06 | Seat pricing: Tax Associate · Tax Senior · Tax Manager ($[X]/month) + note (volume pricing [100+], per-return pricing if offered) | 19–20 | `SeatPricing` | 1 | P0 | Not started · PENDING CLIENT INPUT | Finsmart prices are a benchmark only — never shown |
+| US-07 | How it works: 4 steps ([24–48] hours) | 20 | `StepList` | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| US-08 | Software list — only what the team has used; document/workflow tools | 20 | Band | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| US-09 | Security & IRS rules block: WISP (Pubs 4557, 5708, FTC Safeguards), MFA/named logins/NDA, Section 7216 consent (template; SSNs masked), filed under firm's EFIN, SOC2/ISO only if obtained | 20 | Band | 1 | P0 | Not started · PENDING CLIENT INPUT (WISP, 7216 template, SOC2/ISO status) + LEGAL REVIEW | SOC2/ISO line hidden unless confirmed |
+| US-10 | FAQ (6 Qs) incl. contract terms [X] | 20–21 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| US-11 | Separate US enquiry form: Firm name · Returns filed last season · Tax software · Seats needed · Time zone | 4, 38 | `UsLeadForm` | 1 | P0 | Not started | Routes to US desk lead |
+| US-12 | Open question: NRI / US-founder block — include or leave out | 21, 44 | Page | 1 | P2 | Not started · PENDING CLIENT INPUT (decision; default = leave out) | — |
+
+## 12. Industries `/industries` (p.21–22)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| IND-01 | H1, sub-head; table of 8 sectors × What we watch × Typical work | 21–22 | Page, Sanity `industry` | 1 | P0 | Not started | Each sector has an anchor (#manufacturing etc.) for homepage chips |
+| IND-02 | No client names unless written agreement | 21 | Content | 1 | P0 | Not started | — |
+| IND-03 | Later: each sector becomes its own landing page (e.g. /industries/logistics) with one anonymised case study | 22 | `/industries/[slug]` | 1\* (later; not phased — proposed Phase 2) | P2 | Not started | Dynamic route ready; only published when content exists |
+
+## 13. About `/about` (p.22)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| ABT-01 | H1; ~120-word story ([2014]; line on combined experience/businesses) | 22 | Page | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| ABT-02 | Milestones: [2014] Finient Capital · [Year] CFO practice · [2026] LLP formed | 22 | `Timeline` | 1 | P0 | Not started · PENDING CLIENT INPUT ([Year]) | — |
+| ABT-03 | How we work: 4 principles | 22 | Band | 1 | P0 | Not started | — |
+| ABT-04 | Office photos | 44 | Page | 1 | P2 | Not started · PENDING CLIENT INPUT | — |
+
+## 14. Team `/team` (p.23)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| TEAM-01 | Card layout (like FinAlign): photo, name, credential, role, 3–4 expertise tags, LinkedIn | 23 | `PersonCard`, Sanity `person` | 1 | P0 | Not started | Person schema JSON-LD on each card |
+| TEAM-02 | Partners: Bhavik Doshi, CA (bio with [X] years; optional PortWhizz line) · [Partner 2] (bio) | 23 | Content | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| TEAM-03 | Associates: CA Ankita Doshi · CA Sagar [surname] — full profiles | 23 | Content | 1 | P0 | Not started · PENDING CLIENT INPUT + ICAI confirmation (LEG-12) | Associate profiles controlled by one Sanity toggle so they can be hidden instantly if ICAI advice is negative |
+| TEAM-04 | Wider team line ([X] people) → Careers link | 23 | Band | 1 | P1 | Not started · PENDING CLIENT INPUT | — |
+
+## 15. Careers, Contact, Results, Lending Partners (p.4, 8, 24, 42, 45)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| CO-01 | Careers page (in About ▾ menu and team section) — brief gives no copy | 4, 23 | `/careers` | 1\* (linked from Phase-1 nav) | P2 | Not started · PENDING CLIENT INPUT (content, or confirm a simple "write to us" page) | No dead link |
+| CO-02 | Contact page: address, phone, email, hours, map link, form | 4, 45 | `/contact` | 1 | P0 | Not started · PENDING CLIENT INPUT | NAP identical to Google Business Profile (SEO-08) |
+| CO-03 | Lending Partners page: names of every lender, logos only where allowed | 42, 25 | `/lending-partners`, Sanity `lender` | 1 | P0 | Not started · PENDING CLIENT INPUT (lender list, logo permissions) | Required by disclosure text; must exist at launch |
+| CO-04 | Results index + one page per case study at /results/[slug] using the 7-part template (headline with result, client line, situation, what we did, result numbers, optional quote, services-used tags) | 24–25 | `/results`, `/results/[slug]`, Sanity `caseStudy` | 2 | P1 | Not started · PENDING CLIENT INPUT (3 studies, numbers, permission) | Template enforces required fields; tags link to services |
+| CO-05 | Candidate studies listed (logistics, wire harness, non-profit education, arts education, logistics IPO, engineering DD, two loan stories) — publish only with numbers + permission | 25 | Content | 2 | P1 | Not started · PENDING CLIENT INPUT | — |
+
+## 16. Proof: numbers, testimonials, logos (p.24–25)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| PRF-01 | Numbers to publish (7): years since [2014]; businesses served; ₹ Cr arranged; lending partners; filings last FY; on-time rate; US returns last season — each with source of truth | 24 | Sanity `siteStats` (value + as-of date + source note) | 1 | P0 | Not started · PENDING CLIENT INPUT | Single source in CMS reused on every page |
+| PRF-02 | Testimonials: named, designation, company, photo, written consent; under 40 words | 25 | Sanity `testimonial` | 1 | P1 | Not started · PENDING CLIENT INPUT | Sanity validation: max 40 words; consent checkbox required to publish |
+| PRF-03 | 45-second video testimonials once live | 25 | Testimonial component | 2\* ("once the site is live") | P2 | Not started | Video lazy-loads |
+| PRF-04 | Google rating widget once [20+] reviews | 25, 37 | `GoogleRating` | 2 | P2 | Not started · PENDING CLIENT INPUT | Hidden below threshold |
+| PRF-05 | Client logos: written permission only. Lender logos: check brand-use terms; plain names as fallback | 25 | Logo components | 1 | P0 | Not started · PENDING CLIENT INPUT | Each logo has permission flag |
+
+## 17. Free tools — common rules (p.25–26)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| TOOL-01 | Each tool has its own URL under /tools/ (SEO); /tools index page | 25–26 | Routes | 1 | P0 | Not started | — |
+| TOOL-02 | Runs in the browser; stores nothing unless the user asks for a report | 26 | All tools | 1 | P0 | Not started | No network calls on input; verified in DevTools |
+| TOOL-03 | "Share on WhatsApp" button for each result | 26 | `ShareWhatsApp` | 1 | P1 | Not started | Opens wa.me with pre-filled result text; no personal data in URL |
+| TOOL-04 | Every tool result ends with "Talk to a partner" | 4 | `ToolResult` | 1 | P0 | Not started | — |
+| TOOL-05 | Calculator results are estimates, not offers of credit (footer + result text) | 27, 42 | Tools | 1 | P0 | Not started | Disclaimer visible next to every loan result |
+
+## 18. Calculators (p.26–28)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| CALC-01 | **EMI calculator** `/tools/emi-calculator`: EMI = P·r·(1+r)^n / ((1+r)^n − 1); carry over from finientcapital.com; year-wise amortisation table; principal-vs-interest chart | 28 | Tool | 1 | P0 | Not started | Unit tests: ₹10,00,000 @ 8.5% × 240 months matches bank reference to the rupee; r=0 edge case handled; table sums to P |
+| CALC-02 | **Business loan eligibility** `/tools/business-loan-eligibility`: inputs turnover, cash profit (NP + dep + interest), existing annual repayments, tenure, rate (default [10.5]%, editable), target DSCR (default 1.30) | 26 | Tool | 1 | P0 | Not started · PENDING CLIENT INPUT (confirm 10.5% default) | — |
+| CALC-03 | Term loan: A = CashProfit/DSCR − existing repayments; Loan = (A/12)·((1+r)^n−1)/(r(1+r)^n) | 27 | `lib/calc/businessLoan.ts` | 1 | P0 | Not started | Unit tests incl. A ≤ 0 → "no headroom" message (not a negative loan) |
+| CALC-04 | Working capital (MSE): indicative limit = 20% of projected annual turnover (Nayak Committee, RBI MSME FAQ, limits up to ₹5 Cr) | 27 | Same tool | 1 | P0 | Not started | Applies only when turnover-based limit ≤ ₹5 Cr; label explains |
+| CALC-05 | Result text: "Indicative range: ₹[low]–₹[high]. This is an estimate, not a loan offer. Lenders decide on their own assessment." + button "Get a free eligibility review" | 27 | Result | 1 | P0 | Not started | Low/high rule to be defined (see technical-decisions TD-11) |
+| CALC-06 | **Home loan eligibility** `/tools/home-loan-eligibility`: inputs net monthly income, existing EMIs, age, property value, tenure (≤30 yrs and ≤ age [60/65]), rate default [8.5]% | 27 | Tool | 1 | P0 | Not started · PENDING CLIENT INPUT (retirement age 60 or 65; 8.5% default) | — |
+| CALC-07 | EMI capacity = income × FOIR (default 50%, editable) − existing EMIs; loan via annuity formula; cap at RBI LTV (≤₹30L 90%; ₹30–75L 80%; >₹75L 75%); show the lower and say which limit applied | 27 | `lib/calc/homeLoan.ts` | 1 | P0 | Not started | Unit tests at slab boundaries (₹30L, ₹75L); message names binding limit |
+| CALC-08 | **Working capital cycle** `/tools/working-capital-cycle`: inputs revenue, COGS, debtors, inventory, creditors, CC rate (default [10]%) | 28 | Tool | 1 | P0 | Not started | — |
+| CALC-09 | Cash cycle = debtor days + inventory days − creditor days (×365 formulas); cash released if debtor days fall 10 = Revenue/365×10; yearly interest saved at CC rate; hook "Cutting 10 debtor days frees ₹[X] lakh." | 28 | `lib/calc/workingCapital.ts` | 1 | P0 | Not started | Unit tests; output in lakh |
+| CALC-10 | **Finance Health Check** `/tools/finance-health-check`: 12 questions, 4 areas (Reporting, Cash, Compliance, Control), Yes/Partly/No = 10/5/0; score = total/120×100 | 26 | Tool | 2 | P0 | Not started | Unit tests: all Yes = 100; all No = 0 |
+| CALC-11 | Health Check bands: 0–49 At risk · 50–74 Needs work · 75–100 In control; score + band shown instantly | 26 | Result | 2 | P0 | Not started | Boundary tests at 49/50/74/75 |
+| CALC-12 | Health Check detailed PDF (score by area, three weakest answers, what to fix first) emailed after name, email, mobile; button "Book a call to go through your score" | 26 | PDF generation + email | 2 | P1 | Not started | PDF received in test inbox; lead in CRM |
+| CALC-13 | **Compliance calendar** `/tools/compliance-calendar`: inputs entity type (Pvt Ltd, LLP, partnership, proprietorship), GST frequency, TDS applicable, PF/ESI employees, state (professional tax) | 28 | Tool | 2 | P1 | Not started | — |
+| CALC-14 | Calendar output: month view of applicable due dates; .ics download for Google/Outlook; opt-in for monthly email + WhatsApp reminders | 28 | Tool | 2 | P1 | Not started | .ics imports correctly into Google & Outlook |
+| CALC-15 | Due dates kept in a CMS table editable by Finient; one named owner; wrong date is worse than no tool | 28 | Sanity `complianceDueDate` | 2 | P0 | Not started · PENDING CLIENT INPUT (dates sheet + owner name) | Tool shows "last reviewed on" date; hidden if data stale > 45 days (proposal) |
+
+## 19. Gated downloads (p.28)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| DL-01 | Gate (name, email, mobile) on: Sample MIS pack · business & home loan document checklists · SME IPO checklist · data room checklist · month-end closing checklist | 28 | `GatedDownload`, Sanity `download` | 1 (MIS pack) / 2 (others, with Insights) | P0 | Not started · PENDING CLIENT INPUT (all files) | File emailed (not a public URL); lead logged with source |
+
+## 20. Showcase — sample MIS & projections (p.28–35)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| MIS-01 | All showcase pieces built on a fictional demo company, never client files | 28 | All showcase | 1 | P0 | Not started | — |
+| MIS-02 | Label "Fictional company, illustrative numbers" on every screen, image and download | 30 | All showcase | 1 | P0 | Not started | Label visible in every view & export |
+| MIS-03 | Demo company name checked on MCA portal so it matches no real company | 30 | Content | 1 | P0 | Not started · PENDING CLIENT INPUT (name + check) | — |
+| MIS-04 | Show only what is delivered (no Power BI unless clients get it); real client work only with written consent, figures changed, described as partners' work (done under GrowthCrate) | 30 | Content | 1 | P0 | Not started | — |
+| MIS-05 | `/sample-mis` H1, sub-head, buttons "Get this for your business" · "Download the Excel version" | 30 | Page | 1 | P0 | Not started · PENDING CLIENT INPUT ([10th], [manufacturing]) | — |
+| MIS-06 | Top bar (per wireframe): "Fictional company · illustrative numbers · clients get this pack every month"; Industry ▾, Month ▾, Promoter view / Full MIS toggle, Download Excel | 31 | Controls | 1 | P0 | Not started | State in URL (e.g. `?industry=logistics&month=2026-03&view=full`) |
+| MIS-07 | 6 KPI tiles: Revenue vs Target (month & YTD, % achieved) · Gross margin % (and change vs last month) · EBITDA (₹ and %) · Cash and CC limit used · Debtors 90+ (₹ and %) · Cash cycle days | 31–32 | `KpiTile` | 1 | P0 | Not started | Values computed from dataset, unit-tested |
+| MIS-08 | Charts: Revenue vs Target by month · Debtors ageing (0–30/31–60/61–90/90+) with top 5 debtors · 13-week cash flow vs CC limit · EBITDA budget→actual (waterfall) · Creditors ageing (Full MIS only) | 31–32 | ECharts components | 1 | P0 | Not started | Charts render on mobile; accessible text summary per chart |
+| MIS-09 | "What this tells you" note under every chart (finding + action); no chart goes live without one | 32 | `ChartNote` | 1 | P0 | Not started | Build fails / chart hidden if note empty |
+| MIS-10 | Industry panel: Logistics · Manufacturing · Trading · Education metrics | 32 | `IndustryPanel` | 1 | P1 | Not started | — |
+| MIS-11 | Compliance tracker for the month: GST, TDS, PF/ESI, ROC — Filed / Due / Overdue | 31–32 | `ComplianceTracker` | 1 | P1 | Not started | Status shown with text, not colour alone |
+| MIS-12 | Two views: Promoter (6 tiles + 4 charts) and Full MIS (+ P&L, balance sheet summary, creditors ageing) | 32 | View toggle | 1 | P0 | Not started | — |
+| MIS-13 | Closing CTA band "Want this for your business? Built from your own Tally or Zoho books" → Get a free health check | 31 | CTA | 1 | P1 | Not started | Until Health Check (Ph2) is live, CTA opens lead form |
+| MIS-14 | Data: one dataset per industry × 12 months, editable by team without a developer (fields listed p.32) | 32 | Sanity `misDataset` (or published Sheet CSV) | 1 | P0 | Not started · PENDING CLIENT INPUT (12-month demo dataset + note text) | Team member can change a number in Sanity and see it on preview |
+| MIS-15 | Charts with Apache ECharts; loaded below the fold; static image + short text summary until charts load (SEO) | 33 | Loading strategy | 1 | P0 | Not started | LCP unaffected; text visible with JS disabled |
+| MIS-16 | Mobile: tiles in two columns, charts stacked, swipe between charts, bottom bar fixed | 33 | Responsive | 1 | P0 | Not started | Tested at 360px |
+| MIS-17 | Launch with two industries [Manufacturing and Logistics]; Trading and Education later | 33 | Data | 1 (2 inds) / 2 (others) | P1 | Not started · PENDING CLIENT INPUT (confirm two) | — |
+| MIS-18 | Tracking: industry switch, month change, view toggle, Excel download, "Get this for your business" clicks | 33 | GA4 events | 1 | P1 | Not started | Events visible in GA4 DebugView |
+| MIS-19 | Optional Power BI tab "See it in Power BI" via Publish to web — demo data only, never client data | 33 | Tab | 2\* (optional) | P2 | Not started · PENDING CLIENT INPUT (do clients get Power BI?) | — |
+| MIS-20 | Before/After slider: left "What most owners get: a Tally P&L and trial balance export"; right "What Finient sends…"; same demo company & month; drag handle works on touch; two hi-res images with alt text | 33 | `BeforeAfterSlider` | 1 | P1 | Not started · PENDING CLIENT INPUT (two images) | Keyboard-operable (arrow keys); alt text present |
+| MIS-21 | Downloadable sample pack: Excel (cover, KPI summary, P&L vs budget, BS summary, cash flow, ageing, notes & actions, working formulas) + PDF; gate name, email, mobile, company, turnover band; email sends files; CRM logs lead under CFO Services | 33 | `GatedDownload` | 1 | P0 | Not started · PENDING CLIENT INPUT (Excel + PDF files) | — |
+| MIS-22 | **Projection playground** `/tools/projection-playground`: sliders (Y1 revenue, growth %, GM %, fixed costs + yearly increase, debtor/inventory/creditor days, Y1 capex, term loan, rate, tenure); defaults set by team | 34 | Tool | 2 | P1 | Not started · PENDING CLIENT INPUT (defaults) | — |
+| MIS-23 | Playground calcs Y1–5: EBITDA; depreciation = capex/[10]; interest on opening balance; equal principal; tax [25.17]% of PBT, nil in loss year; working capital formula; DSCR = (PAT+Dep+Int)/(Principal+Int) | 34 | `lib/calc/projection.ts` | 2 | P0 | Not started | Unit tests vs a hand-checked spreadsheet |
+| MIS-24 | Playground outputs: revenue & EBITDA bars, DSCR line with dashed 1.25, summary table (P&L, cash flow, funding gap); automatic DSCR<1.25 note; buttons Get your projections built · Check loan eligibility; disclaimer "Simplified illustration. Not a forecast, valuation or loan offer." | 34 | Tool | 2 | P0 | Not started | — |
+| MIS-25 | **Work samples gallery** `/our-work`: card per deliverable (10 deliverables listed p.34–35): thumbnail, one line, who for, how often, 2–3 preview images, gated full sample | 34–35 | Page, Sanity `workSample` | 2 | P1 | Not started · PENDING CLIENT INPUT (sample files) | — |
+| MIS-26 | **Walkthrough video** 60–90 s (script on p.35); burned-in captions; YouTube unlisted / Vimeo; player loads only on click | 35 | `LiteVideo` | 2 | P1 | Not started · PENDING CLIENT INPUT (video) | No third-party JS until click |
+| MIS-27 | **"Send us your numbers"**: upload P&L/BS/TB; team returns one-page MIS + 3 observations in [3] working days; limit [10]/month shown; secure upload with expiring links; delete after [30] days; consent tick for this use only | 35 | Upload flow | 2 | P1 | Not started · PENDING CLIENT INPUT ([3], [10], [30]) + LEGAL REVIEW | Files not publicly accessible; deletion job verified |
+| MIS-28 | Automatic Tally-export reading → instant one-pager | 35 | Upload flow | 3 | P2 | Not started | — |
+
+## 21. Lead capture and integrations (p.36–38)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| LEAD-01 | Every enquiry answered within a minute and with the right partner the same day | 36 | System | 1 | P0 | Not started | End-to-end test: submit → auto-reply < 60 s |
+| LEAD-02 | Floating WhatsApp click-to-chat on every page, pre-filled message by page ("Hi, I'm on the Capital Advisory page…") | 36 | `WhatsAppButton` | 1 | P0 | Not started · PENDING CLIENT INPUT (WhatsApp Business number) | Message text varies by route |
+| LEAD-03 | Call booking: 20-minute slots, calendar picked by service (Calendly / Zoho Bookings / Cal.com) | 36 | Booking embed/link | 1 | P0 | Not started · PENDING CLIENT INPUT (tool choice + account) | Embed lazy-loaded |
+| LEAD-04 | Two-step lead form on all "Talk to a partner" buttons. Step 1: Name · Mobile (WhatsApp) · Email · Company · City | 37 | `LeadForm` | 1 | P0 | Not started | Indian mobile validation; step 1 saved even if step 2 abandoned (proposal) |
+| LEAD-05 | Step 2: needs chips (7, multi-select) · turnover band (5 bands) · message optional | 38 | `LeadForm` | 1 | P0 | Not started | Chips keyboard-accessible |
+| LEAD-06 | Consent unticked by default with exact wording + Privacy notice link; separate optional digest tick | 38, 42 | `LeadForm` | 1 | P0 | Not started | Cannot submit without enquiry consent; digest optional and separate |
+| LEAD-07 | Routing: CFO/IPO/DD/fundraising → Bhavik · loans → [Partner 2] · compliance → [Associate] · US → [US desk lead] | 38 | CRM rules | 1 | P0 | Not started · PENDING CLIENT INPUT (names, emails) | Test submissions land with correct owner |
+| LEAD-08 | Instant acknowledgement by email + WhatsApp within a minute with partner's name, photo and next step | 36 | CRM automation | 1 | P0 | Not started · PENDING CLIENT INPUT (CRM choice; WhatsApp API for automated WA message) | — |
+| LEAD-09 | Four ways in (form, WhatsApp, call booking, tool/download) all land in one CRM; no enquiry in a personal inbox | 38 | Integration | 1 | P0 | Not started · PENDING CLIENT INPUT (Zoho CRM or HubSpot) | Each source tagged in CRM |
+| LEAD-10 | Lead flow after call: right-fit decision → free review → proposal in 2 days → onboarding; not a fit → say so | 38 | Business process (CRM pipeline stages) | 1 | P2 | Not started | Pipeline stages created in CRM |
+| LEAD-11 | Never ask PAN, Aadhaar or bank account numbers on any website form | 43 | All forms | 1 | P0 | Not started | Form field audit |
+| LEAD-12 | Bot protection: Cloudflare Turnstile or reCAPTCHA v3 on forms | 39 | All forms | 1 | P0 | Not started | Server-side token verification |
+| LEAD-13 | Spam/abuse: server-side validation and rate limiting on form endpoint | 39 (security) | API route | 1 | P0 | Not started | — |
+
+## 22. New-age features (p.36–37)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| FEAT-01 | Animated Sample MIS hero (custom JS or Lottie) | 36 | = HOME-03 | 1 | P0 | Not started | — |
+| FEAT-02 | WhatsApp API provider later (Interakt, WATI, AiSensy) | 36 | Integration | 2\* ("later") | P2 | Not started · PENDING CLIENT INPUT | — |
+| FEAT-03 | Secure document upload (Zoho WorkDrive file requests or expiring cloud links); auto-delete after [30] days | 37 | = MIS-27 | 2 | P1 | Not started | — |
+| FEAT-04 | Monthly compliance digest (Zoho Campaigns / Mailchimp), email + WhatsApp opt-in | 37 | Integration | 2 | P1 | Not started · PENDING CLIENT INPUT (tool) | Double opt-in; unsubscribe works |
+| FEAT-05 | AI search readiness: FAQ schema on every page, `llms.txt`, "Summarise with ChatGPT / Perplexity" buttons on long articles | 37 | SEO | 2 | P2 | Not started | `/llms.txt` served |
+| FEAT-06 | Google reviews widget | 37 | = PRF-04 | 2 | P2 | Not started | — |
+| FEAT-07 | Client login: MIS dashboard, document vault, compliance tracker (Zoho, TaxDome or embedded Power BI) | 37 | Portal | 3 | P1 | Not started | — |
+| FEAT-08 | AI site assistant: answers from site content, books calls, hands over to WhatsApp; never gives tax or loan advice | 37 | Chat widget | 3 | P1 | Not started | Red-team test: refuses tax/loan advice |
+| FEAT-09 | E-sign and payment: accept proposals online; pay for fixed-fee compliance packages (Zoho Sign, Razorpay) | 37 | Integration | 3 | P1 | Not started | — |
+| FEAT-10 | Regional languages: Hindi, Marathi or Gujarati versions of home loan & LAP pages | 37 | i18n | 3 | P1 | Not started · PENDING CLIENT INPUT (which languages; translations) | hreflang tags |
+
+## 23. Tech, performance, tracking, security (p.39)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| TECH-01 | Finient team edits text, case studies, articles and compliance dates without a developer | 39 | Sanity Studio | 1 | P0 | Not started | Non-developer test: client edits a FAQ and publishes |
+| TECH-02 | Platform: brief suggests WordPress/Webflow; **Next.js + Sanity agreed with the client in discussions instead (written confirmation pending, D11)** | 39 | Architecture | 1 | P0 | Decided (see TD-01) · PENDING CLIENT INPUT (written confirmation, D11) | Written approval email saved in `docs/` |
+| TECH-03 | Core Web Vitals pass on mobile; LCP < 2.5 s on 4G | 39 | All pages | 1 | P0 | Not started | Lighthouse mobile ≥ 90 perf on key pages; field data via Vercel Speed Insights |
+| TECH-04 | Images WebP (or AVIF), lazy-loaded below the fold | 39 | `next/image` | 1 | P0 | Not started | — |
+| TECH-05 | GA4 via Google Tag Manager; Microsoft Clarity heatmaps | 39 | Analytics | 1 | P0 | Not started · PENDING CLIENT INPUT (GA4/GTM/Clarity accounts) | Loaded only per cookie consent if required (LEG-08) |
+| TECH-06 | Separate conversions: form submits, WhatsApp clicks, call clicks, bookings, tool completions, downloads | 39 | GTM events | 1 | P0 | Not started | Each event in GA4 DebugView |
+| TECH-07 | SSL | 39 | Vercel | 1 | P0 | Not started | HTTPS + HSTS |
+| TECH-08 | Daily backups | 39 | Sanity dataset export | 1 | P0 | Not started | Scheduled export job (GitHub Action) verified |
+| TECH-09 | Admin logins with two-factor authentication | 39 | Sanity, Vercel, GitHub, CRM | 1 | P0 | Not started | 2FA enforced on all admin accounts |
+| TECH-10 | Domain to be confirmed; if finientcapital.com retired, 301-redirect its pages to matching new pages | 39, 44 | `next.config` redirects | 1 | P0 | Not started · PENDING CLIENT INPUT (domain; old-site URL list) | Every old URL returns 301 to the right page |
+
+## 24. SEO (p.39–41)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| SEO-01 | Each main page targets one search intent | 39 | Pages | 1 | P1 | Not started | — |
+| SEO-02 | Titles < 60 chars, descriptions < 155 chars | 39 | Metadata | 1 | P0 | Not started | Sanity validation enforces limits |
+| SEO-03 | Title, meta, keywords for: Home, CFO, Capital, Compliance, SME IPO & DD, Fundraising, US Taxation, Tools (business-loan calculator) — exact values p.39–41 | 39–41 | `generateMetadata` | 1 | P0 | In progress · Home title tag from p.39 set as default title (T1); other pages from T5 | Values match table |
+| SEO-04 | Structured data: Organization, FinancialService (address, opening hours), Service per service page, FAQPage wherever FAQ, Person on team profiles, BreadcrumbList site-wide | 41 | JSON-LD helpers | 1 | P0 | Not started | Google Rich Results Test passes |
+| SEO-05 | Verified Google Business Profile (Mumbai office); same NAP everywhere | 41 | Off-site + footer | 1 | P1 | Not started · PENDING CLIENT INPUT | — |
+| SEO-06 | City pages only for places actually served ([Mumbai, Thane, Navi Mumbai, Pune]), each with real local content | 41 | `/[city]` pages | 1\* (not phased; proposed Phase 2) | P2 | Not started · PENDING CLIENT INPUT (cities + local content) | No duplicated copy across city pages |
+| SEO-07 | XML sitemap, robots.txt, canonical URLs, OG/Twitter images | implied by SEO section | Next.js metadata routes | 1 | P0 | Not started | — |
+| SEO-08 | Insights (`/insights`): two articles a month for first six months; each ends with matching tool or form; 12 starter topics (p.41) | 41 | Sanity `article`, `/insights`, `/insights/[slug]` | 2 | P1 | Not started · PENDING CLIENT INPUT (articles) | Article template forces a related tool/form |
+| SEO-09 | Google Ads landing pages: /lp/virtual-cfo, /lp/working-capital-loan, /lp/home-loan-transfer, /lp/us-tax-outsourcing — no main menu, form above the fold, one testimonial, three FAQs, WhatsApp button, `noindex` | 4, 41 | `LandingPageTemplate` | 2 | P1 | Not started | `noindex` meta present; excluded from sitemap |
+
+## 25. Legal, regulatory and privacy (p.42–43)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| LEG-01 | Footer legal block on every page: name · LLPIN · registered office · GSTIN; not-a-CA-firm statement; general information disclaimer; loan facilitator text; calculator estimate text; US services statement (exact draft p.42) | 42 | `FooterLegal` | 1 | P0 | Not started · PENDING CLIENT INPUT (LLPIN, address, GSTIN) + LEGAL REVIEW | Present on every route incl. /lp pages |
+| LEG-02 | LLP Act: name, registration number, registered office on the site | 42 | Footer | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
+| LEG-03 | Launch pages: Privacy Notice · Terms of Use · Disclaimer · Lending Partners · Grievance Redressal (named officer, email, phone, response time) | 42 | Legal routes | 1 | P0 | Not started · PENDING CLIENT INPUT (texts, grievance officer) + LEGAL REVIEW | — |
+| LEG-04 | Cookie notice only if marketing pixels are used, with a real "Decline" option | 42 | `CookieBanner` | 1 | P0 | Not started · PENDING CLIENT INPUT (will Meta/LinkedIn/Google Ads pixels be used?) | Decline blocks non-essential scripts |
+| LEG-05 | DPDP privacy notice in plain language: what data, why, retention, withdrawing consent, privacy contact, how to complain to the Data Protection Board | 42 | `/privacy` | 1 | P0 | Not started · LEGAL REVIEW | — |
+| LEG-06 | Consent boxes never pre-ticked; marketing consent separate from enquiry consent | 42 | Forms | 1 | P0 | Not started | = LEAD-06 |
+| LEG-07 | Collect only what the enquiry needs (data minimisation) | 43 | Forms | 1 | P0 | Not started | = LEAD-11 |
+| LEG-08 | Uploads: encrypted storage, expiring links, auto-delete after [30] days unless client engages | 43 | Upload flow | 2 | P0 | Not started | = MIS-27 |
+| LEG-09 | Build to DPDP Rules 2025 now (phased commencement) to avoid rework; consent withdrawal mechanism | 43 | Forms, CRM | 1 | P0 | Not started · LEGAL REVIEW | Withdrawal route documented in privacy notice |
+| LEG-10 | Loan fee policy: settle before fee FAQ goes live; business-client fees only for advisory under separate engagement letter, disclosed to lender | 43 | FAQ copy (HOME-17, CAP-09) | 1 | P0 | Blocked · PENDING CLIENT INPUT (fee policy vs lender agreements) | FAQ fee answers hidden until approved |
+| LEG-11 | No digital lending / loan offers / applications on lender's behalf at launch (keeps RBI Digital Lending Directions 2025 out of scope); plain enquiry → offline process | 43 | Capital pages, tools | 1 | P0 | Not started | No "apply now" to a lender anywhere |
+| LEG-12 | ICAI Code of Ethics (13th ed., from 1 Apr 2026): get written confirmation from ICAI Ethical Standards Board / ethics advisor on associate profiles and any partner holding a CoP before go-live; no testimonials linked to practising CAs | 43 | Team page, testimonials | 1 | P0 | Blocked · PENDING CLIENT INPUT (ICAI confirmation) | Go-live checklist item |
+| LEG-13 | Keep "Chartered Accountants" out of firm name, logo lock-ups and taglines | 43 | Brand | 1 | P0 | Not started | = GEN-01 |
+| LEG-14 | All legal text is a working draft — final version checked by client's legal advisor | 42 | All legal copy | 1 | P0 | Not started · LEGAL REVIEW | Sign-off recorded before go-live |
+
+## 26. Reference sites — borrow / avoid (p.46–47)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| REF-01 | Borrow (already mapped above): animated KPI hero, catalogue with ticks, method steps, traditional-vs-us contrast, company-type chips in forms, partner cards with tags, "proposal within two business days", pain cards, first-90-days, tiers, honest "you may only need an accountant", CTA after every band, CFO-vs-us table, deliverables list, problem-led navigation, named profiles, free assessment, WhatsApp, industry tiles, articles, city pages, loan product table, process with timelines, lender ratios FAQ, seat pricing, software list, PTIN/security FAQ, white-label, supervised first batch, EMI calculator, Banking Partners page, pre/post-funding split | 46–47 | Various | 1–2 | P1 | Not started | Covered by the IDs above |
+| REF-02 | Avoid: counters showing 0 before JS · same testimonials repeated · outcomes with no numbers · superlative claims · industry tiles linking nowhere · 60-logo wall with no names · contradicting figures on one page · vagueness about where US work is done · placeholder testimonials ("Customer Name") · links to "#" · "Investment Advisory" wording · "One Stop Solution"/"Affordable" claims · no named people/proof | 46–47 | QA checklist | 1 | P0 | In progress · copy check blocks `#` links, placeholder text, "one stop", "affordable", "Investment Advisory" (T1); link checker and counter checks in T13 | Pre-launch QA: automated link checker (no `#`), banned-phrase test, counters SSR, single source for each number (no contradictions) |
+| REF-03 | Finient Capital Mulund office details (borrow) | 47 | Contact | 1 | P2 | Not started · PENDING CLIENT INPUT (confirm current office address) | — |
+
+## 27. Client inputs listed in the brief (p.43–45)
+
+All tracked in detail in `pending-data.md`. Summary IDs:
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| IN-01 | Commercial decisions (8 items) | 44 | Many | 1 | P0 | PENDING CLIENT INPUT | — |
+| IN-02 | Numbers & proof (4 groups) | 44 | Many | 1 | P0 | PENDING CLIENT INPUT | — |
+| IN-03 | People (4 items) | 44 | Team | 1 | P0 | PENDING CLIENT INPUT | — |
+| IN-04 | Brand, legal & contact (5 items) | 44 | Global | 1 | P0 | PENDING CLIENT INPUT | — |
+| IN-05 | Lead magnets & tools (4 items) | 45 | Tools, MIS | 1–2 | P0 | PENDING CLIENT INPUT | — |
+| IN-06 | US desk (4 items) | 45 | US page | 1 | P0 | PENDING CLIENT INPUT | — |
+
+## 28. Phasing (p.45)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| PH-01 | Phase 1 Launch (weeks 1–6): Home, six service pages, Industries, About, Team, Contact, Lending Partners, legal pages; lead form, WhatsApp, booking, CRM; EMI, home loan, business loan, working capital calculators; interactive sample MIS, before/after slider, Excel sample pack; analytics and SEO basics | 45 | Release 1.0 | 1 | P0 | Not started | All Phase-1 rows Verified |
+| PH-02 | Phase 2 Grow (weeks 7–12): Health Check + PDF, compliance calendar + reminders, case studies, Insights, projection playground, work samples gallery, walkthrough video, "Send us your numbers", Google Ads landing pages, document upload, monthly digest | 45 | Release 2.0 | 2 | P1 | Not started | All Phase-2 rows Verified |
+| PH-03 | Phase 3 Deepen (months 4–6): client login, AI site assistant, e-sign & online payment, regional-language loan pages | 45 | Release 3.0 | 3 | P1 | Not started | All Phase-3 rows Verified |
+
+## 29. Non-functional (from approved project brief + brief standards)
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| NFR-01 | Accessibility: WCAG 2.2 AA target — labelled inputs, focus states, keyboard-usable sliders/tabs/menus, alt text, colour not sole signal | 33 (alt text), approved brief | All | 1 | P0 | In progress · visible focus outline and reduced-motion rule in `globals.css` (T1); axe check in CI from T13 | axe-core automated check in CI: 0 serious issues |
+| NFR-02 | No secrets in Git; env vars in Vercel only; `.env*` ignored | Approved brief | Repo | 1 | P0 | In progress · `.env*` ignored, `.env.example` has names only (T1) · GitHub secret scanning still to be enabled | `.gitignore` check; secret scanning enabled on GitHub |
+| NFR-03 | Feature branches + PRs; preview deploy per PR; `main` protected | Approved brief | Workflow | 1 | P0 | In progress · PR template added (T1) · branch protection on `main` still to be enabled in GitHub settings | Branch protection on |
+| NFR-04 | CI on every PR: typecheck, lint, unit tests, build | Approved brief | GitHub Actions | 1 | P0 | Built (T1) · `.github/workflows/ci.yml` (lint, typecheck, tests, copy check, build); all steps pass locally · first GitHub run pending | Red CI blocks merge |
+| NFR-05 | Never invent logos, testimonials, figures, achievements, certifications or credentials | Approved brief, p.24 | Content | 1 | P0 | Not started | Placeholder component visibly marks every pending value |
+
+## 30. Additional project requirements (added by the developer; not in the client brief)
+
+These rows protect the build and launch. They are tracked separately so the 246 client-brief requirements above stay exactly as recorded at v1.0.
+
+| ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
+|---|---|---|---|---|---|---|---|
+| NFR-06 | Unfinished site kept out of search results until launch (`robots: noindex, nofollow`); switched to indexable only at go-live | Project requirement (launch safety); relates to p.45 phasing and SEO-07 | Root `layout.tsx` metadata, `robots.ts`, launch checklist (T14) | 1 | P0 | Built (T1) · `robots: noindex, nofollow` in root layout, confirmed in built HTML · flipped in T14 | Page source shows `<meta name="robots" content="noindex, nofollow">` on every preview; flipped in T14 and re-checked on production |

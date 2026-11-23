@@ -1,0 +1,126 @@
+# Pending client inputs — Finient Growth Advisory website
+
+Everything we need from Finient to finish the site. The layout can be built without these. Until each value arrives it shows as a clearly marked placeholder that can be edited in Sanity. **No value will be invented.**
+
+**Priority:** 🔴 blocks Phase 1 launch · 🟠 needed during Phase 1 build (weeks 1–6) · 🟡 Phase 2 · ⚪ Phase 3 / optional
+**Owner** column: who at Finient should supply it (to be confirmed).
+**Status:** Requested / Received / Approved. All rows below were *Requested* on 2026-11-23 (once the list is sent to the client).
+
+---
+
+## A. Commercial decisions — settle first (p.44). These block the most copy
+
+| # | Item | Where it's used | Req IDs | Pri | Status |
+|---|---|---|---|---|---|
+| A1 | Publish fees or not? If yes: CFO tier prices (Essential / Growth / Strategic) and compliance plan prices | CFO tiers, Compliance fees, Home FAQ Q2 | CFO-06, CMP-05, HOME-17 | 🔴 | Requested |
+| A2 | CFO tier turnover bands: confirm ₹[25] Cr / ₹[25–100] Cr / ₹[100] Cr+ | CFO tiers | CFO-06 | 🔴 | Requested |
+| A3 | Loan fee policy, checked against each lender agreement (business loans success fee [X%]? home loans/LAP "lender pays us"?) | Home FAQ Q3, Capital FAQ Q4, loan disclosure, footer | LEG-10, CAP-08, CAP-09, HOME-17 | 🔴 | Requested |
+| A4 | CFO lock-in and notice period (draft: 3-month minimum, then 30 days' notice) | CFO FAQ Q4 | CFO-08 | 🔴 | Requested |
+| A5 | US seat prices (Associate / Senior / Manager, $/month), minimum term, volume threshold [100+], per-return pricing (if any) | US seat pricing, US FAQ Q5 | US-06, US-10 | 🔴 | Requested |
+| A6 | Investor introductions — pick one: "Where there is a clear fit, we make introductions" OR "We don't introduce investors; we make you ready for the ones you meet." | Fundraising FAQ Q1 | FUN-03 | 🔴 | Requested |
+| A7 | NRI / US-founder block on the US page — yes or no (default: no) | US page | US-12 | 🟠 | Requested |
+| A8 | Cities served in person (draft: Mumbai, Thane, Navi Mumbai, Pune) | Home FAQ Q6, city pages | HOME-17, SEO-06 | 🟠 | Requested |
+| A9 | Domain for the new site; what happens to finientcapital.com (retire + 301 redirect?) and list of its current URLs | DNS, redirects | TECH-10 | 🔴 | Requested |
+| A10 | Final tagline (brief recommends "From books to bank to board.") | Hero, meta | GEN-10 | 🟠 | Requested |
+| A11 | Process numbers: proposal in [2] working days · onboarding in [2] weeks · first MIS by [date] · MIS by the [10th] · month-end close by day [7] · WhatsApp reminder [7] days ahead · eligibility review in [3] working days · [3–5] lenders approached · "under ₹[3] Cr" threshold | Home, CFO, Capital, Compliance | HOME-08/10/11, CFO-03/05, CAP-05, CMP-04 | 🔴 | Requested |
+| A12 | Loan timelines (draft: renewals 3–6 weeks; new term loans 4–10 weeks) | Capital FAQ Q3 | CAP-09 | 🟠 | Requested |
+| A13 | IPO page numbers: turnover ₹[25–250] Cr; assessment [2–4] weeks; clean-up [3–9] months; [12–24] months to filing | IPO page | IPO-02/03/06 | 🟠 | Requested |
+| A14 | Fundraising: model + data room in [3–5] weeks | Fundraising FAQ | FUN-04 | 🟠 | Requested |
+| A15 | Calculator defaults: business loan rate [10.5]%, home loan rate [8.5]%, CC rate [10]%, home loan retirement age cap [60 or 65] | Tools | CALC-02/06/08 | 🔴 | Requested |
+
+## B. Numbers and proof (p.44) — every number needs a source and an "as of" date
+
+| # | Item | Source of truth (per brief) | Req IDs | Pri | Status |
+|---|---|---|---|---|---|
+| B1 | Since-year (2014 to confirm) | Finient Capital records | HOME-04, PRF-01 | 🔴 | Requested |
+| B2 | Businesses served [X] | Client master list | HOME-04 | 🔴 | Requested |
+| B3 | ₹ Cr of loans arranged [₹X Cr] | Sanction letters / payout statements | HOME-04, CAP | 🔴 | Requested |
+| B4 | Lending partners count [25+] | Active DSA / tie-up agreements | HOME-02/04, CAP-01 | 🔴 | Requested |
+| B5 | Filings handled last FY [X]; filings a year | Compliance tracker | HOME-04, PRF-01 | 🔴 | Requested |
+| B6 | On-time filing rate [X%] | Compliance tracker | PRF-01 | 🟠 | Requested |
+| B7 | US returns prepared last season [X] | Tax software reports | US-03 | 🔴 | Requested |
+| B8 | Three case studies with numbers + written permission | Client records | HOME-12, CO-04/05 | 🟡 (homepage band hidden until then) | Requested |
+| B9 | Three named testimonials (≤ 40 words) with photos + written consent | Clients | HOME-13, PRF-02 | 🟠 (band hidden until then) | Requested |
+| B10 | Client logo permissions (written) | Clients | HOME-05, PRF-05 | 🟠 | Requested |
+| B11 | Lender list (every lender's name) + logo permission per lender agreement | Lender agreements | CO-03, HOME-05 | 🔴 (Lending Partners page is a launch page) | Requested |
+
+## C. People (p.44)
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| C1 | Partner 2: full name, role confirmation, bio (incl. prior banking/NBFC experience), photo, LinkedIn | TEAM-02, HOME-16 | 🔴 | Requested |
+| C2 | Bhavik Doshi: years of experience [X]; include PortWhizz line yes/no; photo; LinkedIn | TEAM-02 | 🔴 | Requested |
+| C3 | CA Ankita Doshi: area, years, bio details, tags, photo, LinkedIn | TEAM-03 | 🔴 | Requested |
+| C4 | CA Sagar: surname, area, two-sentence bio, tags, photo, LinkedIn | TEAM-03 | 🔴 | Requested |
+| C5 | Wider team size [X] people | TEAM-04 | 🟠 | Requested |
+| C6 | All photos with the same background and crop | BRD-06 | 🔴 | Requested |
+| C7 | **ICAI confirmation** (Ethical Standards Board or ethics advisor) on associate profiles and any partner holding a Certificate of Practice | LEG-12 | 🔴 go-live blocker | Requested |
+| C8 | Careers page: content, or OK to publish a simple "Send your CV to …" page | CO-01 | 🟠 | Requested |
+
+## D. Brand, legal and contact (p.44)
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| D1 | **Logo as SVG** (horizontal, stacked, mark), or at least PNGs with **transparent** backgrounds. All 8 PNGs we received are on solid white or navy, so they show a white box on the cream (#F7F5F0) background | BRD-04 | 🔴 | Requested |
+| D2 | Brand font names and files (licence for web use). The zip contains no font files and no font names | BRD-03 | 🔴 | Requested |
+| D3 | Colour codes: **Received**. Navy #13212C, Gold #B8892E, Cream #F7F5F0 (matches the logo files exactly) | BRD-02 | — | Received |
+| D4 | LLPIN, GSTIN, registered office address | LEG-01/02 | 🔴 | Requested |
+| D5 | Office photos | ABT-04 | 🟡 | Requested |
+| D6 | Phone, email, WhatsApp Business number, office hours, map link; confirm Mulund office details | NAV-06, LEAD-02, CO-02 | 🔴 | Requested |
+| D7 | Social profile URLs (LinkedIn + others) | NAV-06 | 🟠 | Requested |
+| D8 | Legal review of footer text, privacy notice, terms, disclaimer (by Finient's legal advisor) | LEG-01/03/05/14 | 🔴 go-live blocker | Requested |
+| D9 | Grievance officer name, email, phone, response time | LEG-03 | 🔴 | Requested |
+| D10 | Will marketing pixels be used (Meta, LinkedIn, Google Ads)? Decides whether a cookie banner is needed | LEG-04 | 🟠 | Requested |
+| D11 | Written approval of the Next.js + Sanity stack (the brief on p.39 says WordPress/Webflow), to file in the repo. *Approved by the client in discussions; written confirmation not yet received (updated 2026-11-23).* | TECH-02 | 🟠 | Requested |
+
+## E. Accounts and tools (p.36–39, 45)
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| E1 | CRM choice: Zoho CRM or HubSpot (free tier), plus admin access or API key handed over securely (never by email/chat) | LEAD-07/08/09 | 🔴 | Requested |
+| E2 | Booking tool: Calendly, Zoho Bookings or Cal.com, with one event per service (20-min) | LEAD-03 | 🔴 | Requested |
+| E3 | Routing names and emails: Partner 2 (loans), the compliance associate, the US desk lead | LEAD-07 | 🔴 | Requested |
+| E4 | Google accounts: GA4 property, Tag Manager container, Search Console; Microsoft Clarity project | TECH-05/06 | 🔴 | Requested |
+| E5 | Google Business Profile access (Mumbai office) | SEO-05 | 🟠 | Requested |
+| E6 | Email-sending domain (for auto-replies and gated downloads), e.g. a Google Workspace/Zoho Mail address and DNS access for SPF/DKIM | LEAD-08, DL-01 | 🔴 | Requested |
+| E7 | WhatsApp Business API provider (Interakt / WATI / AiSensy) for automated WhatsApp acknowledgements. Without it, the 1-minute WhatsApp auto-reply isn't possible; email auto-reply still works | LEAD-08, FEAT-02 | 🟠 | Requested |
+| E8 | Email digest tool: Zoho Campaigns or Mailchimp | FEAT-04 | 🟡 | Requested |
+| E9 | Owner of the Vercel team / Sanity project / GitHub org (should be a Finient-owned account, with the developer as a member) | NFR-02 | 🔴 | Requested |
+
+## F. Lead magnets, showcase and tools (p.45)
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| F1 | Fictional demo company name, checked on the MCA portal | MIS-03 | 🔴 | Requested |
+| F2 | 12-month MIS dataset for Manufacturing and Logistics (fields on p.32) + "What this tells you" note text for each chart and month. We can draft a dataset for Finient to correct. **Finient must approve every number and note** | MIS-14, MIS-09 | 🔴 | Requested |
+| F3 | Confirm launch industries (Manufacturing + Logistics) | MIS-17 | 🟠 | Requested |
+| F4 | Excel MIS pack (working formulas) + PDF version | MIS-21, HOME-11 | 🔴 | Requested |
+| F5 | Before/After images: raw Tally P&L/TB export and Finient one-page MIS, same demo company & month, high-res | MIS-20 | 🟠 | Requested |
+| F6 | Checklists: loan documents (business, home), SME IPO readiness, data room, month-end close | DL-01, IPO-01, FUN-01 | 🟠/🟡 | Requested |
+| F7 | Compliance calendar due-dates sheet + named owner who keeps it updated | CALC-15 | 🟡 | Requested |
+| F8 | Projection playground slider defaults; confirm tax rate [25.17]% and depreciation life [10] years | MIS-22, MIS-23 | 🟡 | Requested |
+| F9 | Work samples (10 deliverables), each on the demo company: thumbnails, 2–3 preview pages, full sample file | MIS-25 | 🟡 | Requested |
+| F10 | 90-second walkthrough video (Bhavik), captions burned in | MIS-26 | 🟡 | Requested |
+| F11 | "Send us your numbers" limits: [3] working days, [10]/month, delete after [30] days | MIS-27 | 🟡 | Requested |
+| F12 | Do Growth/Strategic clients actually get Power BI dashboards? (decides the optional Power BI tab). Also confirm the /sample-mis sub-head line "[Clients receive it as an Excel pack, with a review call with a partner.]" | MIS-19, MIS-04, MIS-05 | 🟠 | Requested |
+| F13 | Insights articles: two a month from Phase 2 (who writes, who approves) | SEO-08 | 🟡 | Requested |
+
+## G. US desk (p.45)
+
+| # | Item | Req IDs | Pri | Status |
+|---|---|---|---|---|
+| G1 | PTIN status for each preparer; reviewer credentials (CPA/EA, if any) | US-03 | 🔴 | Requested |
+| G2 | Written Information Security Plan (WISP) document | US-09 | 🔴 | Requested |
+| G3 | Section 7216 consent template for client firms | US-09 | 🔴 | Requested |
+| G4 | Forms the team prepares today (confirm 1041, 706, 990, 990-EZ) and software actually used (tax + workflow tools) | US-05, US-08 | 🔴 | Requested |
+| G5 | Hours of overlap with US Eastern time; turnaround [24–48] hours | US-03, US-07, US-10 | 🔴 | Requested |
+| G6 | SOC 2 / ISO 27001: obtained or not (line hidden unless obtained) | US-09 | 🟠 | Requested |
+
+## H. Phase 3 (not needed now, listed so nothing is dropped)
+
+| # | Item | Req IDs | Pri |
+|---|---|---|---|
+| H1 | Client-portal platform choice (Zoho, TaxDome or Power BI workspace) | FEAT-07 | ⚪ |
+| H2 | AI assistant tool choice (Tidio, Intercom Fin or custom) | FEAT-08 | ⚪ |
+| H3 | Zoho Sign / Razorpay accounts; fixed-fee packages to sell online | FEAT-09 | ⚪ |
+| H4 | Languages (Hindi / Marathi / Gujarati) and professional translations | FEAT-10 | ⚪ |

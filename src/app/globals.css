@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * BRD-02: brand colours, verified by pixel sampling of the supplied logo PNGs.
+ * Usage notes (WCAG): gold on white is ~3.1:1 and gold on cream ~2.9:1, so
+ * gold is for accents, icons and large text only, never body text. Gold on
+ * navy (~5.2:1) and navy on white/cream (15:1+) are fine for any text.
+ */
+@theme {
+  --color-navy: #13212c;
+  --color-gold: #b8892e;
+  --color-cream: #f7f5f0;
 }
 
+/* TD-13: Geist is a temporary font until the brand fonts arrive (pending-data D2). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* TD-09: single light theme. The site does not switch to dark mode. */
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+}
+
+/* NFR-01: visible keyboard focus everywhere (navy passes 3:1 on white and cream). */
+:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+/* NFR-01 / HOME-03: respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
