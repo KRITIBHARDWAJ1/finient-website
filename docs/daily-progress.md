@@ -9,6 +9,64 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-23 (Session 5: Architecture change, no CMS)
+
+**DECISION:** the website will not use any CMS (no Sanity, Payload, WordPress or other headless CMS). The complete site is built in the existing Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 project, deployed through GitHub and Vercel, with content maintained in typed TypeScript files under `src/content/`.
+
+**REASON (as recorded from the project decision):** to build the complete website from scratch in code on the existing stack, with no CMS dependency. Instead of client self-editing, content is maintained in code on request, backed by the developer's independent commitment to three months of complimentary content handling from the production go-live date. No further rationale was recorded.
+
+**WORK COMPLETED (documentation only, branch `docs/no-cms-architecture` from `main` at `3be35ed`):**
+- `technical-decisions.md`:
+  - TD-01 and TD-02 rewritten for no CMS, with the previous Sanity versions kept and marked Superseded
+  - TD-04, TD-05, TD-08, TD-10 and TD-15 revised
+  - added TD-16 (content updates by request, through pull requests, plus the complimentary handling commitment), TD-17 (long-form content format) and TD-18 (website carries the client's approved branding only; no developer or unrelated company identities, no invented brands)
+- `development-roadmap.md`: T2 is now "Content model and content files (no CMS)"; T13 and T14 updated (handover guide, go-live date starts the handling period); new §5 with the draft handling scope, every term marked "to agree"
+- `pending-data.md`: D11 reworded (written approval of the no-CMS architecture); D12 added (written acceptance of the TECH-01, CALC-15 and MIS-14 departures); E9 updated (Sanity removed); section I added (I1–I7: approver, request channel, compliance-extension owner, after-three-months arrangement, go-live date, turnaround times, scope)
+- `requirements-checklist.md` v1.2: Affects, Status and Acceptance cells updated in 29 rows (38 cell edits); header stack line and placeholder wording updated. **The Requirement column of all 246 client-brief rows is unchanged.** TECH-01, CALC-15 and MIS-14 are marked CHANGE REQUESTED · CLIENT WRITTEN ACCEPTANCE PENDING (D12)
+- `project-overview.md`: stack section revised; new "Content updates and handling" section; working rules 8 (no CMS) and 9 (client branding only)
+- `README.md`, `CLAUDE.md`, `.env.example`: Sanity references removed; `CLAUDE.md` gains rules 9–11
+- Code comments only: `src/lib/brand.ts`, `scripts/check-copy.mjs`
+
+**NOT CHANGED:**
+- website code or content (holding page, metadata, styles)
+- `sitemap.md` (it never listed a CMS route)
+- the client brief and the logo files
+- earlier entries in this log
+- no packages installed, no external accounts touched, and the unused Sanity project (if one exists) was not deleted
+
+**CLIENT REQUIREMENTS FULFILLED:** None. Documentation only.
+
+**BRANDING RULE (TD-18, corrected the same session):**
+- The website keeps the client's approved branding (company name, logo, colours), as the brief requires. The existing T1 branding is unchanged.
+- Not allowed on the website: the developer's business name, any unrelated company name, the developer's personal name or independent business identity, or any invented alternative brand.
+- *Correction:* the first draft of TD-18 wrongly treated the client's own branding as something to keep off the site, and flagged the T1 holding page as a conflict. That was corrected before commit; no website code was changed either way.
+
+**TESTS PERFORMED:** See the validation results reported for this session. `npm run check` was run after the edits.
+
+**CURRENT WEBSITE STATUS:** Unchanged from T1. Changes are uncommitted on `docs/no-cms-architecture`.
+
+**PENDING TASKS:** Review and approve these documentation changes → commit and PR (on approval) → client written confirmations D11 and D12 → agree handling terms I1–I7 → then T2 (content model).
+
+### Client update (shareable, draft — fill in names before sending)
+
+> Hi [client contact],
+>
+> An update on how the website will be built and maintained:
+>
+> - The site will be built entirely in code on the agreed modern web stack, without a separate content management system. Your content (text, numbers, team details, FAQs, compliance dates and so on) will be kept in organised files within the website's code.
+> - Because of this, your team won't edit the site directly. Instead, you send a change request, we share a preview link for you to check, and it goes live once you confirm.
+> - For the first three months after the site goes live, routine content updates will be handled free of charge.
+>
+> To finalise this, we need your written confirmation of:
+> 1. The build approach without a content management system.
+> 2. That content changes will be made on request rather than by your team (this changes three items in the original brief: self-editing of site content, the compliance calendar dates and the sample MIS data).
+> 3. The working details for the three months: who approves changes on your side, how requests are sent, expected turnaround times (including fast updates when compliance deadlines are extended), and what happens after the three months.
+>
+> Regards,
+> [name]
+
+---
+
 ## DATE: 2026-11-23 (Session 4: T1 Project Foundation, rebuilt)
 
 **WORK COMPLETED:**
