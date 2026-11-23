@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Finient Growth Advisory — website
 
-## Getting Started
+Website for **Finient Growth Advisory LLP**: CFO services, capital advisory, compliance, SME IPO readiness, equity fundraising support and US tax outsourcing.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Sanity CMS (from T2) · GitHub · Vercel
+
+**Status:** T1 Project foundation. The site shows a holding page and is `noindex` until launch.
+
+## Getting started
+
+Requires Node 24 (see `.nvmrc`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci          # install exactly what package-lock.json specifies
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` when a task needs environment variables. Never commit real values.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generate Next route types, then `tsc --noEmit` |
+| `npm test` | Unit tests (Node's built-in test runner) |
+| `npm run check:copy` | Copy check: banned words, unprovable claims, loan promises, `#` links |
+| `npm run check` | All of the above, in CI order. Run before every PR |
 
-## Learn More
+## Folders
 
-To learn more about Next.js, take a look at the following resources:
+```
+docs/                project documents and the client brief (source of truth)
+public/images/brand/ supplied logo files — do not edit
+scripts/             copy check and its rules
+src/app/             routes, layout, global styles, icons
+src/lib/             shared constants (brand.ts) and helpers (format/inr.ts)
+tests/               unit tests
+.github/             CI workflow and PR template
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project documents
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| File | Purpose |
+|---|---|
+| `docs/content-brief.pdf` | Client brief: copy, formulas, SEO, legal text |
+| `docs/requirements-checklist.md` | Every requirement with page, phase, priority, status and acceptance test |
+| `docs/pending-data.md` | Information and decisions still needed from Finient |
+| `docs/development-roadmap.md` | Task plan (T1–T14 for Phase 1) |
+| `docs/technical-decisions.md` | Architecture decisions (TD-xx) |
+| `docs/sitemap.md` | Routes and navigation |
+| `docs/project-overview.md` | Project summary and working rules |
+| `docs/daily-progress.md` | Session log |
 
-## Deploy on Vercel
+## Working rules
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Never invent client data. Bracketed values in the brief are pending and use visible placeholders.
+- One branch and one PR per task. `main` is protected and CI must pass.
+- See `CLAUDE.md` for the full rules.
