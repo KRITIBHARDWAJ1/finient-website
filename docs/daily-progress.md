@@ -9,6 +9,38 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-24 (Session 7: PDF compliance audit preserved; pending-data gaps closed)
+
+**CONTEXT:** T4 merged as PR #5 (`1406b40`). Branch `docs/pdf-compliance-audit` from `main`. Documentation and the pending registry only; no components, pages or functionality changed. T5 not started.
+
+**WORK COMPLETED:**
+- **Audit preserved** as `docs/pdf-compliance-audit.md`: a full read of the 47-page brief compared with the docs, all content files and all components.
+  - **95 findings:** MATCH 31 · MATCH for content with the page scheduled 3 · MISSING (scheduled) 21 · MISSING (unplanned or approved-but-unbuilt) 17 · DEVIATION 6 · CLIENT CONFIRMATION REQUIRED 14 · not visually verifiable 3.
+  - *Correction:* the first version reported 94 findings and 16 unplanned. The counting script skipped a row whose page number was in bold (homepage band 5 before/after slider).
+- **Diagram discrepancy reconciled:** the diagrams on **p.4 (sitemap), p.31 (sample-MIS wireframe) and p.38 (lead flow) could not be visually verified**; no PDF renderer is installed. All three are now marked unverified, the p.4 row is no longer counted as MATCH, and a "Diagram verification" section lists the requirements that are text-verified only (NAV-01, MIS-06…12, LEAD-07/09/10). It also notes that the reconstructed Session 1 entry's claim to have read the diagrams cannot be confirmed.
+- **Five missing pending items added**, quoting the brief, no values invented:
+  - A16: home-loan lender count "[X]", p.14
+  - B12: About line on combined years and businesses served, p.22
+  - B13: "[Year]" CFO practice starts, p.22
+  - B14: "[2026]" LLP formed, p.22
+  - B15: "[20+]" review threshold, p.25
+
+  Registry updated (90 IDs). Checklist rows ABT-01, ABT-02, PRF-04 and CAP-07 now point to them (Status cells only).
+- **Decision recorded:** the client has confirmed the code-based, no-CMS build (2026-11-24). **No written confirmation is on file**, so D11 stays open. D12 (self-editing trade-off) is not covered by this confirmation. Updated in `pending-data.md` (D11), TD-01, TECH-02 (Status cell) and `project-overview.md`.
+- **Corrective-action plan** for the 17 findings, plus a **client-dependent blockers** section (go-live blockers, stage blockers, small confirmations), added to the audit document.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint 0 problems · typecheck 0 errors · **94/94 tests** (1 new) · copy check passed · build passed (same routes as `main`).
+- The new test keeps the five audit items in both the document and the registry, each quoting the brief.
+- Registry sync tests confirm `pending-data.md` and the registry match exactly (90 IDs, same order).
+- Checklist: only Status cells changed; Requirement text is identical to `main` and to the first committed checklist (`fb34ecc`) for all 247 rows.
+
+**NOT DONE:** no website changes; nothing pushed (awaiting review).
+
+**NEXT WORKING SESSION PLAN:** Review → commit and PR this branch → decide on the T2 follow-up (T2-F) before T5 → send the client the go-live blocker list (C7 first).
+
+---
+
 ## DATE: 2026-11-24 (Session 6: T4 Design System Components)
 
 **CONTEXT:**

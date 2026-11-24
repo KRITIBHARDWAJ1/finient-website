@@ -3,6 +3,8 @@
 Everything we need from Finient to finish the site. The layout can be built without these. Until each value arrives it shows as a clearly marked placeholder, stored in the typed content files under `src/content/` and updated in code when the value arrives. **No value will be invented.**
 
 > *Updated 2026-11-23 (no-CMS architecture):* D11 reworded, D12 added, E9 updated, section I added. The site has no CMS (`technical-decisions.md` TD-01).
+>
+> *Updated 2026-11-24 (PDF compliance audit, `docs/pdf-compliance-audit.md`):* added A16 and B12–B15, five bracketed values in the brief that had no item. D11 updated: the client has confirmed the code-based, no-CMS approach; written confirmation is still to be filed. Total items: 90.
 
 **Priority:** 🔴 blocks Phase 1 launch · 🟠 needed during Phase 1 build (weeks 1–6) · 🟡 Phase 2 · ⚪ Phase 3 / optional
 **Owner** column: who at Finient should supply it (to be confirmed).
@@ -29,6 +31,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | A13 | IPO page numbers: turnover ₹[25–250] Cr; assessment [2–4] weeks; clean-up [3–9] months; [12–24] months to filing | IPO page | IPO-02/03/06 | 🟠 | Requested |
 | A14 | Fundraising: model + data room in [3–5] weeks | Fundraising FAQ | FUN-04 | 🟠 | Requested |
 | A15 | Calculator defaults: business loan rate [10.5]%, home loan rate [8.5]%, CC rate [10]%, home loan retirement age cap [60 or 65] | Tools | CALC-02/06/08 | 🔴 | Requested |
+| A16 | Number of lenders compared for home loans and LAP: "We compare offers from **[X]** lenders" (p.14). *Added 2026-11-24 (PDF audit).* | Capital Advisory, home loans & LAP tab | CAP-07 | 🟠 | Requested |
 
 ## B. Numbers and proof (p.44) — every number needs a source and an "as of" date
 
@@ -45,6 +48,10 @@ Everything we need from Finient to finish the site. The layout can be built with
 | B9 | Three named testimonials (≤ 40 words) with photos + written consent | Clients | HOME-13, PRF-02 | 🟠 (band hidden until then) | Requested |
 | B10 | Client logo permissions (written) | Clients | HOME-05, PRF-05 | 🟠 | Requested |
 | B11 | Lender list (every lender's name) + logo permission per lender agreement | Lender agreements | CO-03, HOME-05 | 🔴 (Lending Partners page is a launch page) | Requested |
+| B12 | About story closing line: "**[Add one line on the partners' combined years of experience and number of businesses served.]**" (p.22). *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-01 | 🟠 | Requested |
+| B13 | About milestone: "**[Year]** CFO practice begins serving SMEs" (p.22). *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-02 | 🟠 | Requested |
+| B14 | About milestone: "**[2026]** Finient Growth Advisory LLP formed": confirm the year (p.22). The "[2014]" milestone is B1. *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-02 | 🟠 | Requested |
+| B15 | Review count at which the Google rating widget appears: "once there are **[20+]** reviews" (p.25). *Added 2026-11-24 (PDF audit).* | Not stated in brief | PRF-04, FEAT-06 | 🟡 | Requested |
 
 ## C. People (p.44)
 
@@ -73,7 +80,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | D8 | Legal review of footer text, privacy notice, terms, disclaimer (by Finient's legal advisor) | LEG-01/03/05/14 | 🔴 go-live blocker | Requested |
 | D9 | Grievance officer name, email, phone, response time | LEG-03 | 🔴 | Requested |
 | D10 | Will marketing pixels be used (Meta, LinkedIn, Google Ads)? Decides whether a cookie banner is needed | LEG-04 | 🟠 | Requested |
-| D11 | Written approval of the **code-based Next.js architecture with no CMS** (the brief on p.39 says WordPress/Webflow), to file in the repo. *History: Next.js + Sanity was agreed in discussions; no written confirmation was received. On 2026-11-23 the architecture changed to no CMS, so the written confirmation must cover the no-CMS architecture.* | TECH-02 | 🔴 | Requested |
+| D11 | Written approval of the **code-based Next.js architecture with no CMS** (the brief on p.39 says WordPress/Webflow), to file in the repo. *History: Next.js + Sanity was agreed in discussions; no written confirmation was received. On 2026-11-23 the architecture changed to no CMS, so the written confirmation must cover the no-CMS architecture. **2026-11-24: the client has confirmed the decision to build the website from scratch in code with no CMS (recorded as reported by the developer). No written confirmation is on file yet**, so this item stays open until it is filed. This does not cover D12.* | TECH-02 | 🔴 | Requested |
 | D12 | Written acceptance that, because there is no CMS, the client's team will **not** edit the site directly, departing from three brief requirements: TECH-01 (p.39, staff edit text, case studies, articles and compliance dates), CALC-15 (p.28, compliance due dates editable by the team) and MIS-14 (p.32, sample MIS data editable by the team). Content changes are made in code on request (TD-16), with three months of complimentary content handling from the production go-live date, on terms still to be agreed (section I) | TECH-01, CALC-15, MIS-14 | 🔴 | Requested |
 
 ## E. Accounts and tools (p.36–39, 45)
