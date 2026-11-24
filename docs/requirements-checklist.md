@@ -136,7 +136,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 | CAP-04 | "What we prepare for the lender" paragraph | 13 | Band | 1 | P0 | Not started | — |
 | CAP-05 | How it works: 6 steps ([3] working days; [3–5] lenders) | 13 | `StepList` | 1 | P0 | Not started · PENDING CLIENT INPUT ([3], [3–5]) | — |
 | CAP-06 | "What lenders check" SEO explainer: DSCR (~1.25), current ratio & leverage, GST vs books, banking conduct, credit scores (CMR, CIBIL), collateral cover | 13–14 | Band | 1 | P1 | Not started | — |
-| CAP-07 | Home loans & LAP tab: products, copy ([X] lenders, fee wording), buttons Home loan eligibility · EMI calculator | 14 | Tab panel | 1 | P0 | Not started · PENDING CLIENT INPUT ([X], fee policy) | — |
+| CAP-07 | Home loans & LAP tab: products, copy ([X] lenders, fee wording), buttons Home loan eligibility · EMI calculator | 14 | Tab panel | 1 | P0 | Not started · PENDING CLIENT INPUT (A16, fee policy A3) | — |
 | CAP-08 | Loan disclosure on this page (and footer): facilitator for lenders on Lending Partners page; lender decides approval/rate/terms; never collect EMIs; [fee policy] | 14, 42 | `LoanDisclosure` | 1 | P0 | Not started · PENDING CLIENT INPUT (fee policy) + LEGAL REVIEW | Present on page and in footer |
 | CAP-09 | FAQ (6 Qs) | 14 | `Faq` | 1 | P0 | Not started · PENDING CLIENT INPUT (timelines Q3, fees Q4) | — |
 
@@ -201,8 +201,8 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 
 | ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
-| ABT-01 | H1; ~120-word story ([2014]; line on combined experience/businesses) | 22 | Page | 1 | P0 | Not started · PENDING CLIENT INPUT | — |
-| ABT-02 | Milestones: [2014] Finient Capital · [Year] CFO practice · [2026] LLP formed | 22 | `Timeline` | 1 | P0 | Not started · PENDING CLIENT INPUT ([Year]) | — |
+| ABT-01 | H1; ~120-word story ([2014]; line on combined experience/businesses) | 22 | Page | 1 | P0 | Not started · PENDING CLIENT INPUT (B1, B12) | — |
+| ABT-02 | Milestones: [2014] Finient Capital · [Year] CFO practice · [2026] LLP formed | 22 | `Timeline` | 1 | P0 | Not started · PENDING CLIENT INPUT (B1, B13, B14) | — |
 | ABT-03 | How we work: 4 principles | 22 | Band | 1 | P0 | Not started | — |
 | ABT-04 | Office photos | 44 | Page | 1 | P2 | Not started · PENDING CLIENT INPUT | — |
 
@@ -232,7 +232,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 | PRF-01 | Numbers to publish (7): years since [2014]; businesses served; ₹ Cr arranged; lending partners; filings last FY; on-time rate; US returns last season — each with source of truth | 24 | `src/content/stats.ts` (value + `asOf` date + source note) | 1 | P0 | Not started · PENDING CLIENT INPUT | Single source in `src/content/stats.ts` reused on every page |
 | PRF-02 | Testimonials: named, designation, company, photo, written consent; under 40 words | 25 | `src/content/testimonials.ts` | 1 | P1 | Not started · PENDING CLIENT INPUT | `tests/content.test.ts`: max 40 words; consent date and reference required |
 | PRF-03 | 45-second video testimonials once live | 25 | Testimonial component | 2\* ("once the site is live") | P2 | Not started | Video lazy-loads |
-| PRF-04 | Google rating widget once [20+] reviews | 25, 37 | `GoogleRating` | 2 | P2 | Not started · PENDING CLIENT INPUT | Hidden below threshold |
+| PRF-04 | Google rating widget once [20+] reviews | 25, 37 | `GoogleRating` | 2 | P2 | Not started · PENDING CLIENT INPUT (B15) | Hidden below threshold |
 | PRF-05 | Client logos: written permission only. Lender logos: check brand-use terms; plain names as fallback | 25 | Logo components | 1 | P0 | Not started · PENDING CLIENT INPUT | Each logo has permission flag |
 
 ## 17. Free tools — common rules (p.25–26)
@@ -342,7 +342,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 | ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
 | TECH-01 | Finient team edits text, case studies, articles and compliance dates without a developer | 39 | Typed content files in `src/content/`; changes made in code on request (TD-16) | 1 | P0 | Not started · **CHANGE REQUESTED: no CMS; the client's team does not edit directly · CLIENT WRITTEN ACCEPTANCE PENDING (D12)** | Pending D12. Proposed: the client's approver requests a FAQ change, sees it on the pull-request preview, confirms it, and it is live after merge |
-| TECH-02 | Platform: brief suggests WordPress/Webflow; **Next.js + Sanity agreed with the client in discussions instead (written confirmation pending, D11)** | 39 | Architecture | 1 | P0 | Decided (see TD-01; **revised 2026-11-23: no CMS** — the Requirement wording above records the earlier Sanity plan and is kept unchanged) · PENDING CLIENT INPUT (written confirmation of the no-CMS architecture, D11) | Written approval email saved in `docs/` |
+| TECH-02 | Platform: brief suggests WordPress/Webflow; **Next.js + Sanity agreed with the client in discussions instead (written confirmation pending, D11)** | 39 | Architecture | 1 | P0 | Decided (see TD-01; **revised 2026-11-23: no CMS** — the Requirement wording above records the earlier Sanity plan and is kept unchanged) · **client confirmed the code-based, no-CMS build (2026-11-24); no written confirmation on file** · PENDING CLIENT INPUT (written confirmation, D11) | Written approval email saved in `docs/` |
 | TECH-03 | Core Web Vitals pass on mobile; LCP < 2.5 s on 4G | 39 | All pages | 1 | P0 | Not started | Lighthouse mobile ≥ 90 perf on key pages; field data via Vercel Speed Insights |
 | TECH-04 | Images WebP (or AVIF), lazy-loaded below the fold | 39 | `next/image` | 1 | P0 | Not started | — |
 | TECH-05 | GA4 via Google Tag Manager; Microsoft Clarity heatmaps | 39 | Analytics | 1 | P0 | Not started · PENDING CLIENT INPUT (GA4/GTM/Clarity accounts) | Loaded only per cookie consent if required (LEG-08) |

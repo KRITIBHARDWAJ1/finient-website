@@ -32,7 +32,7 @@ Copy in the brief is final unless it is in `[square brackets]`, which marks clie
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GitHub · Vercel. **No CMS of any kind** and no content database.
 - Content is maintained in typed TypeScript files under `src/content/` (TD-01, TD-02).
 - The brief (p.39) suggests WordPress or Webflow. An earlier plan for Next.js + Sanity was agreed in discussions but never confirmed in writing and never built.
-- **Written confirmation of the no-CMS architecture has not been received yet** (`pending-data.md` D11).
+- **The client has confirmed the code-based, no-CMS build (2026-11-24). Written confirmation is not on file yet** (`pending-data.md` D11). Acceptance of the self-editing trade-off is separate and still open (D12).
 
 ## Content updates and handling
 

@@ -27,6 +27,23 @@ describe("pending registry matches docs/pending-data.md (TD-10)", () => {
     assert.deepEqual([...PENDING_IDS], docIds);
   });
 
+  it("includes the five items added by the PDF compliance audit, each quoting the brief's bracketed text", () => {
+    const audit: Record<string, string> = {
+      A16: "[X]** lenders",
+      B12: "[Add one line on the partners' combined years of experience and number of businesses served.]",
+      B13: "[Year]** CFO practice begins serving SMEs",
+      B14: "[2026]** Finient Growth Advisory LLP formed",
+      B15: "[20+]** reviews",
+    };
+    for (const [id, briefText] of Object.entries(audit)) {
+      assert.ok(isPendingId(id), `${id} missing from the registry`);
+      const row = docText.split("\n").find((line) => line.startsWith(`| ${id} |`));
+      assert.ok(row, `${id} missing from pending-data.md`);
+      assert.ok(row.includes(briefText), `${id} row should quote the brief: ${briefText}`);
+    }
+    assert.equal(PENDING_IDS.length, 90);
+  });
+
   it("every item has a priority marker or is already received", () => {
     const unmarked = docItems.filter((item) => item.priorities.length === 0 && item.status !== "Received");
     assert.deepEqual(unmarked.map((item) => item.id), []);

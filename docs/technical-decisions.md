@@ -10,7 +10,9 @@
 
 ---
 
-## TD-01 — Stack: Next.js 16, no CMS — **Decided** (written client confirmation pending, D11)
+## TD-01 — Stack: Next.js 16, no CMS — **Decided** · client confirmed 2026-11-24 · written confirmation pending (D11)
+
+> **2026-11-24:** the client has confirmed the decision to build the website from scratch in code, with no CMS (recorded as reported by the developer). No written confirmation is on file yet; D11 stays open until it is filed. The client's acceptance of losing self-editing (TECH-01, CALC-15, MIS-14) is a separate item, D12, and is **not** covered by this confirmation.
 
 - **Context:** the brief (p.39) suggests WordPress or Webflow, and requires that the client's team edit text, case studies, articles and compliance dates without a developer (TECH-01).
 - **Decision (2026-11-23):** Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · GitHub · Vercel. **No CMS of any kind** (no Sanity, Payload, WordPress or other headless CMS) and no content database. Content lives in typed TypeScript files under `src/content/` (TD-02).
