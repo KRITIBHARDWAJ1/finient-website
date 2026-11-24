@@ -141,3 +141,30 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 - The developer's complimentary content handling (TD-16) is a documentation matter only and is not credited on the website.
 
 > **Correction (2026-11-23):** the first version of TD-18 said no company or brand identity should be added to website content, and flagged the existing client branding as a conflict. That was wrong. The restriction covers only the developer's identities and invented brands; the client's approved branding must stay on the public website.
+
+## TD-19 — Internal design-system preview route — **Decided** (T4, 2026-11-24)
+
+- `/design-system` shows every shared component with real content from `src/content/`. No invented copy.
+- **Not linked** from the header, footer or legal links (unit-tested). Listed in `INTERNAL_ROUTES` (`src/lib/internal-routes.ts`) so the sitemap in T12 can exclude it.
+- **noindex** (page metadata, as well as the site-wide pre-launch noindex).
+- **Unavailable on production:** a server-side check of Vercel's `VERCEL_ENV` returns 404 when it is `production`, in both the page and its `generateMetadata`. The metadata also has to be gated, because a static `metadata` export still put the page title into the production 404. Available locally (`VERCEL_ENV` unset) and on Vercel Preview (`preview`).
+- Verified locally by building with `VERCEL_ENV=production` (404, no page title or content in the response) and `VERCEL_ENV=preview` (200). Still to confirm on a real Vercel Preview deployment.
+
+## TD-20 — FAQPage structured data: approved answers only — **Decided** (T4)
+
+- `FaqAccordion` emits FAQPage JSON-LD built by `faqPageJsonLd()` (`src/lib/seo/json-ld.ts`).
+- Left out: questions with `hiddenUntil` (e.g. fee answers, LEG-10) and any answer that still contains a pending value, so placeholders never reach search engines. The page itself still shows pending answers as marked placeholders.
+- Serialised with `<` escaped as `\u003c`, per the Next.js JSON-LD guide.
+- Homepage set today: 6 questions, 4 shown on the page, 3 in the structured data.
+
+## TD-21 — Deep-linkable tabs without a default-tab flash — **Decided** (T4)
+
+- `Tabs` (server) wraps `TabsClient` in a Suspense boundary. `TabsClient` reads the active tab with `useSearchParams` and updates `?<param>=` with `history.replaceState`, which Next.js keeps in sync. The rest of the page stays statically prerendered (`/design-system` builds as static).
+- The Suspense fallback is the full static tab markup (every panel present for search engines and no-JS visitors), followed by a small inline script that applies `?<param>=` during HTML parsing, before first paint and before React loads. Direct links to a non-default tab never flash the default tab. Verified by loading `?industry=logistics` with Next.js scripts blocked: the right tab was already selected.
+- WAI-ARIA tabs pattern: tablist/tab/tabpanel, `aria-selected`, `aria-controls`, roving tabindex, ArrowLeft/ArrowRight (wrapping), Home/End, automatic activation. Choosing the default tab removes the parameter.
+
+## TD-22 — Only "Talk to a partner" uses the primary button style — **Decided** (T4)
+
+- `CtaButton` renders every content button (`Cta`). Destination, label and style come from `src/lib/ui/cta.ts`.
+- Only `kind: "primary"` (always `PRIMARY_CTA`) gets the filled primary style. Download, enquiry and link buttons are secondary, so the one primary action looks the same everywhere (GEN-18). For example, both IPO hero buttons are secondary, because neither is "Talk to a partner".
+- Until T8, download and enquiry buttons go to `PRIMARY_CTA_HREF` (`/contact`). No download files or booking flows exist yet.

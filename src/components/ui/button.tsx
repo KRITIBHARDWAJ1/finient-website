@@ -7,6 +7,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PRIMARY_CTA } from "@/lib/brand";
 import { PRIMARY_CTA_HREF } from "@/content/navigation";
+import { ctaHref, ctaLabel, ctaVariant } from "@/lib/ui/cta";
+import type { Cta } from "@/content/types/common";
 
 type Variant = "primary" | "secondary";
 type Surface = "light" | "dark";
@@ -48,6 +50,19 @@ export function ButtonLink({
     <Link href={href} className={buttonClasses(variant, surface, className)}>
       {children}
     </Link>
+  );
+}
+
+/**
+ * Renders any content button (Cta). Destination, label and style come from
+ * src/lib/ui/cta.ts: only "Talk to a partner" is styled primary (GEN-18);
+ * download and enquiry buttons go to PRIMARY_CTA_HREF until T8.
+ */
+export function CtaButton({ cta, surface = "light", className = "" }: { cta: Cta; surface?: Surface; className?: string }) {
+  return (
+    <ButtonLink href={ctaHref(cta)} variant={ctaVariant(cta)} surface={surface} className={className}>
+      {ctaLabel(cta)}
+    </ButtonLink>
   );
 }
 

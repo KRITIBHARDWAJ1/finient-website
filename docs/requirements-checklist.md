@@ -25,6 +25,8 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 
 **Status after T1 (2026-11-23, rebuilt in the main folder, not yet committed):** Built 5 (GEN-11, GEN-17, BRD-02, NFR-04, NFR-06) · In progress 13 · Not started 220 · Blocked 2 (LEG-10, LEG-12) · Decided 1 (TECH-02) · 6 summary rows (IN-01…06) PENDING CLIENT INPUT · **Verified 0**. "Built" means local `lint`, `typecheck`, `test`, `check:copy` and `build` all pass. "Verified" needs a green GitHub CI run and a Vercel preview.
 
+**Status after T4 (2026-11-24, design system components, not yet committed):** Built 6 (adds GEN-18) · In progress 15 (adds NFR-05, GEN-07, SVC-03; NFR-01 updated) · Not started 217 · Blocked 2 · Decided 1 · 6 summary rows PENDING CLIENT INPUT · **Verified 0**. Page-level rows that will use T4 components (e.g. CAP-02 tabs, HOME-08 table, HOME-17 FAQ) stay unchanged until their pages are built.
+
 **v1.2 (2026-11-23, no-CMS architecture):** the site will not use any CMS (`technical-decisions.md` TD-01). Only the **Affects, Status and Acceptance** columns of 29 rows were updated to point at typed content files instead of Sanity. **The Requirement column of all 246 client-brief rows is unchanged.** Three brief requirements assume the client's team edits content directly. They are marked **CHANGE REQUESTED · CLIENT WRITTEN ACCEPTANCE PENDING (D12)** and are not completed or approved: **TECH-01** (p.39), **CALC-15** (p.28), **MIS-14** (p.32). TECH-02's Requirement text still describes the earlier Sanity plan; its Status explains the revision. FEAT-10's "CMS language plug-in" (brief p.37) will be handled with localised routes in code; the row's wording does not mention a CMS, so it is unchanged.
 
 ---
@@ -39,7 +41,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 | GEN-04 | Retail loans limited to: home loans, home loan balance transfer with top-up, loan against property | 1, 14 | Capital Advisory home-loan tab, home loan tool, lead chips | 1 | P0 | Not started | No other retail product (personal loan, car loan, etc.) appears |
 | GEN-05 | Audience: Indian SMEs / promoter-led businesses ≈ ₹5–500 Cr turnover; individuals for home loans & LAP | 2 | Copy tone, turnover bands | 1 | P1 | Not started | Content review sign-off |
 | GEN-06 | Indian English; ₹ with lakh/crore; financial year written "FY 2026-27" | 2 | All copy, number formatting utilities, calculators | 1 | P0 | In progress · `src/lib/format/inr.ts` built, unit tests pass (T1); applied to copy page by page from T5 | Unit tests for `formatINR()` (lakh/crore grouping, e.g. ₹12,50,000 / ₹1.25 Cr); copy review |
-| GEN-07 | Mobile-first: every page scannable on a phone (visitors arrive from WhatsApp/LinkedIn links) | 2 | All templates | 1 | P0 | Not started | Every page reviewed at 360px & 390px width; no horizontal scroll; tap targets ≥ 44px |
+| GEN-07 | Mobile-first: every page scannable on a phone (visitors arrive from WhatsApp/LinkedIn links) | 2 | All templates | 1 | P0 | In progress · T3 shell and T4 components verified at 360/390/1280px: no horizontal scroll, tables stack on phones, tap targets ≥ 44px; each page still to be reviewed as it is built | Every page reviewed at 360px & 390px width; no horizontal scroll; tap targets ≥ 44px |
 | GEN-08 | Positioning: "the team preparing your loan file is the same team running your books and MIS" — every page should come back to it | 2 | All page copy | 1 | P1 | Not started | Each page contains at least one reference to the joined-up promise (content review) |
 | GEN-09 | Positioning statement is internal — must NOT appear on the site | 2 | Content | 1 | P0 | Not started | Search confirms text absent from site |
 | GEN-10 | Tagline: choose from 4 options; brief recommends "From books to bank to board." | 2 | Hero, meta, OG image | 1 | P1 | Not started · PENDING CLIENT INPUT (final tagline confirmation) | Tagline stored once in `src/content/site.ts`; changed by a content-file update, not in page code |
@@ -50,7 +52,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 | GEN-15 | No unprovable claims: no "best", "leading", "India's No. 1", "lowest interest rate", "guaranteed approval" | 3, 43 | All copy + ads | 1 | P0 | In progress · copy check over code passes and fails on planted claims (T1); content files under `src/content/` are covered automatically from T2 | Automated banned-phrase test over all of `src/` (code and `src/content/`) passes |
 | GEN-16 | No loan promises ("we approach lenders that fit your profile", never "sanctioned in 48 hours") | 3, 43 | Capital pages, tools, LPs | 1 | P0 | In progress · copy check over code passes and fails on planted loan promises (T1); content files under `src/content/` are covered automatically from T2 | Banned-phrase test passes |
 | GEN-17 | Banned words: unlock, elevate, seamless, empower, holistic, synergy, cutting-edge, robust, leverage, world-class, one-stop solution, tailor-made, end-to-end, journey, navigate, game-changer | 3 | All copy, alt text, meta | 1 | P0 | Built (T1) · `scripts/check-copy.mjs`, all 16 words unit-tested; runs in `npm run check` and CI | Automated banned-word test passes on build |
-| GEN-18 | Same primary button text everywhere: "Talk to a partner" | 5, 4 | `Button` / CTA component | 1 | P0 | In progress · `PRIMARY_CTA` constant in `src/lib/brand.ts` (T1); used by buttons from T3/T4 | All primary CTAs use one shared constant |
+| GEN-18 | Same primary button text everywhere: "Talk to a partner" | 5, 4 | `Button` / CTA component | 1 | P0 | Built (T3–T4) · every primary button renders `PRIMARY_CTA` through `PrimaryCtaLink` / `CtaButton`; the `Cta` type gives primary buttons no label field, and only they get the primary style (TD-22) | All primary CTAs use one shared constant |
 | GEN-19 | "Dev note:" lines are build instructions and never appear on the site | 1 | Content migration | 1 | P0 | In progress · copy check blocks "Dev note:" text (T1); applies to content migrated from T5 | Search confirms no "Dev note" text on site |
 | GEN-20 | Proof rule: publish only what Finient can show from its own records, round down, date-stamp ("as of March 2026") | 24 | Counters, results, numbers | 1 | P0 | Not started | Every published number has a required `asOf` field in its typed content entry; `tests/content.test.ts` fails without it |
 
@@ -108,7 +110,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 |---|---|---|---|---|---|---|---|
 | SVC-01 | One reusable template, same 8 bands: hero · who it's for · what's included · how it works · engagement options · proof · FAQ · closing form. Pages only swap copy | 9 | `ServicePageTemplate`, `src/content/services/*` | 1 | P0 | Not started | All 6 service pages render from one template; bands optional per page |
 | SVC-02 | Each service page links its matching tool | 4 | Template | 1 | P0 | Not started | Link present |
-| SVC-03 | Each service page carries Service schema; FAQPage schema where FAQ exists | 41 | Template | 1 | P1 | Not started | Rich Results Test passes |
+| SVC-03 | Each service page carries Service schema; FAQPage schema where FAQ exists | 41 | Template | 1 | P1 | In progress · `FaqAccordion` + FAQPage builder with only approved answers (T4, TD-20); Service schema comes with the service pages (T5) | Rich Results Test passes |
 
 ## 6. CFO Services `/cfo-services` (p.9–12)
 
@@ -416,11 +418,11 @@ All tracked in detail in `pending-data.md`. Summary IDs:
 
 | ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
-| NFR-01 | Accessibility: WCAG 2.2 AA target — labelled inputs, focus states, keyboard-usable sliders/tabs/menus, alt text, colour not sole signal | 33 (alt text), approved brief | All | 1 | P0 | In progress · visible focus outline and reduced-motion rule in `globals.css` (T1); axe check in CI from T13 | axe-core automated check in CI: 0 serious issues |
+| NFR-01 | Accessibility: WCAG 2.2 AA target — labelled inputs, focus states, keyboard-usable sliders/tabs/menus, alt text, colour not sole signal | 33 (alt text), approved brief | All | 1 | P0 | In progress · visible focus outline and reduced-motion rule in `globals.css` (T1); T4 components keyboard-tested (tabs: arrows/Home/End, roving tabindex; accordion: Enter/Space); axe check in CI from T13 | axe-core automated check in CI: 0 serious issues |
 | NFR-02 | No secrets in Git; env vars in Vercel only; `.env*` ignored | Approved brief | Repo | 1 | P0 | In progress · `.env*` ignored, `.env.example` has names only (T1) · GitHub secret scanning still to be enabled | `.gitignore` check; secret scanning enabled on GitHub |
 | NFR-03 | Feature branches + PRs; preview deploy per PR; `main` protected | Approved brief | Workflow | 1 | P0 | In progress · PR template added (T1) · branch protection on `main` still to be enabled in GitHub settings | Branch protection on |
 | NFR-04 | CI on every PR: typecheck, lint, unit tests, build | Approved brief | GitHub Actions | 1 | P0 | Built (T1) · `.github/workflows/ci.yml` (lint, typecheck, tests, copy check, build); all steps pass locally · first GitHub run pending | Red CI blocks merge |
-| NFR-05 | Never invent logos, testimonials, figures, achievements, certifications or credentials | Approved brief, p.24 | Content | 1 | P0 | Not started | Placeholder component visibly marks every pending value |
+| NFR-05 | Never invent logos, testimonials, figures, achievements, certifications or credentials | Approved brief, p.24 | Content | 1 | P0 | In progress · `PendingMark` / `FieldValue` placeholder components (T3–T4) mark every pending value rendered so far; re-checked page by page as pages are built | Placeholder component visibly marks every pending value |
 
 ## 30. Additional project requirements (added by the developer; not in the client brief)
 

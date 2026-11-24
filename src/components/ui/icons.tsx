@@ -51,6 +51,23 @@ export function PhoneIcon(props: IconProps) {
   );
 }
 
+export function CheckIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.75v.01" />
+    </svg>
+  );
+}
+
 /** Generic chat bubble used for WhatsApp actions (not the WhatsApp trademark logo). */
 export function ChatIcon(props: IconProps) {
   return (

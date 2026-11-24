@@ -9,6 +9,72 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-24 (Session 6: T4 Design System Components)
+
+**CONTEXT:**
+- Branch `feat/t4-design-system`, created from `main` at `d8f5769` (T2 merged as PR #3, T3 as PR #4).
+- The branch was first created as `feat/t4-homepage` and renamed. The roadmap numbering is unchanged: T4 = design system components, T10 = homepage.
+
+**WORK COMPLETED:**
+- **Pure logic, unit-tested** (Node, no new dependencies):
+  - `src/lib/ui/cta.ts` (button destination, label, style)
+  - `src/lib/ui/table.ts` (table shape check)
+  - `src/lib/ui/tabs.ts` (ids, URL → tab, arrow keys, pre-paint script)
+  - `src/lib/content/faq.ts` (visible items, pending detection)
+  - `src/lib/seo/json-ld.ts` (FAQPage builder, safe serialisation)
+  - `src/lib/internal-routes.ts` (production gate)
+- **Components:**
+  - `CtaButton` (in `button.tsx`), `FieldValue` (in `pending.tsx`), `SectionHeading`
+  - `Card`, `ServiceCard` (whole card clickable), `TickList`, `StepList`
+  - `DataTable` (a table from 640px, labelled stacked cards on phones), `NoteBox`
+  - `FaqAccordion` (native details/summary plus FAQPage JSON-LD), `JsonLd`
+  - `Tabs` / `TabsClient` / `TabsView` (Suspense plus `useSearchParams`; an inline script prevents a default-tab flash)
+  - `CheckIcon`, `InfoIcon`
+- **`/design-system` preview page:** real content from `src/content/` only; not linked; noindex; returns 404 on the production deployment (TD-19).
+- **Decisions recorded:** TD-19 (internal route), TD-20 (FAQPage: approved answers only), TD-21 (tabs), TD-22 (only "Talk to a partner" is styled primary).
+
+**CLIENT REQUIREMENTS FULFILLED:**
+- Built: GEN-18 (one primary button label and style, enforced by type).
+- In progress: NFR-05, GEN-07, SVC-03 (from Not started); NFR-01 updated.
+- Page-level rows (CAP-02, HOME-08, HOME-17) are unchanged until their pages are built. Verified: none.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint 0 problems · typecheck 0 errors · **93/93 tests** (75 earlier + 18 new) · copy check passed (63 files) · build passed. `/design-system` prerenders as static.
+- **Production gate**, built locally as Vercel would:
+  - `VERCEL_ENV=production`: `/design-system` returns 404. The first attempt still leaked the page `<title>` into the 404; fixed by gating `generateMetadata` too, then re-verified with no title, tabs or copy in the response.
+  - `VERCEL_ENV=preview`: returns 200.
+- **Browser checks** (headless Chrome, preview-env build):
+  - No horizontal overflow at 1280, 390 or 360px; one h1.
+  - The table is a table at 1280 and stacked cards at 390 and 360.
+  - **No-flash proof:** with Next.js scripts blocked, `?industry=logistics` already shows Logistics selected.
+  - Tabs: direct link, click, ArrowRight (moves focus), End, wrap-around and Home all work; the default tab clears the parameter; exactly one tab is in the tab order.
+  - FAQ: Enter opens and closes, Space opens; 4 questions visible; FAQPage data holds exactly the 3 approved answers.
+  - Service cards: the whole card is the link (4/4 test points per card).
+- **Test-method notes:** two first-pass browser "failures" were problems with my test, not the components, and both re-tests passed:
+  - Enter sent without a key character
+  - a measurement taken during a smooth scroll
+
+**NOT DONE / NOT POSSIBLE IN THIS SESSION:**
+- No Vercel Preview inspected: nothing was pushed, by instruction. The production gate was verified with local `VERCEL_ENV` builds instead.
+- No axe-core run (planned for T13).
+
+**CURRENT WEBSITE STATUS:** Visible pages are unchanged. The design-system components are available, and `/design-system` exists outside production. All changes are uncommitted on `feat/t4-design-system`.
+
+**NEXT WORKING SESSION PLAN:** Review → commit T4 → push → PR → check `/design-system` on the Vercel Preview (200) and confirm production returns 404 after deployment. Then T5 (service page template and six service pages).
+
+### Client update (shareable)
+
+> Hi [client contact],
+>
+> Progress on the website: the shared building blocks are ready. These are the buttons, content cards, step-by-step lists, comparison tables that turn into easy-to-read cards on phones, information notes, the expandable FAQ and tabbed sections. They follow your brand colours and are built to work well with a keyboard and on small screens.
+>
+> Next, we'll use these to build the six service pages.
+>
+> Regards,
+> [name]
+
+---
+
 ## DATE: 2026-11-23 (Session 5: Architecture change, no CMS)
 
 **DECISION:** the website will not use any CMS (no Sanity, Payload, WordPress or other headless CMS). The complete site is built in the existing Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 project, deployed through GitHub and Vercel, with content maintained in typed TypeScript files under `src/content/`.
