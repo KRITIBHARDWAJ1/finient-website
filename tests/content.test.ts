@@ -355,3 +355,86 @@ describe("homepage FAQ (faqs/home.ts, HOME-17)", () => {
     assert.equal(FAQ_SETS[band.faqSet], faq);
   });
 });
+
+describe("navigation (navigation.ts, brief p.4, NAV-01…09)", async () => {
+  const { HEADER_NAV, FOOTER_COLUMNS, LEGAL_LINKS, LIVE_PHASE, isLive } = await import("../src/content/navigation.ts");
+  const { TOOLS, SAMPLE_MIS_LINK } = await import("../src/content/tools.ts");
+  const menu = (id: string) => {
+    const item = HEADER_NAV.find((i) => i.kind === "menu" && i.id === id);
+    assert.ok(item && item.kind === "menu", `menu ${id}`);
+    return item;
+  };
+
+  it("orders the desktop header as the brief does", () => {
+    assert.deepEqual(HEADER_NAV.map((i) => i.label), ["Services", "US Taxation", "Tools", "Insights", "About"]);
+  });
+
+  it("puts the five India services and Industries in the Services mega-menu, with one line each for services", () => {
+    const services = menu("services");
+    assert.equal(services.layout, "mega");
+    assert.deepEqual(services.items.map((l) => l.href), [...INDIA_SERVICES.map((s) => s.href), "/industries"]);
+    for (const link of services.items.slice(0, 5)) assert.ok(link.description, link.label);
+    assert.ok(!services.items.some((l) => l.href === US_SERVICE.href), "US Taxation must not be in the India menu");
+  });
+
+  it("makes US Taxation its own top-level link (NAV-02)", () => {
+    const us = HEADER_NAV[1];
+    assert.equal(us.kind, "link");
+    assert.equal(us.kind === "link" && us.href, "/us-tax-outsourcing");
+  });
+
+  it("starts the Tools menu with Sample MIS (NAV-09) and lists the brief's About items", () => {
+    assert.equal(menu("tools").items[0], SAMPLE_MIS_LINK);
+    assert.deepEqual(menu("about").items.map((l) => l.label), ["About", "Team", "Results", "Careers"]);
+  });
+
+  it("links only live (Phase 1) pages; Phase 2 items stay out of the navigation", () => {
+    assert.equal(LIVE_PHASE, 1);
+    const all = [
+      ...HEADER_NAV.flatMap((i) => (i.kind === "link" ? [i] : [...i.items, ...(i.overview ? [i.overview] : [])])),
+      ...FOOTER_COLUMNS.flatMap((c) => c.links),
+      ...LEGAL_LINKS,
+    ];
+    const hidden = new Set(all.filter((l) => !isLive(l)).map((l) => l.href));
+    assert.deepEqual([...hidden].sort(), ["/insights", "/results", "/tools/compliance-calendar", "/tools/finance-health-check"]);
+    for (const link of all) assert.match(link.href, /^\/[a-z0-9/-]*$/, `${link.label}: internal path, no "#"`);
+  });
+
+  it("has the footer's Services, Tools and Company columns and the brief's launch legal pages", () => {
+    assert.deepEqual(FOOTER_COLUMNS.map((c) => c.title), ["Services", "Tools", "Company"]);
+    assert.equal(FOOTER_COLUMNS[0].links.length, SERVICES.length + 1);
+    assert.deepEqual(LEGAL_LINKS.map((l) => l.label), [
+      "Privacy Notice",
+      "Terms of Use",
+      "Disclaimer",
+      "Lending Partners",
+      "Grievance Redressal",
+    ]);
+  });
+
+  it("shares one tool list between the homepage and the menus", () => {
+    const tools = HOME_BANDS.find((b) => b.type === "tools");
+    assert.ok(tools && tools.type === "tools");
+    assert.equal(tools.tiles, TOOLS);
+  });
+});
+
+describe("footer legal block (legal.ts, brief p.42, LEG-01, LEG-02)", async () => {
+  const { FOOTER_LEGAL } = await import("../src/content/legal.ts");
+
+  it("shows the LLP identity line with LLPIN, registered office and GSTIN pending (D4)", () => {
+    assert.equal(
+      copyToText(FOOTER_LEGAL.identityLine),
+      "Finient Growth Advisory LLP · LLPIN [XXX-XXXX] · Registered office: [address] · GSTIN [X]",
+    );
+  });
+
+  it("uses the brief's three legal paragraphs word for word, pending legal review (D8)", () => {
+    assert.deepEqual(FOOTER_LEGAL.paragraphs, [
+      "Finient Growth Advisory LLP is not a firm of Chartered Accountants and does not provide audit, attestation or certification services. Content on this website is general information, not tax, legal or financial advice for your situation.",
+      "Loans: Finient acts as a loan facilitator for the lenders listed on our Lending Partners page. Sanction, interest rate and terms are decided solely by the lender. We never collect EMIs or loan repayments. Calculator results are estimates, not offers of credit.",
+      "US tax services are provided to US tax professionals, who review, sign and file the returns.",
+    ]);
+    assert.equal(FOOTER_LEGAL.legalReview.id, "D8");
+  });
+});

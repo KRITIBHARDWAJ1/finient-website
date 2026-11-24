@@ -28,10 +28,31 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Base typography: one heading style, balanced line breaks (GEN-07 mobile scanning). */
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 /* NFR-01: visible keyboard focus everywhere (navy passes 3:1 on white and cream). */
 :focus-visible {
   outline: 2px solid var(--color-navy);
   outline-offset: 2px;
+}
+
+/* On navy surfaces (footer, dark bands) the outline switches to gold (≈5.2:1 on navy). */
+.surface-dark :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* NFR-01 / HOME-03: respect reduced-motion preferences. */

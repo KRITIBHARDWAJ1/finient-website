@@ -21,6 +21,11 @@ export interface PostalAddress {
   readonly pinCode: string;
 }
 
+/** One-line address, e.g. for the footer and the legal identity line. */
+export function formatAddress(a: PostalAddress): string {
+  return [...a.lines, a.city, `${a.state} ${a.pinCode}`].join(", ");
+}
+
 export interface SocialLink {
   readonly network: "linkedin" | "other";
   readonly label: string;
