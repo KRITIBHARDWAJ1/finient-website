@@ -4,7 +4,7 @@
  * "<label> pending". `data-pending` lets QA and the launch check find every
  * placeholder still on a page.
  */
-import type { Copy, PendingValue } from "@/content/types/common";
+import type { Copy, Field, PendingValue } from "@/content/types/common";
 
 export function PendingMark({ value, label }: { value: PendingValue; label?: string }) {
   const text = value.briefText ?? `${label ?? "Details"} pending`;
@@ -26,4 +26,20 @@ export function CopyText({ copy }: { copy: Copy }) {
   return copy.map((part, i) =>
     typeof part === "string" ? part : <PendingMark key={`${part.id}-${i}`} value={part} />,
   );
+}
+
+/**
+ * Renders a Field: the formatted value once confirmed, otherwise a placeholder
+ * labelled with `label` (e.g. a phone number or a statistic).
+ */
+export function FieldValue<T>({
+  field,
+  format,
+  label,
+}: {
+  field: Field<T>;
+  format: (value: T) => string;
+  label: string;
+}) {
+  return field.kind === "pending" ? <PendingMark value={field} label={label} /> : format(field.value);
 }
