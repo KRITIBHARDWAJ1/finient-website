@@ -13,19 +13,13 @@
  */
 import { pending } from "../lib/content/field.ts";
 import type { StatId } from "./stats.ts";
+import { TOOLS, type ToolLink } from "./tools.ts";
 import type { Copy, Cta, InternalHref, PendingValue } from "./types/common.ts";
 import type { FaqSetId } from "./types/faq.ts";
 
 export interface Step {
   readonly title: Copy;
   readonly body: Copy;
-}
-
-export interface ToolTile {
-  readonly label: string;
-  readonly href: InternalHref;
-  /** Brief phasing (p.45). Phase 2 tiles link to /tools until their tool is live (HOME-14). */
-  readonly phase: 1 | 2;
 }
 
 export type HomeBand =
@@ -78,7 +72,8 @@ export type HomeBand =
     }
   | { readonly type: "results"; readonly title: string; readonly hideWhenEmpty: true }
   | { readonly type: "testimonials"; readonly title: string; readonly hideWhenEmpty: true }
-  | { readonly type: "tools"; readonly title: string; readonly tiles: readonly ToolTile[] }
+  /** Phase 2 tiles link to /tools until their tool is live (HOME-14). */
+  | { readonly type: "tools"; readonly title: string; readonly tiles: readonly ToolLink[] }
   | { readonly type: "industries"; readonly title: string }
   | {
       readonly type: "people";
@@ -233,19 +228,8 @@ export const HOME_BANDS: readonly HomeBand[] = [
   // 9. What clients say: named testimonials with written consent, hidden until supplied (p.8, HOME-13)
   { type: "testimonials", title: "What clients say", hideWhenEmpty: true },
 
-  // 10. Free tools: six tiles, each under /tools (p.8, HOME-14)
-  {
-    type: "tools",
-    title: "Free tools",
-    tiles: [
-      { label: "Finance Health Check", href: "/tools/finance-health-check", phase: 2 },
-      { label: "Business Loan Eligibility", href: "/tools/business-loan-eligibility", phase: 1 },
-      { label: "Home Loan Eligibility", href: "/tools/home-loan-eligibility", phase: 1 },
-      { label: "EMI Calculator", href: "/tools/emi-calculator", phase: 1 },
-      { label: "Working Capital Cycle", href: "/tools/working-capital-cycle", phase: 1 },
-      { label: "Compliance Calendar", href: "/tools/compliance-calendar", phase: 2 },
-    ],
-  },
+  // 10. Free tools: six tiles from tools.ts, each under /tools (p.8, HOME-14)
+  { type: "tools", title: "Free tools", tiles: TOOLS },
 
   // 11. Industries we know: chips from industries.ts, linking to /industries (p.8, HOME-15)
   { type: "industries", title: "Industries we know" },

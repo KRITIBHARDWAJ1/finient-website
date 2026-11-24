@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { HOME_TITLE, ONE_LINE_DESCRIPTION, SITE_NAME } from "@/lib/brand";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import "./globals.css";
 
 // TD-13: temporary font until Finient supplies its brand fonts (pending-data D2).
@@ -27,7 +30,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      {/* Bottom padding below lg keeps content clear of the sticky mobile bar (NAV-05). */}
+      <body className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-full bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <SiteFooter />
+        <MobileActionBar />
+      </body>
     </html>
   );
 }
