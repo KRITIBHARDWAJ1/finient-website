@@ -11,7 +11,7 @@ import type { ConfirmedValue, Field, IsoDate, PendingValue } from "../../content
  * @param id - item in docs/pending-data.md
  * @param briefText - the brief's own bracketed placeholder, if it gives one
  */
-export function pending(id: PendingId, briefText?: `[${string}]`): PendingValue {
+export function pending(id: PendingId, briefText?: `[${string}`): PendingValue {
   // Types already restrict `id`; this also guards plain-JS callers and casts.
   if (!isPendingId(id)) throw new RangeError(`Unknown pending-data.md ID: ${String(id)}`);
   return briefText === undefined ? { kind: "pending", id } : { kind: "pending", id, briefText };

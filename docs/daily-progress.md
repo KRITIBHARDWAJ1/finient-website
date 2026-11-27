@@ -9,6 +9,50 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-27 (Session 8: T10 Homepage, built with client Addenda 2 and 3)
+
+**CONTEXT:**
+- Priority change from the client side: homepage first (T10), before T5.
+- Branch `feat/t10-homepage` from `main` (`ccb4548`).
+- New client documents in `docs/`, all three read in full; where they differ from the brief, they win:
+  - `Addtional Info for website.docx` (Addendum 2: company details, numbers, team, pricing, testimonials rules, sample MIS)
+  - `FAQs.docx` (Addendum 3: FAQ)
+  - `Testimonials.docx` (draft quotes awaiting client approval)
+
+**WORK COMPLETED:**
+- **Homepage built:** the brief's 14 bands in order, from the T4 components. Results (band 8) stay hidden until case studies are approved.
+- **Content from the addenda:**
+  - LLP line: LLPIN ADD-8940 and the Mulund registered office; GSTIN to follow
+  - Six trust counters with their exact labels; "[30]+" and the as-of date pending
+  - Hero "[30]+"
+  - Partners Bhavik Doshi and Kashyap Joshi with their one-liners; photos pending, shown as initials, never stock photos
+  - Three associates; profiles still hidden pending ICAI (C7)
+  - Addendum 3's six homepage FAQs, including the confirmed CFO pricing
+  - The loan-fee question deleted: no loan fees anywhere
+  - Capital Advisory sub-head replaced
+- **Sample MIS card:** only Demo Manufacturing Co. figures from Addendum 2 §7, labelled "Demonstration data · Fictional company, illustrative numbers". Tiles without supplied figures are left out.
+- **Testimonials:** grey placeholder blocks only (Addendum 2 §6). The draft quotes are **not** used.
+- **Counters:** count up once on first view. Final values are server-rendered, and nothing animates for reduced-motion visitors.
+- **Pending items:** B16 and C9 added (92 items).
+- **Other changes:**
+  - Brief-text placeholders may now end after the bracket ("[30]+")
+  - Copy check allows Addendum 2's associates intro sentence only
+  - FAQ answers can carry a list
+
+**TESTS PERFORMED:**
+- `npm run check`: lint and typecheck clean · **98/98 tests** · copy check passed · build passed (homepage static)
+- Browser, at 1280/390/360px: no horizontal overflow; one h1; counters correct in the server HTML; FAQPage data has only the 3 fully confirmed answers.
+
+**NOT DONE:**
+- Lead form in the closing band (T8)
+- Before/after slider (needs F5 images)
+- Lender logo strip (lender list unconfirmed; no logo permissions)
+- "Addendum 1" is cited by Addendum 2 but is not in `docs/`
+
+**NEXT WORKING SESSION PLAN:** Review the PR and Vercel preview → T5 service pages, using Addenda 2–3.
+
+---
+
 ## DATE: 2026-11-24 (Session 7: PDF compliance audit preserved; pending-data gaps closed)
 
 **CONTEXT:** T4 merged as PR #5 (`1406b40`). Branch `docs/pdf-compliance-audit` from `main`. Documentation and the pending registry only; no components, pages or functionality changed. T5 not started.

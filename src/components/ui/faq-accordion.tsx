@@ -27,6 +27,15 @@ export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?:
             </summary>
             <div className="pb-5 pr-9 text-sm leading-7 opacity-90">
               <CopyText copy={item.answer} />
+              {item.list ? (
+                <ol className="mt-3 list-decimal space-y-1.5 pl-5">
+                  {item.list.map((entry, i) => (
+                    <li key={i}>
+                      <CopyText copy={entry} />
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
             </div>
           </details>
         ))}

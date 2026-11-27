@@ -1,6 +1,8 @@
 /**
  * Homepage content: the 14 bands in the brief's order (p.5–9, HOME-01…18).
- * Copy is taken word for word from the brief. Bracketed values are pending.
+ * Copy is taken word for word from the brief, updated by Addendum 2 (team,
+ * numbers, pricing, testimonials, sample MIS) and Addendum 3 (FAQ), both
+ * dated 26 Nov 2026, which take precedence. Bracketed values are pending.
  *
  * `title` is the brief's band title. Where the brief gives an explicit
  * heading ("Heading:" or a quoted heading), it is in `heading`; otherwise the
@@ -11,15 +13,28 @@
  * approved content yet, so their bands stay hidden.
  * The homepage page itself is built in T10.
  */
-import { pending } from "../lib/content/field.ts";
-import type { StatId } from "./stats.ts";
+import { confirmed, pending } from "../lib/content/field.ts";
 import { TOOLS, type ToolLink } from "./tools.ts";
-import type { Copy, Cta, InternalHref, PendingValue } from "./types/common.ts";
+import type { Copy, Cta, Field, InternalHref } from "./types/common.ts";
 import type { FaqSetId } from "./types/faq.ts";
 
 export interface Step {
   readonly title: Copy;
   readonly body: Copy;
+}
+
+/** A trust-strip counter (Addendum 2 §2): the figure and the exact label under it. */
+export interface TrustCounter {
+  /** Numeric value for the count-up animation, plus how it is written ("₹750 Cr+"). */
+  readonly figure: Field<{ readonly value: number; readonly prefix?: string; readonly suffix: string }>;
+  readonly label: string;
+}
+
+/** One tile on the homepage Sample MIS card. */
+export interface MisTile {
+  readonly label: string;
+  readonly value: string;
+  readonly note?: string;
 }
 
 export type HomeBand =
@@ -30,20 +45,27 @@ export type HomeBand =
       readonly subhead: Copy;
       readonly ctas: readonly [Cta, Cta];
       readonly smallPrint: string;
-      /** Animated "Sample MIS" card (HOME-03). Illustrative numbers only, from the demo dataset. */
+      /**
+       * "Sample MIS" card (HOME-03). Demonstration data only: Demo Manufacturing
+       * Co., supplied by Finient in Addendum 2 §7. Never a real client's numbers.
+       */
       readonly sampleMisCard: {
         readonly label: string;
-        readonly tiles: readonly string[];
+        readonly company: string;
+        readonly period: string;
+        /** Shown on the card itself (MIS-02). */
+        readonly demoNotice: string;
+        readonly tiles: readonly MisTile[];
+        readonly customerShares: readonly { readonly name: string; readonly share: number }[];
+        readonly tallyCheck: string;
         readonly link: { readonly label: string; readonly href: InternalHref };
-        readonly data: PendingValue;
       };
     }
   | {
       readonly type: "trustStrip";
-      /** Counters read their numbers from stats.ts (PRF-01). */
-      readonly counters: readonly { readonly stat: StatId; readonly before?: string; readonly after?: string }[];
-      /** Lender logos only where allowed; client logos only with written permission (HOME-05, PRF-05). */
-      readonly logoRows: readonly ("lenders" | "clients")[];
+      /** Six confirmed counters with their exact labels (Addendum 2 §2). Animate once on first view. */
+      readonly counters: readonly TrustCounter[];
+      readonly footnote: Copy;
     }
   | {
       readonly type: "painCards";
@@ -71,7 +93,16 @@ export type HomeBand =
       readonly cta: Cta;
     }
   | { readonly type: "results"; readonly title: string; readonly hideWhenEmpty: true }
-  | { readonly type: "testimonials"; readonly title: string; readonly hideWhenEmpty: true }
+  /**
+   * Addendum 2 §6: grey placeholder blocks until Finient confirms in writing
+   * that each client approved the exact text. Slots carry only their service
+   * tag; never sample quotes or names.
+   */
+  | {
+      readonly type: "testimonials";
+      readonly title: string;
+      readonly slots: readonly { readonly service: "CFO Services" | "Capital Advisory" }[];
+    }
   /** Phase 2 tiles link to /tools until their tool is live (HOME-14). */
   | { readonly type: "tools"; readonly title: string; readonly tiles: readonly ToolLink[] }
   | { readonly type: "industries"; readonly title: string }
@@ -96,9 +127,10 @@ export const HOME_BANDS: readonly HomeBand[] = [
     type: "hero",
     eyebrow: "CFO SERVICES · BUSINESS & HOME LOANS · COMPLIANCE",
     h1: "From books to bank to board. One finance partner for your business.",
+    // Addendum 2 §2: "[30]+" replaces the brief's "[25+]".
     subhead: [
       "We run your accounts and monthly MIS, arrange working capital and term loans from ",
-      pending("B4", "[25+]"),
+      pending("B4", "[30]+"),
       " banks and NBFCs, and keep GST, TDS and ROC filings on time. You get a CFO's view of your business without a CFO's salary.",
     ],
     ctas: [
@@ -106,33 +138,53 @@ export const HOME_BANDS: readonly HomeBand[] = [
       { kind: "secondary", label: "Check loan eligibility", href: "/tools/business-loan-eligibility" },
     ],
     smallPrint: "A partner calls back within one working day. No obligation.",
+    // Figures: Addendum 2 §7, Demo Manufacturing Co., FY 2025-26. The brief's other
+    // tiles (revenue vs target, working capital days, GST/TDS on time) have no
+    // supplied figures yet (F2), so they are not shown rather than invented.
     sampleMisCard: {
       label: "Sample MIS",
+      company: "Demo Manufacturing Co.",
+      period: "FY 2025-26",
+      demoNotice: "Demonstration data · Fictional company, illustrative numbers",
       tiles: [
-        "Revenue vs Target",
-        "Gross Margin %",
-        "EBITDA",
-        "Working capital days",
-        "Debtors over 90 days",
-        "GST/TDS filed on time",
+        { label: "Sales", value: "₹48.22 Cr" },
+        { label: "Gross margin", value: "34.1%" },
+        { label: "EBITDA", value: "₹617 lakh", note: "12.8% of sales" },
+        { label: "EBTDA", value: "₹533 lakh", note: "after ₹84 lakh finance cost" },
+        { label: "CC limit used", value: "90%", note: "₹722 of ₹800 lakh" },
+        { label: "Past 90 days", value: "₹59 lakh", note: "Customers C and E" },
       ],
+      customerShares: [
+        { name: "Customer A", share: 34 },
+        { name: "Customer B", share: 21 },
+        { name: "Customer C", share: 15 },
+        { name: "Customer D", share: 12 },
+        { name: "Customer E", share: 9 },
+        { name: "All others", share: 9 },
+      ],
+      tallyCheck: "Ties to Tally: MIS agrees with Tally within ₹2,140 on ₹48.22 Cr of sales.",
       link: { label: "Explore the full sample MIS", href: "/sample-mis" },
-      // Illustrative figures come from the client-approved demo dataset (pending-data.md F2).
-      data: pending("F2"),
     },
   },
 
-  // 2. Trust strip (p.5, HOME-04, HOME-05)
+  // 2. Trust strip (p.5; Addendum 2 §2, exact wording). No lender or client logo
+  // rows: lender names are unconfirmed and no logo permissions exist yet (PRF-05).
   {
     type: "trustStrip",
     counters: [
-      { stat: "years-arranging-loans", before: "Since " },
-      { stat: "businesses-served", after: " businesses served" },
-      { stat: "loans-arranged", after: " loans arranged" },
-      { stat: "lending-partners", after: " lending partners" },
-      { stat: "filings-last-fy", after: " filings a year" },
+      { figure: confirmed({ value: 14, suffix: "+" }), label: "years arranging business and home loans" },
+      { figure: confirmed({ value: 750, prefix: "₹", suffix: " Cr+" }), label: "in loans disbursed" },
+      { figure: confirmed({ value: 500, suffix: "+" }), label: "loans arranged" },
+      // Must equal the number of names on the Lending Partners page (Addendum 2 dev note).
+      { figure: pending("B4", "[30]+"), label: "banks and NBFCs we work with" },
+      { figure: confirmed({ value: 100, suffix: "%" }), label: "filings on time" },
+      { figure: confirmed({ value: 25, suffix: "+" }), label: "finance professionals" },
     ],
-    logoRows: ["lenders", "clients"],
+    footnote: [
+      "Figures as of ",
+      pending("B16", "[31 October 2026]"),
+      ". Loan figures cover loans arranged by our partners since 2012.",
+    ],
   },
 
   // 3. "Sound familiar?" (p.5, HOME-06)
@@ -226,7 +278,7 @@ export const HOME_BANDS: readonly HomeBand[] = [
   { type: "results", title: "Results", hideWhenEmpty: true },
 
   // 9. What clients say: named testimonials with written consent, hidden until supplied (p.8, HOME-13)
-  { type: "testimonials", title: "What clients say", hideWhenEmpty: true },
+  { type: "testimonials", title: "What clients say", slots: [{ service: "CFO Services" }, { service: "CFO Services" }, { service: "Capital Advisory" }] },
 
   // 10. Free tools: six tiles from tools.ts, each under /tools (p.8, HOME-14)
   { type: "tools", title: "Free tools", tiles: TOOLS },

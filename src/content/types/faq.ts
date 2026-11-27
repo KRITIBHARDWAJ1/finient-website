@@ -9,6 +9,8 @@ export interface Faq {
   readonly id: string;
   readonly question: string;
   readonly answer: Copy;
+  /** Optional list shown after the answer text (e.g. "How do we get started?" steps, Addendum 3). */
+  readonly list?: readonly Copy[];
   /**
    * Leave the question off the page until this pending-data.md item is
    * settled, e.g. fee answers (LEG-10). Hidden questions are also left out of

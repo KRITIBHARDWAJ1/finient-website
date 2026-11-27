@@ -5,6 +5,8 @@ Everything we need from Finient to finish the site. The layout can be built with
 > *Updated 2026-11-23 (no-CMS architecture):* D11 reworded, D12 added, E9 updated, section I added. The site has no CMS (`technical-decisions.md` TD-01).
 >
 > *Updated 2026-11-24 (PDF compliance audit, `docs/pdf-compliance-audit.md`):* added A16 and B12–B15, five bracketed values in the brief that had no item. D11 updated: the client has confirmed the code-based, no-CMS approach; written confirmation is still to be filed. Total items: 90.
+>
+> *Updated 2026-11-27 (client Addenda 2 and 3, 26 Nov 2026, in `docs/`):* added B16 (as-of date for homepage figures) and C9 (Niket Gandhi). Total items: 92. **Received in the addenda:** LLPIN ADD-8940 and registered office (D4; GSTIN still to follow); partner Kashyap Joshi and all partner bios and one-liners (C1, C2); associate names Sagar Kapadia and Ankita Gandhi (C3, C4; years still pending); CFO and compliance pricing (A1); CFO lock-in (A4); **loan fees: none to appear anywhere on the site** (replaces A3 / LEG-10); homepage figures 14+, ₹750 Cr+, 500+, 100%, 25+ (B1–B6 superseded for the homepage; "[30]+" stays pending under B4); demo company "Demo Manufacturing Co." and part of its data (F1, F2); the FAQ set (Addendum 3). **Testimonials:** drafts exist (`docs/Testimonials.docx`), but nothing may be shown until Finient confirms each client's written approval (B9). Item rows are updated when each section's page is built.
 
 **Priority:** 🔴 blocks Phase 1 launch · 🟠 needed during Phase 1 build (weeks 1–6) · 🟡 Phase 2 · ⚪ Phase 3 / optional
 **Owner** column: who at Finient should supply it (to be confirmed).
@@ -52,6 +54,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | B13 | About milestone: "**[Year]** CFO practice begins serving SMEs" (p.22). *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-02 | 🟠 | Requested |
 | B14 | About milestone: "**[2026]** Finient Growth Advisory LLP formed": confirm the year (p.22). The "[2014]" milestone is B1. *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-02 | 🟠 | Requested |
 | B15 | Review count at which the Google rating widget appears: "once there are **[20+]** reviews" (p.25). *Added 2026-11-24 (PDF audit).* | Not stated in brief | PRF-04, FEAT-06 | 🟡 | Requested |
+| B16 | As-of date for the homepage trust-strip figures: "Figures as of **[31 October 2026]**" (Addendum 2 §2). *Added 2026-11-27.* | Not stated | HOME-04, GEN-20 | 🔴 | Requested |
 
 ## C. People (p.44)
 
@@ -65,6 +68,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | C6 | All photos with the same background and crop | BRD-06 | 🔴 | Requested |
 | C7 | **ICAI confirmation** (Ethical Standards Board or ethics advisor) on associate profiles and any partner holding a Certificate of Practice | LEG-12 | 🔴 go-live blocker | Requested |
 | C8 | Careers page: content, or OK to publish a simple "Send your CV to …" page | CO-01 | 🟠 | Requested |
+| C9 | Niket Gandhi (associate, Addendum 2 §3): years of experience "**[X]**+", photo, LinkedIn. *Added 2026-11-27.* | TEAM-03 | 🟠 | Requested |
 
 ## D. Brand, legal and contact (p.44)
 

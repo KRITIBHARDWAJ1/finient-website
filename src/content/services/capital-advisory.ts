@@ -1,5 +1,4 @@
 /** Capital Advisory. Card: brief p.6. Hero: p.12. Full page content (two tabs, products, FAQ): T5. */
-import { pending } from "../../lib/content/field.ts";
 import type { Service } from "../types/services.ts";
 
 export const capitalAdvisory: Service = {
@@ -14,13 +13,9 @@ export const capitalAdvisory: Service = {
   hero: {
     h1: "The right loan, from the right lender, on terms you understand.",
     // The brief writes "since 2014" here; the year is still to be confirmed (pending-data.md B1).
-    subhead: [
-      "We've arranged business and home loans since ",
-      pending("B1", "[2014]"),
-      " through ",
-      pending("B4", "[25+]"),
-      " banks, NBFCs and financial institutions. Because we also run finance for our clients, we build your loan file the way a credit officer reads it.",
-    ],
+    // Addendum 2 §2 replaces the brief's sub-head with confirmed figures.
+    subhead:
+      "Since 2012 we have arranged more than ₹750 crore across 500+ business and home loans, with public sector banks, private banks and NBFCs. Because we also run finance for our clients, we build your loan file the way a credit officer reads it.",
     ctas: [
       { kind: "secondary", label: "Check loan eligibility", href: "/tools/business-loan-eligibility" },
       { kind: "primary", service: "capital-advisory" },
