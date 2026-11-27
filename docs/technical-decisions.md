@@ -175,7 +175,7 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 
 - Before launch, pending client values render as visible, identifiable markers (`PendingMark`, `data-pending`) on dev and Vercel Preview builds.
 - **At launch** (T14), the production deployment sets `SITE_LAUNCH=true`. A build that would render any pending value then **fails**, naming the `pending-data.md` item (`src/lib/launch.ts`). Unfinished bracketed placeholders can't be published, and nothing is invented to fill them.
-- Pending phone and WhatsApp actions are guarded the same way. The testimonial placeholder band (staging only, Addendum 2 §6) is hidden in a launch build.
+- Pending phone and WhatsApp actions are guarded the same way. Exception: the grey testimonial placeholder blocks (Addendum 2 §6) are shown in every build, including launch, until approved testimonials are supplied. They contain no bracketed or invented text (no quotes, names or ratings), so they do not trigger the guard. *Correction 2026-11-27 (Session 10): an earlier version of this decision hid them in launch builds; that was not requested by the client and contradicted Addendum 2 §6.*
 - The legal-review requirement (D8) is internal only and is no longer shown in the footer.
 
 ## TD-24 — Route registry: no dead links — **Decided** (2026-11-27)

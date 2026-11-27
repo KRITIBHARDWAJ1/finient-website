@@ -9,6 +9,16 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-27 (Session 10: T10 homepage content clarifications)
+
+**WORK COMPLETED** (all other Session 9 corrections unchanged):
+1. **Industries (HOME-15):** the homepage chips now show the five sectors Addendum 2 names, in its order and wording: Manufacturing, Services, Logistics, Education, Performing arts (`HOMEPAGE_SECTORS`). This replaces Session 9's mapping to brief labels ("Logistics and EXIM", "Education and non-profits", "Professional services"), which substituted wording the client had not confirmed. The brief's eight-row table is unchanged for the Industries page (T6); A17 updated.
+2. **Testimonials (Addendum 2 §6):** the grey placeholder blocks are now shown in every build, including launch. Session 9 hid them in a launch build. That was the developer's own decision, not requested by the client, and it contradicted Addendum 2 §6. It is reverted and recorded in TD-23 as a documented exception to the launch guard (the blocks contain no bracketed or invented text).
+
+**TESTS PERFORMED:** `npm run check` (see commit). Test added: homepage sectors equal Addendum 2's list exactly; the brief's table keeps eight rows.
+
+---
+
 ## DATE: 2026-11-27 (Session 9: T10 homepage corrections after review)
 
 **WORK COMPLETED** (design, typography, colours, spacing, section order and FAQ accordion behaviour unchanged):

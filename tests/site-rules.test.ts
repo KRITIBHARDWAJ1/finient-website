@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 import { LIVE_ROUTES, isRouteLive } from "../src/lib/routes.ts";
 import { assertNotPendingAtLaunch, isLaunchBuild } from "../src/lib/launch.ts";
-import { INDUSTRIES } from "../src/content/industries.ts";
+import { HOMEPAGE_SECTORS, INDUSTRIES } from "../src/content/industries.ts";
 import { INTERNAL_ROUTES } from "../src/lib/internal-routes.ts";
 
 describe("route registry: no dead links (TD-24, REF-02)", () => {
@@ -36,18 +36,12 @@ describe("launch guard (TD-23)", () => {
   });
 });
 
-describe("homepage industries (Addendum 2, A17)", () => {
-  it("shows only the sectors the client's addenda confirm", () => {
-    assert.deepEqual(
-      INDUSTRIES.filter((i) => i.addendumSupported).map((i) => i.chipLabel),
-      ["Manufacturing", "Logistics and EXIM", "Education and non-profits", "Professional services"],
-    );
+describe("homepage industries (Addendum 2)", () => {
+  it("uses Addendum 2's five sectors, in its order and wording, with no substitutions", () => {
+    assert.deepEqual([...HOMEPAGE_SECTORS], ["Manufacturing", "Services", "Logistics", "Education", "Performing arts"]);
   });
 
-  it("keeps the other four in the data, awaiting confirmation", () => {
-    assert.deepEqual(
-      INDUSTRIES.filter((i) => !i.addendumSupported).map((i) => i.chipLabel),
-      ["Trading and distribution", "Life sciences", "Real estate and infrastructure", "Technology and startups"],
-    );
+  it("keeps the brief's eight-row industries table unchanged for the Industries page", () => {
+    assert.equal(INDUSTRIES.length, 8);
   });
 });

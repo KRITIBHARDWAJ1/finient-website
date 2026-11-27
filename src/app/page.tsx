@@ -10,7 +10,7 @@
 import { Fragment, type ReactNode } from "react";
 import { HOME_BANDS, type HomeBand } from "@/content/home";
 import { FAQ_SETS } from "@/content/faqs/index";
-import { INDUSTRIES } from "@/content/industries";
+import { HOMEPAGE_SECTORS } from "@/content/industries";
 import { SERVICES } from "@/content/services/index";
 import { TEAM } from "@/content/team";
 import { Container } from "@/components/layout/container";
@@ -99,8 +99,8 @@ function renderBand(band: HomeBand): ReactNode {
     case "tools":
       return <ToolTiles band={band} />;
     case "industries":
-      // Only sectors the client's addenda confirm; the rest await A17.
-      return <IndustryChips band={band} industries={INDUSTRIES.filter((i) => i.addendumSupported)} />;
+      // The five sectors Addendum 2 names, in its wording.
+      return <IndustryChips band={band} sectors={HOMEPAGE_SECTORS} />;
     case "people":
       return <PartnerCards band={band} partners={TEAM.partners} />;
     case "faq":

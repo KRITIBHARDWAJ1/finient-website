@@ -4,9 +4,7 @@
  */
 import { SmartLink } from "@/components/ui/smart-link";
 import { isRouteLive } from "@/lib/routes";
-import { isLaunchBuild } from "@/lib/launch";
 import type { HomeBand } from "@/content/home";
-import type { Industry } from "@/content/types/industries";
 import type { Person } from "@/content/types/people";
 import { TOOLS_INDEX_HREF, type ToolLink } from "@/content/tools";
 import { isLive } from "@/content/navigation";
@@ -85,8 +83,9 @@ export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
  * quotes, names or star ratings.
  */
 export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
-  // TD-23: grey placeholders are for staging only; at launch, with no approved testimonials, the band is hidden.
-  if (isLaunchBuild()) return null;
+  // Shown in every build, including launch: Addendum 2 §6 asks for grey placeholder
+  // blocks until approved testimonials arrive. They hold no bracketed or invented
+  // text, so they are a documented exception to the launch guard (TD-23).
   return (
     <Section tone="cream" labelledBy="testimonials-heading">
       <SectionHeading id="testimonials-heading" title={band.title} />
@@ -157,20 +156,20 @@ export function ToolTiles({ band }: { band: Band<"tools"> }) {
   );
 }
 
-/** Band 11: industries we know, as chips to /industries (HOME-15). */
-export function IndustryChips({ band, industries }: { band: Band<"industries">; industries: readonly Industry[] }) {
+/** Band 11: industries we know, as chips to /industries (HOME-15); the client's five sectors (Addendum 2). */
+export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly string[] }) {
   return (
     <Section tone="cream" labelledBy="industries-heading">
       <SectionHeading id="industries-heading" title={band.title} />
       <ul className="mt-8 flex flex-wrap gap-2.5">
-        {industries.map((industry) => (
-          <li key={industry.slug}>
+        {sectors.map((sector) => (
+          <li key={sector}>
             <SmartLink
-              href={`/industries#${industry.slug}`}
+              href="/industries"
               className="inline-flex min-h-11 items-center rounded-full border border-navy/15 bg-white px-4 text-sm font-medium text-navy hover:border-navy"
               unavailableClassName="hover:border-navy/15"
             >
-              {industry.chipLabel}
+              {sector}
             </SmartLink>
           </li>
         ))}
