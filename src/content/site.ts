@@ -11,7 +11,7 @@ import {
   SHORT_NAME,
   SITE_NAME,
 } from "../lib/brand.ts";
-import { pending } from "../lib/content/field.ts";
+import { confirmed, pending } from "../lib/content/field.ts";
 import type { Field } from "./types/common.ts";
 
 export interface PostalAddress {
@@ -21,10 +21,27 @@ export interface PostalAddress {
   readonly pinCode: string;
 }
 
-/** One-line address, e.g. for the footer and the legal identity line. */
+/** One-line address with state, e.g. for the footer contact column. */
 export function formatAddress(a: PostalAddress): string {
   return [...a.lines, a.city, `${a.state} ${a.pinCode}`].join(", ");
 }
+
+/** Address as written in the LLP footer line (Addendum 2): no state, e.g. "…, Mulund, Mumbai 400080". */
+export function formatAddressShort(a: PostalAddress): string {
+  return [...a.lines, `${a.city} ${a.pinCode}`].join(", ");
+}
+
+/**
+ * Registered office, from the certificate of incorporation (Addendum 2 §1,
+ * 26 Nov 2026). Also the office address; map pin per the addendum:
+ * "Marathon Millennium, L.B.S. Road, Mulund (West), Mumbai 400080".
+ */
+export const REGISTERED_OFFICE: PostalAddress = {
+  lines: ["1701, Marathon Millennium", "L.B.S. Road, Mulund"],
+  city: "Mumbai",
+  state: "Maharashtra",
+  pinCode: "400080",
+};
 
 export interface SocialLink {
   readonly network: "linkedin" | "other";
@@ -80,14 +97,16 @@ export const SITE: SiteSettings = {
     phone: pending("D6"),
     whatsapp: pending("D6"),
     email: pending("D6"),
-    hours: pending("D6"),
-    officeAddress: pending("D6"),
+    // Addendum 2 still brackets the hours, so they stay pending.
+    hours: pending("D6", "[Monday to Saturday, 10 am to 7 pm]"),
+    officeAddress: confirmed(REGISTERED_OFFICE),
     mapUrl: pending("D6"),
   },
+  // Addendum 2 §1 (certificate of incorporation). Never show the LLP's PAN or TAN.
   legal: {
-    llpin: pending("D4", "[XXX-XXXX]"),
-    gstin: pending("D4", "[X]"),
-    registeredOffice: pending("D4", "[address]"),
+    llpin: confirmed("ADD-8940"),
+    gstin: pending("D4", "[to follow]"),
+    registeredOffice: confirmed(REGISTERED_OFFICE),
   },
   social: pending("D7"),
   citiesServed: pending("A8", "[Mumbai, Thane, Navi Mumbai, Pune]"),

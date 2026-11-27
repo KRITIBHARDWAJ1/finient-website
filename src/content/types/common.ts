@@ -24,14 +24,15 @@ export interface BriefRef {
 
 /**
  * A value the client has not supplied yet.
- * `briefText` may only hold the brief's own bracketed placeholder text, such as
- * "[25+]" or "[10th]". The type requires the brackets, so a made-up value
- * cannot be passed off as brief text. Leave it out when the brief gives none.
+ * `briefText` may only hold the client's own bracketed placeholder text, such as
+ * "[10th]" or "[30]+" (Addendum 2 writes the "+" outside the bracket). The type
+ * requires it to start with "[", so a made-up value cannot be passed off as
+ * brief text. Leave it out when the client gives none.
  */
 export interface PendingValue {
   readonly kind: "pending";
   readonly id: PendingId;
-  readonly briefText?: `[${string}]`;
+  readonly briefText?: `[${string}`;
 }
 
 /** A value supplied and approved by the client. */

@@ -167,9 +167,9 @@ describe("services (services/, GEN-02, HOME-07, NAV-02/03)", () => {
     }
   });
 
-  it("keeps unconfirmed hero facts pending (B1 year, B4 lender count)", () => {
+  it("uses Addendum 2's confirmed Capital Advisory sub-head", () => {
     const capitalSub = copyToText(getService("capital-advisory").hero.subhead);
-    assert.match(capitalSub, /since \[2014\] through \[25\+\] banks/);
+    assert.match(capitalSub, /^Since 2012 we have arranged more than ₹750 crore across 500\+ business and home loans/);
   });
 
   it("links related tools only to internal tool pages", () => {
@@ -194,20 +194,38 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     );
   });
 
-  it("uses the brief's hero copy, with the lender count pending", () => {
+  it("uses the brief's hero copy, with Addendum 2's lender count pending", () => {
     const hero = band("hero");
     assert.equal(hero.h1, "From books to bank to board. One finance partner for your business.");
-    assert.match(copyToText(hero.subhead), /from \[25\+\] banks and NBFCs/);
+    assert.match(copyToText(hero.subhead), /from \[30\]\+ banks and NBFCs/);
     assert.equal(hero.ctas[0].kind, "primary");
-    assert.equal(hero.sampleMisCard.tiles.length, 6);
-    assert.equal(hero.sampleMisCard.data.id, "F2");
   });
 
-  it("builds the trust strip from the five homepage counters in stats.ts", () => {
-    const ids = new Set(STATS.map((s) => s.id));
+  it("labels the Sample MIS card as demonstration data and uses only Addendum 2 figures", () => {
+    const card = band("hero").sampleMisCard;
+    assert.equal(card.company, "Demo Manufacturing Co.");
+    assert.match(card.demoNotice, /Demonstration data/);
+    assert.match(card.demoNotice, /Fictional company, illustrative numbers/);
+    assert.deepEqual(card.tiles.map((t) => t.value), ["₹48.22 Cr", "34.1%", "₹617 lakh", "₹533 lakh", "90%", "₹59 lakh"]);
+    assert.equal(card.customerShares.reduce((sum, c) => sum + c.share, 0), 100);
+    assert.match(card.tallyCheck, /within ₹2,140 on ₹48\.22 Cr of sales/);
+  });
+
+  it("shows Addendum 2's six counters with their exact labels; [30]+ and the as-of date pending", () => {
     const strip = band("trustStrip");
-    assert.equal(strip.counters.length, 5);
-    for (const c of strip.counters) assert.ok(ids.has(c.stat), c.stat);
+    assert.deepEqual(strip.counters.map((c) => c.label), [
+      "years arranging business and home loans",
+      "in loans disbursed",
+      "loans arranged",
+      "banks and NBFCs we work with",
+      "filings on time",
+      "finance professionals",
+    ]);
+    const shown = strip.counters.map((c) =>
+      c.figure.kind === "confirmed" ? `${c.figure.value.prefix ?? ""}${c.figure.value.value}${c.figure.value.suffix}` : c.figure.briefText,
+    );
+    assert.deepEqual(shown, ["14+", "₹750 Cr+", "500+", "[30]+", "100%", "25+"]);
+    assert.deepEqual(pendingIdsIn(strip.footnote), ["B16"]);
   });
 
   it("has six pain cards, a five-row comparison, four steps, six inbox items and six tool tiles", () => {
@@ -221,9 +239,11 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     for (const t of tiles) assert.match(t.href, /^\/tools\/[a-z-]+$/);
   });
 
-  it("hides proof bands until approved content exists", () => {
+  it("keeps results hidden and testimonials as empty placeholder slots (Addendum 2 §6)", () => {
     assert.equal(band("results").hideWhenEmpty, true);
-    assert.equal(band("testimonials").hideWhenEmpty, true);
+    const slots = band("testimonials").slots;
+    assert.deepEqual(slots.map((s) => s.service), ["CFO Services", "CFO Services", "Capital Advisory"]);
+    for (const slot of slots) assert.deepEqual(Object.keys(slot), ["service"], "slots hold no quote or name");
   });
 });
 
@@ -275,9 +295,9 @@ describe("industries (industries.ts, IND-01, HOME-15)", () => {
 describe("team (team.ts, TEAM-01…04, HOME-16)", () => {
   const everyone = [...TEAM.partners, ...TEAM.associates];
 
-  it("has the brief's two partners and two associates, in order", () => {
-    assert.deepEqual(TEAM.partners.map((p) => p.id), ["bhavik-doshi", "partner-2"]);
-    assert.deepEqual(TEAM.associates.map((p) => p.id), ["ankita-doshi", "sagar"]);
+  it("has Addendum 2's two partners and three associates, in order", () => {
+    assert.deepEqual(TEAM.partners.map((p) => p.id), ["bhavik-doshi", "kashyap-joshi"]);
+    assert.deepEqual(TEAM.associates.map((p) => p.id), ["sagar-kapadia", "ankita-gandhi", "niket-gandhi"]);
     for (const p of TEAM.partners) assert.equal(p.group, "partner");
     for (const p of TEAM.associates) assert.equal(p.group, "associate");
   });
@@ -286,16 +306,25 @@ describe("team (team.ts, TEAM-01…04, HOME-16)", () => {
     assert.equal(TEAM.associateProfiles, "hidden");
   });
 
-  it("invents no photos, LinkedIn links or homepage lines", () => {
+  it("invents no photos or LinkedIn links; the partners' one-liners are confirmed", () => {
     for (const p of everyone) {
       assert.equal(isPending(p.photo), true, `${p.id} photo`);
       assert.equal(isPending(p.linkedIn), true, `${p.id} LinkedIn`);
-      assert.equal(isPending(p.homeLine), true, `${p.id} homepage line`);
     }
+    assert.deepEqual(TEAM.partners.map((p) => (p.homeLine.kind === "confirmed" ? p.homeLine.value : "")), [
+      "Runs the numbers behind promoter-led businesses.",
+      "Knows which lender says yes, and why.",
+    ]);
   });
 
   it("links each person's unconfirmed details to their own pending-data.md item", () => {
-    const own: Record<string, string> = { "bhavik-doshi": "C2", "partner-2": "C1", "ankita-doshi": "C3", sagar: "C4" };
+    const own: Record<string, string> = {
+      "bhavik-doshi": "C2",
+      "kashyap-joshi": "C1",
+      "sagar-kapadia": "C4",
+      "ankita-gandhi": "C3",
+      "niket-gandhi": "C9",
+    };
     for (const p of everyone) {
       const ids = new Set([
         ...pendingIdsIn(p.name),
@@ -303,50 +332,51 @@ describe("team (team.ts, TEAM-01…04, HOME-16)", () => {
         ...pendingIdsIn(p.bio),
         ...(isPending(p.photo) ? [p.photo.id] : []),
       ]);
-      ids.delete("B4"); // the shared lender count in Partner 2's bio
       assert.deepEqual([...ids], [own[p.id]], p.id);
     }
   });
 
-  it("keeps Partner 2's name, Sagar's surname and team size pending", () => {
-    const partnerTwo = TEAM.partners[1];
-    assert.equal(copyToText(partnerTwo.name), "[Partner 2 name]");
-    assert.equal(copyToText(TEAM.associates[1].name), "Sagar [surname]");
-    assert.deepEqual(pendingIdsIn(TEAM.widerTeamLine), ["C5"]);
+  it("never puts the word Partner on an associate's card (Addendum 2 dev note)", () => {
+    for (const a of TEAM.associates) assert.ok(!/partner/i.test(copyToText(a.role)), a.id);
   });
 
-  it("only shows the optional PortWhizz line once the client confirms it (C2)", () => {
-    const line = TEAM.partners[0].optionalBioLine;
-    assert.ok(line);
-    assert.equal(state(line.include), "C2");
+  it("keeps the wider team size pending (C5)", () => {
+    assert.deepEqual(pendingIdsIn(TEAM.widerTeamLine), ["C5"]);
   });
 });
 
 describe("homepage FAQ (faqs/home.ts, HOME-17)", () => {
   const faq = FAQ_SETS.home;
 
-  it("has the six questions in the brief's order", () => {
+  it("has Addendum 3's six homepage questions, in order", () => {
     assert.deepEqual(faq.items.map((q) => q.question), [
+      "What does Finient do?",
+      "Are you a CA firm? Do you do audits?",
+      "Where are you based? Do you work outside Mumbai?",
+      "How do we get started?",
       "What does a virtual CFO do that my accountant doesn't?",
       "What does it cost?",
-      "Do you charge for arranging a loan?",
-      "Do you do audits?",
-      "Will a junior handle my account?",
-      "Do you work outside Mumbai?",
     ]);
     assert.equal(new Set(faq.items.map((q) => q.id)).size, 6);
   });
 
-  it("hides the two fee answers until A1 and A3 are settled (LEG-10)", () => {
-    const hidden = Object.fromEntries(faq.items.filter((q) => q.hiddenUntil).map((q) => [q.id, q.hiddenUntil]));
-    assert.deepEqual(hidden, { cost: "A1", "loan-fees": "A3" });
+  it("never mentions loan fees or commissions (Addendum 2 §5)", () => {
+    const text = faq.items.map((q) => `${q.question} ${copyToText(q.answer)} ${(q.list ?? []).map(copyToText).join(" ")}`).join(" ");
+    assert.ok(!/commission|success fee|lender pays|arranging a loan/i.test(text));
+    assert.ok(faq.items.every((q) => q.hiddenUntil === undefined), "nothing hidden: the loan-fee question is deleted");
   });
 
-  it("keeps fee amounts and cities pending", () => {
+  it("states the confirmed CFO pricing (Addendum 2 §5, Addendum 3 Q10)", () => {
+    const cost = copyToText(faq.items.find((q) => q.id === "cost")!.answer);
+    assert.match(cost, /CFO retainers start at ₹50,000 a month/);
+    assert.match(cost, /₹1,00,000 a month for ₹25–100 crore, plus GST/);
+  });
+
+  it("keeps the lender count, cities and onboarding numbers pending", () => {
     const byId = Object.fromEntries(faq.items.map((q) => [q.id, q]));
-    assert.deepEqual(pendingIdsIn(byId.cost.answer), ["A1", "A1"]);
-    assert.deepEqual(pendingIdsIn(byId["loan-fees"].answer), ["A3"]);
-    assert.deepEqual(pendingIdsIn(byId["outside-mumbai"].answer), ["A8"]);
+    assert.deepEqual(pendingIdsIn(byId["what-finient-does"].answer), ["B4"]);
+    assert.deepEqual(pendingIdsIn(byId.location.answer), ["A8"]);
+    assert.deepEqual((byId["getting-started"].list ?? []).flatMap(pendingIdsIn), ["A11", "A11"]);
   });
 
   it("is the set the homepage FAQ band points to", () => {
@@ -422,10 +452,10 @@ describe("navigation (navigation.ts, brief p.4, NAV-01…09)", async () => {
 describe("footer legal block (legal.ts, brief p.42, LEG-01, LEG-02)", async () => {
   const { FOOTER_LEGAL } = await import("../src/content/legal.ts");
 
-  it("shows the LLP identity line with LLPIN, registered office and GSTIN pending (D4)", () => {
+  it("shows Addendum 2's LLP line exactly, with GSTIN still to follow (D4)", () => {
     assert.equal(
       copyToText(FOOTER_LEGAL.identityLine),
-      "Finient Growth Advisory LLP · LLPIN [XXX-XXXX] · Registered office: [address] · GSTIN [X]",
+      "Finient Growth Advisory LLP · LLPIN ADD-8940 · Registered office: 1701, Marathon Millennium, L.B.S. Road, Mulund, Mumbai 400080 · GSTIN [to follow]",
     );
   });
 

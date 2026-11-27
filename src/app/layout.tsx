@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${geistSans.variable} h-full antialiased`}>
-      {/* Bottom padding below lg keeps content clear of the sticky mobile bar (NAV-05). */}
-      <body className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      {/* Bottom padding below xl keeps content clear of the sticky mobile/tablet bar (NAV-05). */}
+      <body className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] xl:pb-0">
         <a
           href="#main"
           className="sr-only z-50 rounded-full bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

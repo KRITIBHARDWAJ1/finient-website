@@ -4,13 +4,15 @@
  * version must be checked by the client's legal advisor, so the whole block is
  * pending legal review (LEG-14, pending-data.md D8).
  *
- * LLPIN, registered office and GSTIN come from site.ts (pending D4), so they
- * have one source.
+ * LLPIN, registered office and GSTIN come from site.ts, so they have one
+ * source. Addendum 2 (26 Nov 2026) replaces the first line with:
+ * "Finient Growth Advisory LLP · LLPIN ADD-8940 · Registered office: 1701,
+ * Marathon Millennium, L.B.S. Road, Mulund, Mumbai 400080 · GSTIN [to follow]".
  */
 import { LEGAL_NAME } from "../lib/brand.ts";
 import { fieldPart } from "../lib/content/copy.ts";
 import { pending } from "../lib/content/field.ts";
-import { SITE, formatAddress } from "./site.ts";
+import { SITE, formatAddressShort } from "./site.ts";
 import type { Copy, PendingValue } from "./types/common.ts";
 
 export interface FooterLegal {
@@ -25,7 +27,7 @@ export const FOOTER_LEGAL: FooterLegal = {
     `${LEGAL_NAME} · LLPIN `,
     fieldPart(SITE.legal.llpin, (v) => v),
     " · Registered office: ",
-    fieldPart(SITE.legal.registeredOffice, formatAddress),
+    fieldPart(SITE.legal.registeredOffice, formatAddressShort),
     " · GSTIN ",
     fieldPart(SITE.legal.gstin, (v) => v),
   ],

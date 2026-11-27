@@ -3,8 +3,26 @@
  * (p.8, HOME-15); sector, "what we watch" and "typical work" from the
  * /industries table (p.21–22, IND-01), word for word.
  * No client names appear here or on the industries page (IND-02).
+ *
+ * This table is the brief's, for the Industries page (T6). Whether all eight
+ * sectors stay there is pending client confirmation (pending-data.md A17).
  */
 import type { Industry } from "./types/industries.ts";
+
+/**
+ * Homepage "Industries we know" chips: the five sectors Addendum 2 names
+ * ("Our CFO work spans manufacturing, services, logistics, education and the
+ * performing arts"; same list in Addendum 3 Q2), in the client's order and
+ * wording. No substitutions (e.g. "Professional services", "Logistics and
+ * EXIM") without client confirmation.
+ */
+export const HOMEPAGE_SECTORS: readonly string[] = [
+  "Manufacturing",
+  "Services",
+  "Logistics",
+  "Education",
+  "Performing arts",
+];
 
 export const INDUSTRIES: readonly Industry[] = [
   {

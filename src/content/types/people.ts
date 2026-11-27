@@ -32,6 +32,8 @@ export interface Team {
    * until the ICAI position is confirmed in writing (pending-data.md C7).
    */
   readonly associateProfiles: "shown" | "hidden";
+  /** Intro line above the associates row (Addendum 2 §3). */
+  readonly associatesIntro: string;
   /** TEAM-04. */
   readonly widerTeamLine: Copy;
   readonly careersLink: { readonly label: string; readonly href: InternalHref };

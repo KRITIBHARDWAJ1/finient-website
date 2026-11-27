@@ -21,7 +21,9 @@ export interface FaqPageJsonLd {
 
 /** FAQPage for a set, or null when no item is publishable yet. */
 export function faqPageJsonLd(set: FaqSet): FaqPageJsonLd | null {
-  const publishable = visibleFaqItems(set).filter((item) => !hasPending(item.answer));
+  const publishable = visibleFaqItems(set).filter(
+    (item) => !hasPending(item.answer) && !(item.list ?? []).some(hasPending),
+  );
   if (publishable.length === 0) return null;
   return {
     "@context": "https://schema.org",
@@ -29,7 +31,10 @@ export function faqPageJsonLd(set: FaqSet): FaqPageJsonLd | null {
     mainEntity: publishable.map((item) => ({
       "@type": "Question",
       name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: copyToText(item.answer) },
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: [copyToText(item.answer), ...(item.list ?? []).map(copyToText)].join(" "),
+      },
     })),
   };
 }

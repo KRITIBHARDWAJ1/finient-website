@@ -129,6 +129,10 @@ export const RULES = [
     message:
       '"Chartered Accountants" outside the approved disclaimer (brief p.1, p.43). Finient is not a CA firm.',
     // Footer disclaimer (p.42): "...is not a firm of Chartered Accountants..."
-    allow: [/not\s+a\s+firm\s+of\s+chartered\s+accountants/i],
+    allow: [
+      /not\s+a\s+firm\s+of\s+chartered\s+accountants/i,
+      // Addendum 2 §3, Team page associates intro (describes the associates, not the firm).
+      /chartered\s+accountants\s+and\s+specialists\s+who\s+work\s+with\s+our\s+team/i,
+    ],
   },
 ];

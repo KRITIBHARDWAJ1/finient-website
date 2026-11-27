@@ -40,6 +40,11 @@ describe("copy check rules", () => {
     assert.ok(rulesHit("Finient Chartered Accountants").includes("GEN-01"));
   });
 
+  it("allows Addendum 2's associates intro, which describes people, not the firm (GEN-01)", () => {
+    assert.deepEqual(rulesHit("Chartered Accountants and specialists who work with our team on client engagements."), []);
+    assert.ok(rulesHit("We are Chartered Accountants for growing businesses.").includes("GEN-01"));
+  });
+
   it("flags reference-site mistakes and Dev notes (REF-02, GEN-19)", () => {
     assert.ok(rulesHit('<a href="#">More</a>').includes("REF-02"));
     assert.ok(rulesHit("Customer Name, CEO").includes("REF-02"));

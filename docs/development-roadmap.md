@@ -42,7 +42,7 @@
 | T11 | **Sample MIS showcase:** `/sample-mis` with ECharts, views, industry/month switch, before/after slider, gated Excel/PDF pack | MIS-01…18, MIS-20/21, DL-01 (MIS pack) | Demo company + dataset + pack (F1–F5) |
 | T12 | **SEO:** metadata per page, JSON-LD (Organization, FinancialService, Service, FAQPage, Person, BreadcrumbList), sitemap, robots, canonical, OG images, redirects from finientcapital.com | SEO-01…05, SEO-07, TECH-10 | Domain + old URL list (A9), GBP (E5) |
 | T13 | **Analytics, consent and QA:** GTM/GA4/Clarity behind consent, conversion events, accessibility (axe), performance (LCP < 2.5 s mobile), link check, copy check over all content files | TECH-03…07, TECH-06, MIS-18, NFR-01, REF-02 | Google accounts (E4) |
-| T14 | **Launch:** client content sign-off, legal and ICAI sign-offs, DNS, flip noindex → index, production checks, zero P0 pending values (`check:pending`); **handover:** `docs/content-updates.md` (how a request becomes a live change), production go-live date recorded as the start of the complimentary handling period (§5) | PH-01, NFR-06, LEG-12/14, TECH-08 | ICAI (C7), legal (D8), domain (A9), handling terms (D12, I1–I7) |
+| T14 | **Launch:** client content sign-off, legal and ICAI sign-offs, DNS, flip noindex → index, production checks, zero P0 pending values (`check:pending`); set `SITE_LAUNCH=true` on production (TD-23); **handover:** `docs/content-updates.md` (how a request becomes a live change), production go-live date recorded as the start of the complimentary handling period (§5) | PH-01, NFR-06, LEG-12/14, TECH-08 | ICAI (C7), legal (D8), domain (A9), handling terms (D12, I1–I7) |
 
 **Launch blockers** (cannot go live without): LEG-10 fee policy, LEG-12 ICAI confirmation, D8 legal review, D4 legal identifiers, B11 lender list, E1 CRM.
 
@@ -100,3 +100,4 @@ The developer has made an **independent commitment** to handle routine content u
 3. Checked on the Vercel preview at 360px, 390px and desktop widths.
 4. No invented client values; every pending value uses the placeholder.
 5. A `daily-progress.md` entry has been written.
+6. Each new page's route is added to `LIVE_ROUTES` in `src/lib/routes.ts` (TD-24).

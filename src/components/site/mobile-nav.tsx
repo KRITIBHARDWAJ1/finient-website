@@ -5,7 +5,7 @@
  * every live link, grouped as in the desktop header. Escape or choosing a
  * link closes it.
  */
-import Link from "next/link";
+import { SmartLink } from "@/components/ui/smart-link";
 import { useEffect, useState } from "react";
 import { HEADER_NAV, isLive, type NavLink } from "@/content/navigation";
 import { CloseIcon, MenuIcon } from "@/components/ui/icons";
@@ -25,7 +25,7 @@ export function MobileNav() {
   const close = () => setOpen(false);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -73,12 +73,12 @@ export function MobileNav() {
 
 function MobileLink({ link, onNavigate, strong = false }: { link: NavLink; onNavigate: () => void; strong?: boolean }) {
   return (
-    <Link
+    <SmartLink
       href={link.href}
       onClick={onNavigate}
       className={`flex min-h-11 items-center rounded-xl px-3 text-navy hover:bg-cream ${strong ? "font-semibold" : ""}`}
     >
       {link.label}
-    </Link>
+    </SmartLink>
   );
 }

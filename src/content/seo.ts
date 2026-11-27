@@ -21,7 +21,8 @@ export type SeoRoute =
   | "/us-tax-outsourcing"
   | "/tools/business-loan-eligibility";
 
-const LENDER_COUNT = pending("B4", "[25+]");
+// Addendum 2 §2: "[30]+" replaces the brief's "[25+]"; one pending value everywhere.
+const LENDER_COUNT = pending("B4", "[30]+");
 
 export const SEO: Readonly<Record<SeoRoute, Seo>> = {
   // Brief row "Home".

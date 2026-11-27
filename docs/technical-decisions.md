@@ -170,3 +170,21 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 - `CtaButton` renders every content button (`Cta`). Destination, label and style come from `src/lib/ui/cta.ts`.
 - Only `kind: "primary"` (always `PRIMARY_CTA`) gets the filled primary style. Download, enquiry and link buttons are secondary, so the one primary action looks the same everywhere (GEN-18). For example, both IPO hero buttons are secondary, because neither is "Talk to a partner".
 - Until T8, download and enquiry buttons go to `PRIMARY_CTA_HREF` (`/contact`). No download files or booking flows exist yet.
+
+## TD-23 — Pending values never reach the public site (launch guard) — **Decided** (2026-11-27)
+
+- Before launch, pending client values render as visible, identifiable markers (`PendingMark`, `data-pending`) on dev and Vercel Preview builds.
+- **At launch** (T14), the production deployment sets `SITE_LAUNCH=true`. A build that would render any pending value then **fails**, naming the `pending-data.md` item (`src/lib/launch.ts`). Unfinished bracketed placeholders can't be published, and nothing is invented to fill them.
+- Pending phone and WhatsApp actions are guarded the same way. Exception: the grey testimonial placeholder blocks (Addendum 2 §6) are shown in every build, including launch, until approved testimonials are supplied. They contain no bracketed or invented text (no quotes, names or ratings), so they do not trigger the guard. *Correction 2026-11-27 (Session 10): an earlier version of this decision hid them in launch builds; that was not requested by the client and contradicted Addendum 2 §6.* Partner photos (C1, C2) are not guarded either: until real photos arrive, the partner cards show monogram initials, which are acceptable at launch (client decision 2026-11-27). The initials are decorative (`aria-hidden`); screen readers hear "Photo to follow", so nothing implies a real photograph is shown.
+- The legal-review requirement (D8) is internal only and is no longer shown in the footer.
+
+## TD-24 — Route registry: no dead links — **Decided** (2026-11-27)
+
+- `src/lib/routes.ts` lists the built public pages (`LIVE_ROUTES`, only `/` today).
+- `SmartLink` (text links, menus, chips, cards) and `ButtonLink` (buttons) link only to live routes. Before then:
+  - text renders unlinked, with no hover cues
+  - buttons render as visibly unavailable (`aria-disabled`, dimmed, not clickable)
+  - arrow links ("Explore the full sample MIS", "Meet the team") are hidden
+
+  No link 404s, and no button suggests a download, form or tool that isn't live.
+- When a page ships, add its route to `LIVE_ROUTES`. Every link to it across the header, footer and content switches on automatically.

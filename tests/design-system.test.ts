@@ -118,9 +118,14 @@ describe("Tabs helpers (CAP-02)", () => {
 });
 
 describe("FAQ visibility and FAQPage data (SVC-03, TD-20)", () => {
-  it("keeps the hidden fee answers off the page (LEG-10)", () => {
+  it("shows every homepage question (the loan-fee question is deleted, Addendum 2 §5)", () => {
     assert.deepEqual(visibleFaqItems(HOME_FAQ).map((q) => q.id),
-      ["virtual-cfo-vs-accountant", "audits", "junior-handling", "outside-mumbai"]);
+      ["what-finient-does", "ca-firm-audits", "location", "getting-started", "virtual-cfo-vs-accountant", "cost"]);
+  });
+
+  it("still hides an item that has hiddenUntil", () => {
+    const set = { id: "home" as const, items: [{ id: "a", question: "A?", answer: "x" }, { id: "b", question: "B?", answer: "y", hiddenUntil: "A1" as const }] };
+    assert.deepEqual(visibleFaqItems(set).map((q) => q.id), ["a"]);
   });
 
   it("detects pending values inside Copy", () => {
@@ -132,10 +137,11 @@ describe("FAQ visibility and FAQPage data (SVC-03, TD-20)", () => {
     const data = faqPageJsonLd(HOME_FAQ);
     assert.ok(data);
     assert.equal(data["@type"], "FAQPage");
+    // Q1 (lender count), Q4 (cities) and Q5 (proposal/onboarding days) still contain pending values.
     assert.deepEqual(data.mainEntity.map((q) => q.name), [
+      "Are you a CA firm? Do you do audits?",
       "What does a virtual CFO do that my accountant doesn't?",
-      "Do you do audits?",
-      "Will a junior handle my account?",
+      "What does it cost?",
     ]);
     for (const q of data.mainEntity) assert.ok(!/\[|pending/i.test(q.acceptedAnswer.text), q.name);
   });
