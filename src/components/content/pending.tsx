@@ -1,12 +1,17 @@
 /**
  * Visible placeholders for client input that hasn't arrived (TD-10, NFR-05).
  * Shows the brief's own bracketed text when it has one, otherwise
- * "<label> pending". `data-pending` lets QA and the launch check find every
- * placeholder still on a page.
+ * "<label> pending". `data-pending` lets QA find every placeholder on a page.
+ *
+ * Shown on dev and preview builds only: a launch build (SITE_LAUNCH=true)
+ * fails if any pending value would render (TD-23), so placeholders never
+ * reach the public production site.
  */
 import type { Copy, Field, PendingValue } from "@/content/types/common";
+import { assertNotPendingAtLaunch } from "@/lib/launch";
 
 export function PendingMark({ value, label }: { value: PendingValue; label?: string }) {
+  assertNotPendingAtLaunch(value.id);
   const text = value.briefText ?? `${label ?? "Details"} pending`;
   return (
     <span

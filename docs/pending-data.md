@@ -34,6 +34,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | A14 | Fundraising: model + data room in [3–5] weeks | Fundraising FAQ | FUN-04 | 🟠 | Requested |
 | A15 | Calculator defaults: business loan rate [10.5]%, home loan rate [8.5]%, CC rate [10]%, home loan retirement age cap [60 or 65] | Tools | CALC-02/06/08 | 🔴 | Requested |
 | A16 | Number of lenders compared for home loans and LAP: "We compare offers from **[X]** lenders" (p.14). *Added 2026-11-24 (PDF audit).* | Capital Advisory, home loans & LAP tab | CAP-07 | 🟠 | Requested |
+| A17 | Industries list. Addendum 2 and Addendum 3 Q2 name "manufacturing, services, logistics, education and the performing arts"; the brief (p.8, p.21–22) also lists Trading and distribution, Life sciences, Real estate and infrastructure, Technology and startups. Confirm: (a) whether those four stay; (b) that "services" means "Professional services and agencies"; (c) sector text ("what we watch", "typical work") for performing arts if it should appear. Until then the homepage shows only Manufacturing, Logistics and EXIM, Education and non-profits, Professional services. *Added 2026-11-27.* | Homepage industry chips, Industries page | HOME-15, IND-01 | 🟠 | Requested |
 
 ## B. Numbers and proof (p.44) — every number needs a source and an "as of" date
 

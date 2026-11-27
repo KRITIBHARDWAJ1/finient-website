@@ -14,6 +14,7 @@ import { SITE, formatAddress } from "@/content/site";
 import type { Field } from "@/content/types/common";
 import { Container } from "@/components/layout/container";
 import { CopyText, PendingMark } from "@/components/content/pending";
+import { SmartLink } from "@/components/ui/smart-link";
 
 export function SiteFooter() {
   const logo = LOGOS.horizontalReversed;
@@ -40,9 +41,13 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 {column.links.filter(isLive).map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-cream/85 hover:text-white hover:underline">
+                    <SmartLink
+                      href={link.href}
+                      className="text-cream/85 hover:text-white hover:underline"
+                      unavailableClassName="hover:no-underline hover:text-cream/85"
+                    >
                       {link.label}
-                    </Link>
+                    </SmartLink>
                   </li>
                 ))}
               </ul>
@@ -51,9 +56,9 @@ export function SiteFooter() {
 
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gold">
-              <Link href="/contact" className="hover:underline">
+              <SmartLink href="/contact" className="hover:underline" unavailableClassName="hover:no-underline">
                 Contact
-              </Link>
+              </SmartLink>
             </h2>
             <dl className="mt-4 space-y-3 text-sm">
               <ContactRow term="Address" field={contact.officeAddress} format={formatAddress} />
@@ -77,10 +82,8 @@ export function SiteFooter() {
           )}
         </div>
 
+        {/* The legal-review requirement (D8) is tracked internally in pending-data.md, not shown on the site. */}
         <div className="mt-10 border-t border-cream/15 pt-8 text-xs leading-relaxed text-cream/75">
-          <p className="mb-3">
-            <PendingMark value={FOOTER_LEGAL.legalReview} label="Legal review of this text" />
-          </p>
           <p className="font-medium text-cream/90">
             <CopyText copy={FOOTER_LEGAL.identityLine} />
           </p>
@@ -92,9 +95,13 @@ export function SiteFooter() {
           <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.filter(isLive).map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:text-white hover:underline">
+                <SmartLink
+                  href={link.href}
+                  className="hover:text-white hover:underline"
+                  unavailableClassName="hover:no-underline hover:text-cream/75"
+                >
                   {link.label}
-                </Link>
+                </SmartLink>
               </li>
             ))}
           </ul>

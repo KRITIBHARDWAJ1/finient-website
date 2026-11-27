@@ -2,7 +2,9 @@
  * Homepage bands 3, 5, 7, 9–12 and 14 (brief p.5–9, Addenda 2–3).
  * Server components built on the T4 design system; content from src/content/.
  */
-import Link from "next/link";
+import { SmartLink } from "@/components/ui/smart-link";
+import { isRouteLive } from "@/lib/routes";
+import { isLaunchBuild } from "@/lib/launch";
 import type { HomeBand } from "@/content/home";
 import type { Industry } from "@/content/types/industries";
 import type { Person } from "@/content/types/people";
@@ -83,6 +85,8 @@ export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
  * quotes, names or star ratings.
  */
 export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
+  // TD-23: grey placeholders are for staging only; at launch, with no approved testimonials, the band is hidden.
+  if (isLaunchBuild()) return null;
   return (
     <Section tone="cream" labelledBy="testimonials-heading">
       <SectionHeading id="testimonials-heading" title={band.title} />
@@ -124,19 +128,30 @@ export function ToolTiles({ band }: { band: Band<"tools"> }) {
     <Section labelledBy="tools-heading">
       <SectionHeading id="tools-heading" title={band.title} />
       <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {band.tiles.map((tool) => (
-          <li key={tool.href}>
-            <Link
-              href={href(tool)}
-              className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-navy/10 px-5 py-4 font-semibold text-navy transition-colors hover:border-navy hover:bg-cream"
+        {band.tiles.map((tool) =>
+          isRouteLive(href(tool)) ? (
+            <li key={tool.href}>
+              <SmartLink
+                href={href(tool)}
+                className="group flex min-h-16 items-center justify-between gap-4 rounded-2xl border border-navy/10 px-5 py-4 font-semibold text-navy transition-colors hover:border-navy hover:bg-cream"
+              >
+                {tool.label}
+                <span aria-hidden="true" className="text-gold transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </SmartLink>
+            </li>
+          ) : (
+            // Not built yet (TD-24): listed without an arrow or hover, so it doesn't read as a working link.
+            <li
+              key={tool.href}
+              data-unavailable={href(tool)}
+              className="flex min-h-16 items-center rounded-2xl border border-navy/10 px-5 py-4 font-semibold text-navy"
             >
               {tool.label}
-              <span aria-hidden="true" className="text-gold transition-transform group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
+            </li>
+          ),
+        )}
       </ul>
     </Section>
   );
@@ -150,12 +165,13 @@ export function IndustryChips({ band, industries }: { band: Band<"industries">; 
       <ul className="mt-8 flex flex-wrap gap-2.5">
         {industries.map((industry) => (
           <li key={industry.slug}>
-            <Link
+            <SmartLink
               href={`/industries#${industry.slug}`}
               className="inline-flex min-h-11 items-center rounded-full border border-navy/15 bg-white px-4 text-sm font-medium text-navy hover:border-navy"
+              unavailableClassName="hover:border-navy/15"
             >
               {industry.chipLabel}
-            </Link>
+            </SmartLink>
           </li>
         ))}
       </ul>
@@ -179,12 +195,13 @@ export function PartnerCards({ band, partners }: { band: Band<"people">; partner
     <Section labelledBy="people-heading">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeading id="people-heading" title={band.title} />
-        <Link
+        <SmartLink
+          hideWhenUnavailable
           href={band.link.href}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 hover:decoration-navy"
         >
           {band.link.label} <span aria-hidden="true">&nbsp;→</span>
-        </Link>
+        </SmartLink>
       </div>
       <ul className="mt-10 grid gap-5 md:grid-cols-2">
         {partners.map((person) => {

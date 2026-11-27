@@ -41,7 +41,7 @@ describe("pending registry matches docs/pending-data.md (TD-10)", () => {
       assert.ok(row, `${id} missing from pending-data.md`);
       assert.ok(row.includes(briefText), `${id} row should quote the brief: ${briefText}`);
     }
-    assert.equal(PENDING_IDS.length, 92); // 90 after the audit + B16, C9 (Addenda 2–3, 2026-11-27)
+    assert.equal(PENDING_IDS.length, 93); // 90 after the audit + B16, C9, A17 (Addenda 2–3, 2026-11-27)
   });
 
   it("every item has a priority marker or is already received", () => {

@@ -3,7 +3,7 @@
  * Manufacturing Co., Addendum 2 §7), labelled on the card itself (MIS-02).
  * The customer bars grow in once; the global reduced-motion rule stops that.
  */
-import Link from "next/link";
+import { SmartLink } from "@/components/ui/smart-link";
 import type { HomeBand } from "@/content/home";
 import { CheckIcon } from "@/components/ui/icons";
 
@@ -59,12 +59,13 @@ export function SampleMisCard({ card }: { card: Card }) {
         {card.tallyCheck}
       </p>
 
-      <Link
+      <SmartLink
+        hideWhenUnavailable
         href={card.link.href}
         className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-4 hover:decoration-navy"
       >
         {card.link.label} <span aria-hidden="true">&nbsp;→</span>
-      </Link>
+      </SmartLink>
     </figure>
   );
 }

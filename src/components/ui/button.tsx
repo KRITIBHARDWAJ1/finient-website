@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { PRIMARY_CTA } from "@/lib/brand";
 import { PRIMARY_CTA_HREF } from "@/content/navigation";
 import { ctaHref, ctaLabel, ctaVariant } from "@/lib/ui/cta";
+import { isRouteLive } from "@/lib/routes";
 import type { Cta } from "@/content/types/common";
 
 type Variant = "primary" | "secondary";
@@ -46,6 +47,20 @@ export function ButtonLink({
   surface?: Surface;
   className?: string;
 }) {
+  // TD-24: until the target page or form exists, show the button as
+  // unavailable instead of linking to a page that 404s.
+  if (!isRouteLive(href)) {
+    return (
+      <span
+        aria-disabled="true"
+        data-unavailable={href}
+        className={buttonClasses(variant, surface, `${className} pointer-events-none cursor-not-allowed opacity-55`)}
+      >
+        {children}
+        <span className="sr-only"> (not yet available)</span>
+      </span>
+    );
+  }
   return (
     <Link href={href} className={buttonClasses(variant, surface, className)}>
       {children}

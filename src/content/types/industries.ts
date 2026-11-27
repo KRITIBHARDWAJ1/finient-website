@@ -22,4 +22,10 @@ export interface Industry {
   readonly watch: string;
   /** "Typical work" column. */
   readonly typicalWork: string;
+  /**
+   * True when the client's latest addenda name this sector (Addendum 2 / Addendum 3 Q2:
+   * "manufacturing, services, logistics, education and the performing arts").
+   * Others await confirmation (pending-data.md A17) and are not shown on the homepage.
+   */
+  readonly addendumSupported: boolean;
 }

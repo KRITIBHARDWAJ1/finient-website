@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import type { Field } from "@/content/types/common";
 import { ChatIcon, PhoneIcon } from "@/components/ui/icons";
+import { assertNotPendingAtLaunch } from "@/lib/launch";
 
 type Channel = "call" | "whatsapp";
 
@@ -38,6 +39,8 @@ export function ContactAction({
       : "min-h-11 justify-center gap-2 rounded-full px-4 text-sm font-semibold";
 
   if (number.kind === "pending") {
+    assertNotPendingAtLaunch(number.id); // TD-23: never publish a placeholder number
+
     return (
       <span
         data-pending={number.id}

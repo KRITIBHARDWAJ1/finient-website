@@ -37,7 +37,7 @@ export function SiteHeader() {
 
         <DesktopNav />
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           {phone.kind === "confirmed" ? (
             <a href={`tel:${phone.value.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy">
               <PhoneIcon className="size-4" />
@@ -52,7 +52,7 @@ export function SiteHeader() {
           <PrimaryCtaLink />
         </div>
 
-        <div className="flex items-center gap-1 lg:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           <ContactAction channel="whatsapp" number={SITE.contact.whatsapp} display="icon" />
           <ContactAction channel="call" number={phone} display="icon" />
           <MobileNav />

@@ -99,7 +99,8 @@ function renderBand(band: HomeBand): ReactNode {
     case "tools":
       return <ToolTiles band={band} />;
     case "industries":
-      return <IndustryChips band={band} industries={INDUSTRIES} />;
+      // Only sectors the client's addenda confirm; the rest await A17.
+      return <IndustryChips band={band} industries={INDUSTRIES.filter((i) => i.addendumSupported)} />;
     case "people":
       return <PartnerCards band={band} partners={TEAM.partners} />;
     case "faq":

@@ -170,3 +170,21 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 - `CtaButton` renders every content button (`Cta`). Destination, label and style come from `src/lib/ui/cta.ts`.
 - Only `kind: "primary"` (always `PRIMARY_CTA`) gets the filled primary style. Download, enquiry and link buttons are secondary, so the one primary action looks the same everywhere (GEN-18). For example, both IPO hero buttons are secondary, because neither is "Talk to a partner".
 - Until T8, download and enquiry buttons go to `PRIMARY_CTA_HREF` (`/contact`). No download files or booking flows exist yet.
+
+## TD-23 — Pending values never reach the public site (launch guard) — **Decided** (2026-11-27)
+
+- Before launch, pending client values render as visible, identifiable markers (`PendingMark`, `data-pending`) on dev and Vercel Preview builds.
+- **At launch** (T14), the production deployment sets `SITE_LAUNCH=true`. A build that would render any pending value then **fails**, naming the `pending-data.md` item (`src/lib/launch.ts`). Unfinished bracketed placeholders can't be published, and nothing is invented to fill them.
+- Pending phone and WhatsApp actions are guarded the same way. The testimonial placeholder band (staging only, Addendum 2 §6) is hidden in a launch build.
+- The legal-review requirement (D8) is internal only and is no longer shown in the footer.
+
+## TD-24 — Route registry: no dead links — **Decided** (2026-11-27)
+
+- `src/lib/routes.ts` lists the built public pages (`LIVE_ROUTES`, only `/` today).
+- `SmartLink` (text links, menus, chips, cards) and `ButtonLink` (buttons) link only to live routes. Before then:
+  - text renders unlinked, with no hover cues
+  - buttons render as visibly unavailable (`aria-disabled`, dimmed, not clickable)
+  - arrow links ("Explore the full sample MIS", "Meet the team") are hidden
+
+  No link 404s, and no button suggests a download, form or tool that isn't live.
+- When a page ships, add its route to `LIVE_ROUTES`. Every link to it across the header, footer and content switches on automatically.

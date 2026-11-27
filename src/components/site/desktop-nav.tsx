@@ -5,7 +5,7 @@
  * and returns focus to the trigger; clicking outside or tabbing away closes.
  * Only items in live phases are linked (navigation.ts).
  */
-import Link from "next/link";
+import { SmartLink } from "@/components/ui/smart-link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { HEADER_NAV, isLive, type HeaderItem, type NavLink } from "@/content/navigation";
 import { ChevronDownIcon } from "@/components/ui/icons";
@@ -28,14 +28,14 @@ export function DesktopNav() {
   }, [openId]);
 
   return (
-    <nav ref={navRef} aria-label="Main" className="hidden lg:block">
+    <nav ref={navRef} aria-label="Main" className="hidden xl:block">
       <ul className="flex items-center gap-1">
         {HEADER_NAV.filter((item) => item.kind === "menu" || isLive(item)).map((item) =>
           item.kind === "link" ? (
             <li key={item.href}>
-              <Link href={item.href} className={ITEM}>
+              <SmartLink href={item.href} className={ITEM}>
                 {item.label}
-              </Link>
+              </SmartLink>
             </li>
           ) : (
             <li key={item.id}>
@@ -122,9 +122,9 @@ function DropdownMenu({
 
 function MenuLink({ link, onNavigate }: { link: NavLink; onNavigate: () => void }) {
   return (
-    <Link href={link.href} onClick={onNavigate} className="block rounded-xl px-3 py-2.5 hover:bg-cream">
+    <SmartLink href={link.href} onClick={onNavigate} className="block rounded-xl px-3 py-2.5 hover:bg-cream">
       <span className="block text-sm font-semibold text-navy">{link.label}</span>
       {link.description ? <span className="mt-0.5 block text-sm text-navy/70">{link.description}</span> : null}
-    </Link>
+    </SmartLink>
   );
 }
