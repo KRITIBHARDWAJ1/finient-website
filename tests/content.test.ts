@@ -5,7 +5,7 @@ import { copyToText } from "../src/lib/content/copy.ts";
 import { isConfirmed, isIsoDate, isPending, pending } from "../src/lib/content/field.ts";
 import { SEO, type SeoRoute } from "../src/content/seo.ts";
 import { SITE } from "../src/content/site.ts";
-import { STATS } from "../src/content/stats.ts";
+import { LENDER_COUNT, STATS, STATS_AS_OF, STATS_FOOTNOTE, formatAsOfDate, formatStat, getStat } from "../src/content/stats.ts";
 import type { Cta, Field } from "../src/content/types/common.ts";
 import { HOME_BANDS, type HomeBand } from "../src/content/home.ts";
 import { INDIA_SERVICES, SERVICES, US_SERVICE, getService } from "../src/content/services/index.ts";
@@ -97,9 +97,11 @@ describe("SEO (seo.ts, SEO-02, SEO-03)", () => {
 });
 
 describe("statistics (stats.ts, PRF-01, GEN-20)", () => {
-  it("defines exactly the seven approved numbers, once each", () => {
-    assert.equal(STATS.length, 7);
-    assert.equal(new Set(STATS.map((s) => s.id)).size, 7);
+  it("defines Addendum 2's six figures and the brief's three still-pending numbers, once each", () => {
+    assert.deepEqual(STATS.map((s) => s.id), [
+      "years-arranging-loans", "loans-disbursed", "loans-arranged", "lending-partners", "on-time-filing-rate",
+      "finance-professionals", "businesses-served", "filings-last-fy", "us-returns-last-season",
+    ]);
   });
 
   it("states a source of truth and where each number appears", () => {
@@ -109,29 +111,52 @@ describe("statistics (stats.ts, PRF-01, GEN-20)", () => {
     }
   });
 
-  it("keeps unverified numbers pending under B1–B7", () => {
-    const expected: Record<string, string> = {
-      "years-arranging-loans": "B1",
-      "businesses-served": "B2",
-      "loans-arranged": "B3",
+  it("confirms only Addendum 2's figures, written exactly; everything else stays pending", () => {
+    const shown = Object.fromEntries(STATS.map((s) => [s.id, isConfirmed(s.figure) ? formatStat(s.figure.value) : s.figure.id]));
+    assert.deepEqual(shown, {
+      "years-arranging-loans": "14+",
+      "loans-disbursed": "₹750 Cr+",
+      "loans-arranged": "500+",
       "lending-partners": "B4",
+      "on-time-filing-rate": "100%",
+      "finance-professionals": "25+",
+      "businesses-served": "B2",
       "filings-last-fy": "B5",
-      "on-time-filing-rate": "B6",
       "us-returns-last-season": "B7",
-    };
+    });
+  });
+
+  it("records a source for every confirmed number, rounded and in range", () => {
     for (const stat of STATS) {
-      if (isPending(stat.figure)) assert.equal(stat.figure.id, expected[stat.id], stat.id);
+      if (!isConfirmed(stat.figure)) continue;
+      const { value, suffix, sourceRef } = stat.figure.value;
+      assert.ok(sourceRef.trim().length > 0, `${stat.id}: source record`);
+      assert.ok(Number.isInteger(value) && value >= 0, `${stat.id}: value`);
+      if (suffix === "%") assert.ok(value <= 100, `${stat.id}: percent`);
     }
   });
 
-  it("requires a valid, non-future as-of date and a source record for every confirmed number", () => {
-    for (const stat of STATS) {
-      if (!isConfirmed(stat.figure)) continue;
-      const { value, asOf, sourceRef } = stat.figure.value;
-      assert.ok(isIsoDate(asOf) && asOf <= today, `${stat.id}: as-of date ${asOf}`);
-      assert.ok(sourceRef.trim().length > 0, `${stat.id}: source record`);
-      assert.ok(Number.isFinite(value) && value >= 0, `${stat.id}: value`);
-      if (stat.format === "percent") assert.ok(value <= 100, `${stat.id}: percent`);
+  it("dates every confirmed number: the shared as-of date is pending (B16) or a valid, non-future date", () => {
+    if (isPending(STATS_AS_OF)) assert.equal(STATS_AS_OF.id, "B16");
+    else assert.ok(isIsoDate(STATS_AS_OF.value) && STATS_AS_OF.value <= today, `as-of ${STATS_AS_OF.value}`);
+    assert.deepEqual(pendingIdsIn(STATS_FOOTNOTE), isPending(STATS_AS_OF) ? ["B16"] : []);
+    assert.match(copyToText(STATS_FOOTNOTE), /^Figures as of .+\. Loan figures cover loans arranged by our partners since 2012\.$/);
+  });
+
+  it("writes a confirmed as-of date the way Addendum 2 does", () => {
+    assert.equal(formatAsOfDate("2026-10-31"), "31 October 2026");
+    assert.equal(formatAsOfDate("2027-03-01"), "1 March 2027");
+  });
+
+  it("uses one lender count everywhere: hero, homepage FAQ and SEO descriptions read stats.ts", () => {
+    assert.equal(LENDER_COUNT, getStat("lending-partners").figure);
+    const hero = HOME_BANDS.find((b) => b.type === "hero");
+    assert.ok(hero && hero.type === "hero" && Array.isArray(hero.subhead) && hero.subhead.includes(LENDER_COUNT));
+    const q1 = FAQ_SETS.home.items.find((q) => q.id === "about-what-we-do");
+    assert.ok(q1 && Array.isArray(q1.answer) && q1.answer.includes(LENDER_COUNT));
+    for (const route of ["/", "/capital-advisory"] as const) {
+      const d = SEO[route].description;
+      assert.ok(Array.isArray(d) && d.includes(LENDER_COUNT), route);
     }
   });
 });
@@ -237,6 +262,10 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     assert.equal(tiles.length, 6);
     assert.equal(new Set(tiles.map((t) => t.href)).size, 6);
     for (const t of tiles) assert.match(t.href, /^\/tools\/[a-z-]+$/);
+  });
+
+  it("ends the pain-card, why-one-firm and how-we-start bands with the primary button (HOME-01)", () => {
+    for (const b of [band("painCards"), band("whyOneFirm"), band("howWeStart")]) assert.equal(b.cta.kind, "primary");
   });
 
   it("keeps results hidden and testimonials as empty placeholder slots (Addendum 2 §6)", () => {
@@ -367,16 +396,16 @@ describe("homepage FAQ (faqs/home.ts, HOME-17)", () => {
   });
 
   it("states the confirmed CFO pricing (Addendum 2 §5, Addendum 3 Q10)", () => {
-    const cost = copyToText(faq.items.find((q) => q.id === "cost")!.answer);
+    const cost = copyToText(faq.items.find((q) => q.id === "cfo-cost")!.answer);
     assert.match(cost, /CFO retainers start at ₹50,000 a month/);
     assert.match(cost, /₹1,00,000 a month for ₹25–100 crore, plus GST/);
   });
 
   it("keeps the lender count, cities and onboarding numbers pending", () => {
     const byId = Object.fromEntries(faq.items.map((q) => [q.id, q]));
-    assert.deepEqual(pendingIdsIn(byId["what-finient-does"].answer), ["B4"]);
-    assert.deepEqual(pendingIdsIn(byId.location.answer), ["A8"]);
-    assert.deepEqual((byId["getting-started"].list ?? []).flatMap(pendingIdsIn), ["A11", "A11"]);
+    assert.deepEqual(pendingIdsIn(byId["about-what-we-do"].answer), ["B4"]);
+    assert.deepEqual(pendingIdsIn(byId["about-location"].answer), ["A8"]);
+    assert.deepEqual((byId["about-getting-started"].list ?? []).flatMap(pendingIdsIn), ["A11", "A11"]);
   });
 
   it("is the set the homepage FAQ band points to", () => {

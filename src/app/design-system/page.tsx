@@ -117,7 +117,7 @@ export default function DesignSystemPage() {
       <Section labelledBy="ds-notes">
         <SectionHeading id="ds-notes" title="Note boxes" />
         <div className="mt-8 grid gap-4 lg:grid-cols-2">
-          <NoteBox tone="info" body={HOME_FAQ.items.find((q) => q.id === "ca-firm-audits")!.answer} />
+          <NoteBox tone="info" body={HOME_FAQ.items.find((q) => q.id === "about-ca-firm-audits")!.answer} />
           <NoteBox tone="disclaimer" body={FOOTER_LEGAL.paragraphs[1]} />
         </div>
       </Section>

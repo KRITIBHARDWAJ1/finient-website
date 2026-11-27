@@ -8,12 +8,13 @@
  * heading ("Heading:" or a quoted heading), it is in `heading`; otherwise the
  * display heading is settled when the homepage is built (T10).
  *
- * Bands that show industries, team members or FAQs read their data from
- * industries.ts, team.ts and faqs/. Case studies and testimonials have no
- * approved content yet, so their bands stay hidden.
- * The homepage page itself is built in T10.
+ * Bands that show numbers, industries, team members or FAQs read their data
+ * from stats.ts, industries.ts, team.ts and faqs/. Case studies have no
+ * approved content yet, so the results band stays hidden; testimonials show
+ * grey placeholder blocks until approved text arrives (Addendum 2 §6).
  */
-import { confirmed, pending } from "../lib/content/field.ts";
+import { pending } from "../lib/content/field.ts";
+import { LENDER_COUNT, STATS_FOOTNOTE, TRUST_STRIP_STATS, getStat, type StatFigure } from "./stats.ts";
 import { TOOLS, type ToolLink } from "./tools.ts";
 import type { Copy, Cta, Field, InternalHref } from "./types/common.ts";
 import type { FaqSetId } from "./types/faq.ts";
@@ -23,10 +24,10 @@ export interface Step {
   readonly body: Copy;
 }
 
-/** A trust-strip counter (Addendum 2 §2): the figure and the exact label under it. */
+/** A trust-strip counter (Addendum 2 §2): the figure and the exact label under it, from stats.ts. */
 export interface TrustCounter {
   /** Numeric value for the count-up animation, plus how it is written ("₹750 Cr+"). */
-  readonly figure: Field<{ readonly value: number; readonly prefix?: string; readonly suffix: string }>;
+  readonly figure: Field<StatFigure>;
   readonly label: string;
 }
 
@@ -84,8 +85,10 @@ export type HomeBand =
         readonly columns: readonly [string, string];
         readonly rows: readonly { readonly topic: string; readonly typical: string; readonly withFinient: Copy }[];
       };
+      /** HOME-01: the band ends with one action. */
+      readonly cta: Cta;
     }
-  | { readonly type: "howWeStart"; readonly title: string; readonly steps: readonly Step[] }
+  | { readonly type: "howWeStart"; readonly title: string; readonly steps: readonly Step[]; readonly cta: Cta }
   | {
       readonly type: "monthlyInbox";
       readonly title: string;
@@ -130,7 +133,7 @@ export const HOME_BANDS: readonly HomeBand[] = [
     // Addendum 2 §2: "[30]+" replaces the brief's "[25+]".
     subhead: [
       "We run your accounts and monthly MIS, arrange working capital and term loans from ",
-      pending("B4", "[30]+"),
+      LENDER_COUNT,
       " banks and NBFCs, and keep GST, TDS and ROC filings on time. You get a CFO's view of your business without a CFO's salary.",
     ],
     ctas: [
@@ -167,24 +170,16 @@ export const HOME_BANDS: readonly HomeBand[] = [
     },
   },
 
-  // 2. Trust strip (p.5; Addendum 2 §2, exact wording). No lender or client logo
-  // rows: lender names are unconfirmed and no logo permissions exist yet (PRF-05).
+  // 2. Trust strip (p.5; Addendum 2 §2, exact wording). Figures, labels and the
+  // as-of line come from stats.ts, the one source for published numbers. No
+  // lender or client logo rows: no logo permissions exist yet (Addendum 2 §4, PRF-05).
   {
     type: "trustStrip",
-    counters: [
-      { figure: confirmed({ value: 14, suffix: "+" }), label: "years arranging business and home loans" },
-      { figure: confirmed({ value: 750, prefix: "₹", suffix: " Cr+" }), label: "in loans disbursed" },
-      { figure: confirmed({ value: 500, suffix: "+" }), label: "loans arranged" },
-      // Must equal the number of names on the Lending Partners page (Addendum 2 dev note).
-      { figure: pending("B4", "[30]+"), label: "banks and NBFCs we work with" },
-      { figure: confirmed({ value: 100, suffix: "%" }), label: "filings on time" },
-      { figure: confirmed({ value: 25, suffix: "+" }), label: "finance professionals" },
-    ],
-    footnote: [
-      "Figures as of ",
-      pending("B16", "[31 October 2026]"),
-      ". Loan figures cover loans arranged by our partners since 2012.",
-    ],
+    counters: TRUST_STRIP_STATS.map((id) => {
+      const { figure, label } = getStat(id);
+      return { figure, label };
+    }),
+    footnote: STATS_FOOTNOTE,
   },
 
   // 3. "Sound familiar?" (p.5, HOME-06)
@@ -235,6 +230,9 @@ export const HOME_BANDS: readonly HomeBand[] = [
         { topic: "Who you deal with", typical: "A different person for each", withFinient: "One partner who knows your numbers" },
       ],
     },
+    // The brief gives no button for this band; HOME-01 ("ends every band with one
+    // action") and p.5 ("the same primary button text everywhere") give this one.
+    cta: { kind: "primary" },
   },
 
   // 6. How we start (p.7, HOME-10)
@@ -256,6 +254,8 @@ export const HOME_BANDS: readonly HomeBand[] = [
         body: ["Accounting access, compliance calendar set up, first MIS delivered by ", pending("A11", "[date]"), "."],
       },
     ],
+    // Step 1 is the call itself, so the band ends with the primary button (HOME-01).
+    cta: { kind: "primary" },
   },
 
   // 7. What lands in your inbox every month (p.7–8, HOME-11)
@@ -277,7 +277,8 @@ export const HOME_BANDS: readonly HomeBand[] = [
   // 8. Results: three case-study cards, hidden until approved studies exist (p.8, HOME-12)
   { type: "results", title: "Results", hideWhenEmpty: true },
 
-  // 9. What clients say: named testimonials with written consent, hidden until supplied (p.8, HOME-13)
+  // 9. What clients say (p.8, HOME-13): grey placeholder blocks, two CFO Services and
+  // one loans, until Finient confirms each client's written approval (Addendum 2 §6).
   { type: "testimonials", title: "What clients say", slots: [{ service: "CFO Services" }, { service: "CFO Services" }, { service: "Capital Advisory" }] },
 
   // 10. Free tools: six tiles from tools.ts, each under /tools (p.8, HOME-14)

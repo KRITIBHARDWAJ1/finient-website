@@ -38,13 +38,26 @@
 | T7 | **Legal pages and disclosures:** Privacy, Terms, Disclaimer, Grievance Redressal, loan disclosure, cookie notice if needed | LEG-03…07, LEG-09/11/14, CAP-08 | Legal review (D8), grievance officer (D9), pixels (D10) |
 | T8 | **Lead capture:** LeadForm variants, Server Actions, Turnstile, rate limit, CRM integration and routing, auto-reply, booking links, US form | LEAD-01…13, US-11, LEG-06/07 | CRM (E1), booking (E2), routing (E3), email domain (E6) |
 | T9 | **Calculators:** EMI, business loan, home loan, working capital, `/tools` index, WhatsApp share | TOOL-01…05, CALC-01…09 | Defaults (A15), TD-11 sign-off |
-| T10 | **Homepage:** 14 bands, sample MIS hero card, trust counters (server-rendered) | HOME-01…18, FEAT-01 | Numbers (B1–B5) |
+| T10 | **Homepage:** 14 bands, sample MIS hero card, trust counters (server-rendered) — *built 2026-11-27 with Addenda 2 and 3 (PR #7); reconciled against the brief and addenda before T5* | HOME-01…18, FEAT-01 | Numbers: received in Addendum 2 except [30]+ (B4) and the as-of date (B16) |
 | T11 | **Sample MIS showcase:** `/sample-mis` with ECharts, views, industry/month switch, before/after slider, gated Excel/PDF pack | MIS-01…18, MIS-20/21, DL-01 (MIS pack) | Demo company + dataset + pack (F1–F5) |
 | T12 | **SEO:** metadata per page, JSON-LD (Organization, FinancialService, Service, FAQPage, Person, BreadcrumbList), sitemap, robots, canonical, OG images, redirects from finientcapital.com | SEO-01…05, SEO-07, TECH-10 | Domain + old URL list (A9), GBP (E5) |
 | T13 | **Analytics, consent and QA:** GTM/GA4/Clarity behind consent, conversion events, accessibility (axe), performance (LCP < 2.5 s mobile), link check, copy check over all content files | TECH-03…07, TECH-06, MIS-18, NFR-01, REF-02 | Google accounts (E4) |
 | T14 | **Launch:** client content sign-off, legal and ICAI sign-offs, DNS, flip noindex → index, production checks, zero P0 pending values (`check:pending`); set `SITE_LAUNCH=true` on production (TD-23); **handover:** `docs/content-updates.md` (how a request becomes a live change), production go-live date recorded as the start of the complimentary handling period (§5) | PH-01, NFR-06, LEG-12/14, TECH-08 | ICAI (C7), legal (D8), domain (A9), handling terms (D12, I1–I7) |
 
-**Launch blockers** (cannot go live without): LEG-10 fee policy, LEG-12 ICAI confirmation, D8 legal review, D4 legal identifiers, B11 lender list, E1 CRM.
+**Launch blockers** (cannot go live without): LEG-12 ICAI confirmation, D8 legal review, D4 GSTIN, B11 final lender list, E1 CRM, and every pending value that renders on a launched page (TD-23; today D6, A11, B4, B16, A8, D4, D7). *LEG-10 (fee policy) was settled by Addendum 2 §5: no loan fees appear anywhere.*
+
+### Client addenda (26 Nov 2026): work assigned to later tasks
+
+Recorded during the requirements reconciliation (2026-11-27) so nothing in Addenda 2 and 3 is dropped. Content already in `src/content/` is noted; nothing below is built as a partial page.
+
+| Task | From the addenda |
+|---|---|
+| T5 | Service FAQs from Addendum 3 groups 2–7 (CFO Q7–Q14, Business Loans Q15–Q23, Home Loans and LAP Q24–Q28, Compliance Q29–Q33, IPO Q34–Q37, Fundraising Q38–Q41), one source shared with `/faq`; the six homepage items move into their groups and the homepage set is derived (see `faqs/home.ts`). US Taxation keeps the brief's FAQ. End each group with "Still have a question? Talk to a partner". · Pricing (Addendum 2 §5): CFO Essential ₹50,000 / Growth ₹1,00,000 / Strategic quoted; lock-in; Compliance "Plans from ₹10,000 a month plus GST…"; US seat prices stay pending (A5). · Capital Advisory: delete the fee sentence and "[Fee policy as decided.]"; no fee question. · Compliance line "Every return we filed in [FY 2025-26] went in by its due date." (B6). · Testimonial placeholders: four CFO Services slots on /cfo-services, three loan slots on /capital-advisory; none on US Taxation, Compliance, IPO or Fundraising. · The brief's CFO SEO description says "MIS by the 10th" while the day is pending (A11): resolve before the page ships. |
+| T6 | `/faq` page: seven groups as tabs (dropdown on mobile), search box, accordions closed, an anchor per question, FAQPage data. · Industries: line under the H1 from Addendum 2; sector table pending A17. · About: Addendum 2 story and milestones. · Team: Partners row then Associates row; card = photo, name, role line, 3–5 tags, LinkedIn; card opens full bio; never "Partner" on an associate card (data in `team.ts`). · Lending Partners: Addendum 2 §4 H1, intro, 30 names in four columns (one on mobile), disclaimer under the list, names as text, grievance links when supplied; add a test that the homepage counter equals the number of names. |
+| T8 | Closing-band form (HOME-18) and every "Talk to a partner" destination. |
+| T11 | Sample MIS per Addendum 2 §7: "Full year" view, "Ties to Tally" badge at the top, cost structure, loans and cash, customer concentration and issues log blocks, grey/green month headers with legend, 14-tab Excel pack. |
+| T12 | Organization data with the Addendum 2 LLP details; never the LLP's PAN or TAN. |
+| Phase 3 | Chat assistant: must never mention loan fees, charges or commissions (Addendum 2 §5). |
 
 ## 3. Phase 2 — Grow (weeks 7–12), outline
 

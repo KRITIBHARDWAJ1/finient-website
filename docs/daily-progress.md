@@ -9,6 +9,30 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-11-27 (Session 11: client-requirements reconciliation before T5)
+
+Branch `fix/t10-requirements-reconciliation` (from `main` after PR #7). Sources re-read and confirmed unchanged: `content-brief.pdf` (homepage p.4–9, legal p.42–43, numbers p.24), Addendum 2, Addendum 3, `Testimonials.docx`. T5 not started.
+
+**ALREADY CORRECT:** hero copy and Addendum 2 sub-head; Sample MIS card (Demo Manufacturing Co., labelled demonstration data); six trust figures with exact labels; pain cards; six service cards; comparison table; four steps; inbox list; results hidden; testimonial placeholders; tools; five industry chips; partner cards; Addendum 3's six homepage FAQs with confirmed pricing and no loan-fee question; closing copy; footer LLP line, address and legal block; header, mega-menu, mobile header and bottom bar; no draft testimonials, fee wording, banned services or CA-firm claims anywhere in `src/`.
+
+**CORRECTED:**
+1. **One source for numbers (GEN-20, TD-25):** the trust strip defined its own figures while `stats.ts` still held the brief's superseded placeholders. `stats.ts` now holds Addendum 2's figures with their source and one shared as-of date (B16); the trust strip, hero, homepage FAQ and SEO descriptions read the figures and "[30]+" from it.
+2. **HOME-01:** "Why one firm" and "How we start" now end with Talk to a partner, like the other bands.
+3. **FAQ anchors (Addendum 3):** each homepage question has its own anchor (`/#cfo-cost`), with group-prefixed IDs.
+4. **Internal notes visible to visitors (TD-23):** removed "Testimonial awaiting client approval" from the grey blocks and the "Photo to follow (C1)" tooltip and screen-reader text from the partner monograms.
+5. Stale comments (Capital Advisory "since 2014", homepage band notes).
+6. **Docs:** 51 requirement Status cells reconciled (requirement wording untouched; HOME, NAV, LEG, PRF and the T5–T6 rows the addenda change); 28 pending-data rows marked received, partly received or superseded with dated notes; roadmap records every addenda item for T5, T6, T8, T11, T12 and Phase 3; LEG-10 removed from launch blockers (settled by Addendum 2 §5).
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **108/108 tests**, copy check, build.
+- New tests: stats set and exact figures; as-of date pending or valid; date format; one lender count across hero, FAQ and SEO; HOME-01 band actions.
+- Browser at 360/390/768/1024/1280/1440: no horizontal overflow; 3 links (`#main`, `/`), none dead, no `href="#"`; 9 unavailable buttons as designed; five chips; three grey blocks showing only service tags; no tooltip on monograms; six FAQ anchors; no internal wording visible.
+- `SITE_LAUNCH=true npm run build`: still fails on D6, as designed; blockers unchanged (D6, A11, B4, B16, A8, D4, D7).
+
+**NOT DONE:** the Vercel preview can't be read from here.
+
+---
+
 ## DATE: 2026-11-27 (Session 10: T10 homepage content clarifications)
 
 **WORK COMPLETED** (all other Session 9 corrections unchanged):

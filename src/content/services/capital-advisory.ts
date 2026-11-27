@@ -12,8 +12,8 @@ export const capitalAdvisory: Service = {
   },
   hero: {
     h1: "The right loan, from the right lender, on terms you understand.",
-    // The brief writes "since 2014" here; the year is still to be confirmed (pending-data.md B1).
-    // Addendum 2 §2 replaces the brief's sub-head with confirmed figures.
+    // Addendum 2 §2 replaces the brief's sub-head (which said "since 2014") with confirmed
+    // figures: the lending practice began in 2012 (B1 superseded).
     subhead:
       "Since 2012 we have arranged more than ₹750 crore across 500+ business and home loans, with public sector banks, private banks and NBFCs. Because we also run finance for our clients, we build your loan file the way a credit officer reads it.",
     ctas: [
