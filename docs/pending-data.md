@@ -48,7 +48,7 @@ Everything we need from Finient to finish the site. The layout can be built with
 | B6 | On-time filing rate [X%] | Compliance tracker | PRF-01 | 🟠 | Requested |
 | B7 | US returns prepared last season [X] | Tax software reports | US-03 | 🔴 | Requested |
 | B8 | Three case studies with numbers + written permission | Client records | HOME-12, CO-04/05 | 🟡 (homepage band hidden until then) | Requested |
-| B9 | Three named testimonials (≤ 40 words) with photos + written consent | Clients | HOME-13, PRF-02 | 🟠 (band hidden until then) | Requested |
+| B9 | Three named testimonials (≤ 40 words) with photos + written consent. Until written client-approved testimonials are supplied, the three grey placeholder blocks stay visible in every build, including production (Addendum 2 §6, TD-23 exception); no sample quotes, names or ratings. *Updated 2026-11-27.* | Clients | HOME-13, PRF-02 | 🟠 | Requested |
 | B10 | Client logo permissions (written) | Clients | HOME-05, PRF-05 | 🟠 | Requested |
 | B11 | Lender list (every lender's name) + logo permission per lender agreement | Lender agreements | CO-03, HOME-05 | 🔴 (Lending Partners page is a launch page) | Requested |
 | B12 | About story closing line: "**[Add one line on the partners' combined years of experience and number of businesses served.]**" (p.22). *Added 2026-11-24 (PDF audit).* | Not stated in brief | ABT-01 | 🟠 | Requested |
@@ -61,8 +61,8 @@ Everything we need from Finient to finish the site. The layout can be built with
 
 | # | Item | Req IDs | Pri | Status |
 |---|---|---|---|---|
-| C1 | Partner 2: full name, role confirmation, bio (incl. prior banking/NBFC experience), photo, LinkedIn | TEAM-02, HOME-16 | 🔴 | Requested |
-| C2 | Bhavik Doshi: years of experience [X]; include PortWhizz line yes/no; photo; LinkedIn | TEAM-02 | 🔴 | Requested |
+| C1 | Partner 2: full name, role confirmation, bio (incl. prior banking/NBFC experience), photo, LinkedIn. Until the photo arrives, monogram initials are used, acceptable at launch (decision 2026-11-27, TD-23); no stock photo. | TEAM-02, HOME-16 | 🔴 | Requested |
+| C2 | Bhavik Doshi: years of experience [X]; include PortWhizz line yes/no; photo; LinkedIn. Until the photo arrives, monogram initials are used, acceptable at launch (decision 2026-11-27, TD-23); no stock photo. | TEAM-02 | 🔴 | Requested |
 | C3 | CA Ankita Doshi: area, years, bio details, tags, photo, LinkedIn | TEAM-03 | 🔴 | Requested |
 | C4 | CA Sagar: surname, area, two-sentence bio, tags, photo, LinkedIn | TEAM-03 | 🔴 | Requested |
 | C5 | Wider team size [X] people | TEAM-04 | 🟠 | Requested |

@@ -17,6 +17,12 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 **TESTS PERFORMED:** `npm run check` (see commit). Test added: homepage sectors equal Addendum 2's list exactly; the brief's table keeps eight rows.
 
+**LAUNCH BUILD CHECK (`SITE_LAUNCH=true npm run build`):** exits 1 on the first pending value (D6), as designed. Pending values that would block launch on the homepage and 404 page: D6, A11, B4, B16, A8, D4, D7. Testimonial placeholders (B9), the five industry chips and the no-dead-links behaviour are unchanged; no bracketed text in metadata or JSON-LD.
+
+**DECISIONS RECORDED (docs only, no code change):**
+- C1/C2: monogram initials stand in for partner photos and are acceptable at launch; no launch guard for photos (TD-23, pending-data C1/C2).
+- B9: the outdated "band hidden until then" wording removed from pending-data; the grey placeholders stay visible in every build until written client-approved testimonials arrive.
+
 ---
 
 ## DATE: 2026-11-27 (Session 9: T10 homepage corrections after review)
