@@ -120,7 +120,7 @@ describe("Tabs helpers (CAP-02)", () => {
 describe("FAQ visibility and FAQPage data (SVC-03, TD-20)", () => {
   it("shows every homepage question (the loan-fee question is deleted, Addendum 2 §5)", () => {
     assert.deepEqual(visibleFaqItems(HOME_FAQ).map((q) => q.id),
-      ["what-finient-does", "ca-firm-audits", "location", "getting-started", "virtual-cfo-vs-accountant", "cost"]);
+      ["about-what-we-do", "about-ca-firm-audits", "about-location", "about-getting-started", "cfo-vs-accountant", "cfo-cost"]);
   });
 
   it("still hides an item that has hiddenUntil", () => {

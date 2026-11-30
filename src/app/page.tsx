@@ -88,6 +88,9 @@ function renderBand(band: HomeBand): ReactNode {
         <Section tone="cream" labelledBy="start-heading">
           <SectionHeading id="start-heading" title={band.title} />
           <StepList steps={band.steps} className="mt-10" />
+          <div className="mt-10">
+            <CtaButton cta={band.cta} />
+          </div>
         </Section>
       );
     case "monthlyInbox":

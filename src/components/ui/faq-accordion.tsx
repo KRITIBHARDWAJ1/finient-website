@@ -20,7 +20,8 @@ export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?:
     <div className={className}>
       <div className="divide-y divide-navy/10 border-y border-navy/10">
         {items.map((item) => (
-          <details key={item.id} className="group">
+          // Each question has its own anchor (Addendum 3), e.g. /#cfo-cost.
+          <details key={item.id} id={item.id} className="group scroll-mt-6">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>
               <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />

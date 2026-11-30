@@ -3,12 +3,13 @@
  * table (p.39–41, SEO-03), copied word for word. Only the eight routes the
  * brief covers are listed; other pages get their SEO when they are built.
  *
- * The [25+] lender count inside two descriptions is pending client input (B4).
+ * The lender count inside two descriptions comes from stats.ts ("[30]+",
+ * Addendum 2 §2, pending B4), so it always matches the homepage counter.
  * Titles already end in "| Finient", so pages must set them as absolute titles
  * (not through the layout's "%s | Finient" template) to avoid a double suffix.
  */
 import { HOME_TITLE } from "../lib/brand.ts";
-import { pending } from "../lib/content/field.ts";
+import { LENDER_COUNT } from "./stats.ts";
 import type { Seo } from "./types/common.ts";
 
 export type SeoRoute =
@@ -20,9 +21,6 @@ export type SeoRoute =
   | "/fundraising"
   | "/us-tax-outsourcing"
   | "/tools/business-loan-eligibility";
-
-// Addendum 2 §2: "[30]+" replaces the brief's "[25+]"; one pending value everywhere.
-const LENDER_COUNT = pending("B4", "[30]+");
 
 export const SEO: Readonly<Record<SeoRoute, Seo>> = {
   // Brief row "Home".

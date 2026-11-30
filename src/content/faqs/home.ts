@@ -7,10 +7,17 @@
  * brief's "Do you charge for arranging a loan?" question is removed.
  *
  * "30+" banks and NBFCs: Addendum 2 brackets this count ("[30]+"; it must
- * equal the names on the Lending Partners page), so it is shown as the same
- * pending value (B4) everywhere on the site.
+ * equal the names on the Lending Partners page), so it is read from stats.ts,
+ * the same value (B4) used everywhere on the site.
+ *
+ * IDs are the questions' anchor links (Addendum 3: "give each question its own
+ * anchor link, for example /faq#cfo-lock-in"), prefixed by their Addendum 3
+ * group. When the service-page groups (T5) and the /faq page (T6) are built, these
+ * six items move into their group files and the homepage set is derived from
+ * them, so each answer has one source.
  */
 import { pending } from "../../lib/content/field.ts";
+import { LENDER_COUNT } from "../stats.ts";
 import type { FaqSet } from "../types/faq.ts";
 
 export const HOME_FAQ: FaqSet = {
@@ -18,24 +25,24 @@ export const HOME_FAQ: FaqSet = {
   items: [
     {
       // Addendum 3, Q1
-      id: "what-finient-does",
+      id: "about-what-we-do",
       question: "What does Finient do?",
       answer: [
         "We are a finance partner for growing businesses. We run your monthly MIS and finance function as an outsourced CFO, arrange business and home loans through ",
-        pending("B4", "[30]+"),
+        LENDER_COUNT,
         " banks and NBFCs, and keep your GST, TDS, income tax and ROC filings on time. We also help companies prepare for an SME IPO, run due diligence and raise equity.",
       ],
     },
     {
       // Addendum 3, Q3
-      id: "ca-firm-audits",
+      id: "about-ca-firm-audits",
       question: "Are you a CA firm? Do you do audits?",
       answer:
         "No. Finient Growth Advisory LLP is not a firm of Chartered Accountants, and we do not carry out statutory audits, tax audits or certification work. We get your books audit-ready and work alongside the auditor you appoint.",
     },
     {
       // Addendum 3, Q4
-      id: "location",
+      id: "about-location",
       question: "Where are you based? Do you work outside Mumbai?",
       answer: [
         "Our office is in Mulund, Mumbai. Most of our work happens online, so we work with clients across India. We visit in person for the kick-off and for bank meetings in ",
@@ -45,7 +52,7 @@ export const HOME_FAQ: FaqSet = {
     },
     {
       // Addendum 3, Q5
-      id: "getting-started",
+      id: "about-getting-started",
       question: "How do we get started?",
       answer: "It takes four steps:",
       list: [
@@ -57,14 +64,14 @@ export const HOME_FAQ: FaqSet = {
     },
     {
       // Addendum 3, Q7
-      id: "virtual-cfo-vs-accountant",
+      id: "cfo-vs-accountant",
       question: "What does a virtual CFO do that my accountant doesn't?",
       answer:
         "Your accountant records what happened and files the returns. A CFO uses those numbers to decide what happens next: which product or customer to push, how much stock to carry, when to borrow and how much, and where cash will be tight before it gets tight.",
     },
     {
       // Addendum 3, Q10 (confirmed pricing, Addendum 2 §5; prices exclude GST)
-      id: "cost",
+      id: "cfo-cost",
       question: "What does it cost?",
       answer:
         "CFO retainers start at ₹50,000 a month for businesses up to about ₹25 crore turnover, and at ₹1,00,000 a month for ₹25–100 crore, plus GST. Larger businesses and those raising capital get a quote after a free health check. The fee is fixed; there is no hourly billing.",

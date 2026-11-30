@@ -54,6 +54,9 @@ export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
           className="lg:pt-2"
         />
       </div>
+      <div className="mt-10">
+        <CtaButton cta={band.cta} />
+      </div>
     </Section>
   );
 }
@@ -80,7 +83,8 @@ export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
 /**
  * Band 9: testimonials. Grey placeholder blocks only (Addendum 2 §6): nothing
  * goes live until Finient confirms each client's written approval. No sample
- * quotes, names or star ratings.
+ * quotes, names or star ratings, and no status text: each block shows only its
+ * service tag. The grey lines are decorative, so screen readers skip them.
  */
 export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
   // Shown in every build, including launch: Addendum 2 §6 asks for grey placeholder
@@ -109,9 +113,8 @@ export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
                 <div className="h-2.5 w-20 rounded-full bg-navy/10" />
               </div>
             </div>
-            <p className="mt-6 flex flex-wrap items-center gap-2 text-xs text-navy/60">
+            <p className="mt-6 text-xs">
               <span className="rounded-full bg-cream px-2.5 py-1 font-medium text-navy">{slot.service}</span>
-              Testimonial awaiting client approval
             </p>
           </li>
         ))}
@@ -187,7 +190,9 @@ const initials = (name: string) =>
 
 /**
  * Band 12: the two partners with their one-liners (Addendum 2 §3). Photos are
- * pending, so a monogram stands in; never a stock photo.
+ * pending, so monogram initials stand in, accepted for launch (TD-23); never a
+ * stock photo. The monogram is decorative (the name is in the heading), so it
+ * is hidden from screen readers and carries no tooltip or "photo" wording.
  */
 export function PartnerCards({ band, partners }: { band: Band<"people">; partners: readonly Person[] }) {
   return (
@@ -208,12 +213,11 @@ export function PartnerCards({ band, partners }: { band: Band<"people">; partner
           return (
             <li key={person.id} className="flex gap-5 rounded-3xl border border-navy/10 p-6 sm:p-8">
               <div
+                aria-hidden="true"
                 data-pending={person.photo.kind === "pending" ? person.photo.id : undefined}
-                title={person.photo.kind === "pending" ? `Photo to follow (${person.photo.id})` : undefined}
                 className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-navy text-2xl font-semibold tracking-wide text-gold sm:size-24"
               >
-                <span aria-hidden="true">{initials(name)}</span>
-                <span className="sr-only">Photo to follow</span>
+                {initials(name)}
               </div>
               <div>
                 <h3 className="text-lg text-navy">
