@@ -1,5 +1,7 @@
 import { strict as assert } from "node:assert";
+import { readFileSync, statSync } from "node:fs";
 import { describe, it } from "node:test";
+import { HOME_BANDS } from "../src/content/home.ts";
 import { LIVE_ROUTES, isRouteLive } from "../src/lib/routes.ts";
 import { assertNotPendingAtLaunch, isLaunchBuild } from "../src/lib/launch.ts";
 import { HOMEPAGE_SECTORS, INDUSTRIES } from "../src/content/industries.ts";
@@ -33,6 +35,41 @@ describe("launch guard (TD-23)", () => {
   it("fails a launch build that would publish a pending value, naming the item", () => {
     assert.throws(() => assertNotPendingAtLaunch("B4", true), /B4/);
     assert.doesNotThrow(() => assertNotPendingAtLaunch("B4", false));
+  });
+});
+
+describe("hero film (TD-26)", () => {
+  const hero = HOME_BANDS.find((b) => b.type === "hero");
+  assert.ok(hero && hero.type === "hero");
+  const { film } = hero;
+  const component = readFileSync(new URL("../src/components/home/hero-video.tsx", import.meta.url), "utf8");
+
+  it("serves a 16:9 film and its poster from public/, within the size budget", () => {
+    assert.equal(film.width / film.height, 16 / 9);
+    const video = statSync(new URL(`../public${film.src}`, import.meta.url));
+    assert.ok(statSync(new URL(`../public${film.poster}`, import.meta.url)).size > 0);
+    assert.ok(video.size <= 5 * 1024 * 1024, `film is ${video.size} bytes; compress it (TD-26) before raising the budget`);
+  });
+
+  it("is always muted, looping and inline, with no controls or autoplay attribute (playback starts from code)", () => {
+    for (const attr of ["muted", "loop", "playsInline", 'preload="none"', 'aria-hidden="true"', "video.muted = true"]) {
+      assert.ok(component.includes(attr), attr);
+    }
+    assert.ok(!/\bcontrols\b/.test(component.replace(/no controls/g, "")), "no controls");
+    assert.ok(!/autoPlay/.test(component), "no autoplay attribute: playback waits for page load, visibility and motion preference");
+    assert.ok(component.includes("prefers-reduced-motion: reduce"));
+  });
+
+  it("keeps the watermark corner unmasked and the entrance motion opt-in", () => {
+    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+    const masks = [...css.matchAll(/(?<!-webkit-)mask-image:\s*([^;]+);/g)].map((m) => m[1].replace(/\s+/g, " "));
+    assert.ok(masks.length >= 2, "hero film masks found");
+    for (const mask of masks) {
+      // Either a top-edge fade only, or an ellipse centred on the bottom-right corner (opaque there).
+      assert.ok(/^linear-gradient\(to bottom, transparent 0, #000 \d+%\)$/.test(mask) || /^radial-gradient\(ellipse [\d% ]+ at 100% 100%, #000/.test(mask), mask);
+    }
+    const motion = css.slice(css.indexOf("@keyframes hero-rise") - 200, css.indexOf("@keyframes hero-rise"));
+    assert.match(motion, /prefers-reduced-motion: no-preference/);
   });
 });
 

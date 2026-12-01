@@ -196,3 +196,19 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 
   No link 404s, and no button suggests a download, form or tool that isn't live.
 - When a page ships, add its route to `LIVE_ROUTES`. Every link to it across the header, footer and content switches on automatically.
+
+## TD-26 — Homepage hero film — **Decided** (2026-12-01)
+
+- **Asset:** a Google Veo film supplied for the hero (1280×720, 16:9, 7.9 s, 24 fps, H.264 with an AAC track, 4.23 MB, about 4.3 Mbps). The master stays in `docs/` (kept out of Git by `.gitignore`). The site serves a **byte-identical copy** at `public/videos/finient-hero.mp4`. The poster `public/videos/finient-hero-poster.webp` (67 KB) is the film's first frame, so the loop starts where the poster ends.
+- **Watermark and provenance are left intact.** The film carries a visible "Veo" mark (bottom right) and Google-signed C2PA content credentials marking it as AI-generated. Any re-encode, remux or audio strip would invalidate the credentials, so the file is not altered. The layout never crops or covers the mark: the film keeps its own 16:9 ratio with `object-fit: contain` and square corners; its edge masks are fully opaque at the bottom-right corner; and the card, copy and card shadow keep clear of that corner (checked at 360–1440px).
+- **Composition** *(redesigned 2026-12-01 after review; the first version, a framed film under the buttons, read as an embedded player)*. The hero is a deep navy stage (brand navy, deepening towards the film's own blue-navy backdrop), with cream and white copy, a gold eyebrow and the gold-on-navy primary button.
+  - **From 1280px** (the desktop-navigation breakpoint): the film is a backdrop layer anchored to the hero's bottom-right corner (84% of the width, 76% from 1536px). An elliptical mask centred on that corner dissolves it towards the top-left, so it has no visible edge and stays clear of the copy column. The Sample MIS card (HOME-03), unchanged in content, floats on the right in front of it with a soft neutral shadow and a faint gold ring.
+  - **Below 1280px:** no overlap. Copy and buttons first, then the film edge to edge (top edge dissolved only), then the card.
+  - **Entrance:** copy and card fade and rise 14px (0.7s, card 0.15s later); the film fades in. Defined only under `prefers-reduced-motion: no-preference`, so reduced-motion visitors see everything at once.
+  - No glows, particles or extra animation; the trust strip below keeps its own navy band, separated by a faint gold hairline.
+- **Playback** (`HeroVideo`, client component):
+  - always muted (attribute and property), looping, inline, no controls, no picture-in-picture, hidden from assistive technology (decorative)
+  - no `autoplay` attribute: code starts playback only after the page `load` event, when the film is on screen, the visitor has not asked for reduced motion and the browser is not in Save-Data mode; it pauses when scrolled away or when reduced motion is switched on
+  - `preload="none"`, so the 4.2 MB file never competes with the hero text, fonts or card; a refused `play()` or no JavaScript leaves the poster
+- **Compression (recommended, not done):** a smaller file needs re-encoding, which would break the content credentials. When a clean, authorised export is available (ideally without the watermark), export H.264 at CRF about 24–26 with the audio track removed and `+faststart` (the current file's index sits at the end), aiming at 1.2–1.8 MB, and replace the file under the same name. A test fails if the film grows past 5 MB.
+- **Before launch:** the client should approve the film, since it is AI-generated imagery (generic offices, people and a trading-floor screen; no client data, names or claims), and decide whether a watermark-free export replaces it.

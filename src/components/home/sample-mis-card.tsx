@@ -13,7 +13,8 @@ export function SampleMisCard({ card }: { card: Card }) {
   const maxShare = Math.max(...card.customerShares.map((c) => c.share));
 
   return (
-    <figure className="relative rounded-3xl border border-navy/10 bg-white p-5 shadow-[0_24px_60px_-28px_rgba(19,33,44,0.35)] sm:p-7">
+    // Floats on the navy hero: a soft neutral shadow and a faint gold ring give depth (TD-26).
+    <figure className="relative rounded-3xl border border-navy/10 bg-white p-5 shadow-[0_30px_70px_-34px_rgba(0,0,0,0.65)] ring-1 ring-gold/25 sm:p-7">
       <figcaption className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-navy/60">{card.label}</p>
