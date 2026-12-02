@@ -190,6 +190,18 @@
   }
 }
 
+/* Scroll reveal (Reveal component, TD-30). Only set by script on below-the-fold content. */
+[data-reveal] {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
 /* NFR-01 / HOME-03: respect reduced-motion preferences. */
 @media (prefers-reduced-motion: reduce) {
   *,

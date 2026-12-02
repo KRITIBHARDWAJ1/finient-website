@@ -12,7 +12,7 @@
  * Honesty (preview): delivery is not connected (E1), so the form says so
  * before and after submitting, and never claims the enquiry reached Finient.
  */
-import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { submitEnquiry, type EnquiryState } from "@/app/contact/actions";
 import {
@@ -22,73 +22,20 @@ import {
   TURNOVER_BANDS,
   US_TIME_ZONES,
   isServiceSlug,
+  turnoverRequired,
   validateIndiaStep1,
   type Errors,
 } from "@/lib/lead/enquiry";
 import { buttonClasses } from "@/components/ui/button";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 import { SmartLink } from "@/components/ui/smart-link";
-
-const INPUT =
-  "mt-2 block min-h-12 w-full rounded-xs border border-navy/25 bg-white px-4 text-base text-navy placeholder:text-navy/40 transition-colors focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-[#b42318]";
-const ERROR = "mt-2 text-sm text-[#b42318]";
-
-function Field({
-  id,
-  label,
-  error,
-  hint,
-  children,
-}: {
-  id: string;
-  label: string;
-  error?: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="text-[0.9375rem] font-medium">
-        {label}
-      </label>
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-navy/60">
-          {hint}
-        </p>
-      ) : null}
-      {children}
-      {error ? (
-        <p id={`${id}-error`} className={ERROR}>
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-const describedBy = (id: string, error?: string, hint?: string) =>
-  [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
+import { ERROR, ErrorSummary, Field, INPUT, describedBy } from "./form-parts";
 
 export function EnquiryForm() {
   const params = useSearchParams();
   const service = params.get("service");
   const us = service === "us-tax-outsourcing";
   return us ? <UsForm /> : <IndiaForm preselect={isServiceSlug(service) ? SERVICE_NEED[service] : undefined} />;
-}
-
-function ErrorSummary({ errors, refEl }: { errors: Errors; refEl: RefObject<HTMLDivElement | null> }) {
-  const list = Object.values(errors).filter(Boolean);
-  if (!list.length) return null;
-  return (
-    <div ref={refEl} tabIndex={-1} role="alert" className="mb-8 border-l-2 border-[#b42318] bg-[#fdf3f2] px-5 py-4 text-sm text-navy">
-      <p className="font-semibold">Please check {list.length === 1 ? "one detail" : `${list.length} details`}:</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
-        {list.map((m) => (
-          <li key={m}>{m}</li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 function PreviewNote() {
@@ -204,6 +151,8 @@ function IndiaForm({ preselect }: { preselect?: string }) {
     if (result.status === "invalid" && STEP_1_FIELDS.some((k) => result.errors[k])) setStep(1);
   });
   const [stepErrors, setStepErrors] = useState<Errors>({});
+  // Chosen needs, tracked so the turnover field can say when it is optional (home loans and LAP only).
+  const [needs, setNeeds] = useState<string[]>(preselect ? [preselect] : []);
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -224,6 +173,7 @@ function IndiaForm({ preselect }: { preselect?: string }) {
         onReset={() => {
           setStep(1);
           setStepErrors({});
+          setNeeds(preselect ? [preselect] : []);
           again();
         }}
       />
@@ -300,7 +250,14 @@ function IndiaForm({ preselect }: { preselect?: string }) {
           <div role="group" aria-labelledby="needs-label" aria-describedby={errors.needs ? "needs-error" : undefined} className="mt-3 flex flex-wrap gap-2">
             {NEEDS.filter((n) => n.id !== "us-tax").map((n) => (
               <label key={n.id} className="group relative cursor-pointer">
-                <input type="checkbox" name="needs" value={n.id} defaultChecked={preselect === n.id} className="peer sr-only" />
+                <input
+                  type="checkbox"
+                  name="needs"
+                  value={n.id}
+                  defaultChecked={preselect === n.id}
+                  onChange={(e) => setNeeds((cur) => (e.target.checked ? [...cur, n.id] : cur.filter((x) => x !== n.id)))}
+                  className="peer sr-only"
+                />
                 <span className="inline-flex min-h-11 items-center gap-2 rounded-xs border border-navy/25 px-4 text-[0.9375rem] transition-colors group-hover:border-navy peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
                   {n.label}
                 </span>
@@ -321,7 +278,11 @@ function IndiaForm({ preselect }: { preselect?: string }) {
           </p>
         </div>
 
-        <Field id="turnover" label="Turnover band" error={errors.turnover}>
+        <Field
+          id="turnover"
+          label={turnoverRequired(needs) ? "Turnover band" : "Business turnover band (optional for home loans and LAP)"}
+          error={errors.turnover}
+        >
           <select id="turnover" name="turnover" defaultValue="" className={INPUT} aria-invalid={!!errors.turnover} aria-describedby={describedBy("turnover", errors.turnover)}>
             <option value="" disabled>
               Choose a band

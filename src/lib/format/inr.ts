@@ -37,6 +37,20 @@ export function formatINRShort(amount: number, decimals = 2): string {
   return formatINR(amount);
 }
 
+/** ₹459 lakh · ₹4,822 lakh: a figure already in lakh (MIS tables), Indian grouping. */
+export function formatLakhFigure(lakhs: number, decimals = 0): string {
+  assertFinite(lakhs);
+  const sign = lakhs < 0 ? "-" : "";
+  const text = new Intl.NumberFormat("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(Math.abs(lakhs));
+  return `${sign}₹${text} lakh`;
+}
+
+/** 4,59,00,000.00: an amount with Indian grouping and paise, as accounting exports print it (no ₹ sign). */
+export function formatIndianAmount(amount: number): string {
+  assertFinite(amount);
+  return new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+}
+
 /** "FY 2026-27" for the financial year starting 1 April of `startYear`. */
 export function formatFY(startYear: number): string {
   if (!Number.isInteger(startYear) || startYear < 1000 || startYear > 9998) {

@@ -21,6 +21,15 @@ export const LIVE_ROUTES: ReadonlySet<string> = new Set([
   "/faq",
   "/lending-partners",
   "/contact",
+  // Tools pass: the sample MIS, the tools index and the six tools.
+  "/sample-mis",
+  "/tools",
+  "/tools/finance-health-check",
+  "/tools/business-loan-eligibility",
+  "/tools/home-loan-eligibility",
+  "/tools/emi-calculator",
+  "/tools/working-capital-cycle",
+  "/tools/compliance-calendar",
 ]);
 
 /** True for an in-page anchor, an external/tel/mailto link, or a built page. */

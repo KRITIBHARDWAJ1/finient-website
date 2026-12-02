@@ -10,6 +10,7 @@ import { INDUSTRIES, INDUSTRIES_PAGE } from "@/content/industries";
 import { getService } from "@/content/services/index";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
+import { SectorExplorer } from "@/components/industries/sector-explorer";
 import { IndiaClosing, RelatedServices } from "@/components/service/service-parts";
 
 export const metadata: Metadata = {
@@ -42,28 +43,8 @@ export default function IndustriesPage() {
         <h2 id="sectors-heading" className="sr-only">
           Sectors, what we watch and typical work
         </h2>
-        <ol className="border-t border-navy">
-          {INDUSTRIES.map((ind, i) => (
-            <li key={ind.slug} id={ind.slug} className="grid scroll-mt-6 gap-4 border-b border-navy/15 py-9 lg:grid-cols-12 lg:gap-10">
-              <div className="flex gap-4 lg:col-span-4">
-                <span aria-hidden="true" className="numeral pt-1 text-sm text-gold">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-display text-[1.75rem] font-normal leading-tight tracking-[-0.015em]">{ind.sector}</h3>
-              </div>
-              <dl className="grid gap-6 sm:grid-cols-2 lg:col-span-8 lg:pt-1.5">
-                <div>
-                  <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/75">{watchLabel}</dt>
-                  <dd className="mt-2 leading-7 text-navy/85">{ind.watch}</dd>
-                </div>
-                <div>
-                  <dt className="border-l-2 border-gold pl-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/75">{workLabel}</dt>
-                  <dd className="mt-2 leading-7 text-navy/85">{ind.typicalWork}</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ol>
+        {/* The brief's sector table as an explorer (TD-30); every sector in full on phones. */}
+        <SectorExplorer industries={INDUSTRIES} labels={[watchLabel, workLabel]} />
       </Section>
 
       <RelatedServices services={[getService("cfo-services"), getService("capital-advisory"), getService("compliance")]} />

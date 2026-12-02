@@ -91,13 +91,22 @@ export function validateIndiaStep1(d: Pick<IndiaEnquiry, "name" | "mobile" | "em
   return e;
 }
 
+/**
+ * Turnover band is a business question. When the only need is a home loan or
+ * LAP (individuals, salaried or self-employed: Addendum 3 Q2), it is optional.
+ */
+export function turnoverRequired(needs: readonly string[]): boolean {
+  return !(needs.length > 0 && needs.every((n) => n === "home-loan"));
+}
+
 /** Step 2: what you need, and consent. */
 export function validateIndiaStep2(d: Pick<IndiaEnquiry, "needs" | "turnover" | "message" | "consent">): Errors {
   const e: Errors = {};
   const known = new Set<string>(NEEDS.map((n) => n.id));
   if (!d.needs.length) e.needs = "Please choose at least one.";
   else if (d.needs.some((n) => !known.has(n))) e.needs = "Please choose from the list.";
-  if (!(TURNOVER_BANDS as readonly string[]).includes(d.turnover)) e.turnover = "Please choose your turnover band.";
+  const band = text(d.turnover);
+  if (band ? !(TURNOVER_BANDS as readonly string[]).includes(band) : turnoverRequired(d.needs)) e.turnover = "Please choose your turnover band.";
   if (text(d.message).length > 1000) e.message = "Please keep your message under 1,000 characters.";
   if (!d.consent) e.consent = "Please tick the box so we can contact you about this enquiry.";
   return e;
@@ -136,6 +145,37 @@ export function validateUs(d: UsEnquiry): Errors {
   return e;
 }
 
+/**
+ * Gated downloads (brief p.28: name, email, mobile; the sample MIS pack also
+ * asks company and turnover band, p.33). Same rules as the enquiry form.
+ */
+export interface DownloadRequest {
+  readonly name: string;
+  readonly email: string;
+  readonly mobile: string;
+  readonly company: string;
+  readonly turnover: string;
+  readonly consent: boolean;
+}
+
+export const DOWNLOAD_CONSENT_TEXT =
+  "I agree to Finient Growth Advisory contacting me by phone, email and WhatsApp about this download.";
+
+export function validateDownload(d: DownloadRequest, withCompany: boolean): Errors {
+  const e: Errors = {};
+  requireText(e, "name", text(d.name), "name", 2, 80);
+  if (!text(d.email)) e.email = "Please enter your email address.";
+  else if (!EMAIL.test(text(d.email))) e.email = "Please enter a valid email address.";
+  if (!text(d.mobile)) e.mobile = "Please enter your mobile number.";
+  else if (!normaliseIndianMobile(text(d.mobile))) e.mobile = "Please enter a 10-digit Indian mobile number.";
+  if (withCompany) {
+    requireText(e, "company", text(d.company), "company name");
+    if (!(TURNOVER_BANDS as readonly string[]).includes(text(d.turnover))) e.turnover = "Please choose your turnover band.";
+  }
+  if (!d.consent) e.consent = "Please tick the box so we can contact you about this download.";
+  return e;
+}
+
 /** Every field name the forms submit. Used by a test to prove no sensitive identifiers are collected (LEAD-11). */
 export const FIELD_NAMES = [
   "form",
@@ -153,5 +193,6 @@ export const FIELD_NAMES = [
   "software",
   "seats",
   "timeZone",
+  "download",
   "website", // honeypot: hidden from people; bots fill it in
 ] as const;

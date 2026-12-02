@@ -279,3 +279,65 @@ Applies across the site through the shared components, so later pages inherit it
   - Submission goes through `onSubmit` + `startTransition`, not `<form action>`, because React resets a form after an action and would wipe what the visitor typed when there are errors.
 - **Buttons:** "Talk to a partner" and enquiry buttons open `/contact`, with the service preselected (`?service=`). Download buttons now point at their gated download, which is not built (`/downloads/<id>`), so they stay unavailable instead of sending people to a form while promising a file.
 - **Accessibility:** a contrast audit of every page found small labels below AA in the shared data table and a few page labels; they are fixed (0 failures at 1440 and 390px).
+
+## TD-30 — Purposeful interactions — **Decided** (2026-12-02)
+
+Each interaction answers a specific visitor question; none is decorative.
+
+- **Shared rules for every interaction:**
+  - Content is never hidden without JavaScript: client components render the full content until hydrated (`useSyncExternalStore`), and only then add controls.
+  - Controls are native (radio groups, checkboxes) or follow the WAI-ARIA tabs pattern with arrow keys.
+  - Motion is off under reduced motion.
+- **What each interaction does:**
+  - **Scroll reveal** (`Reveal`, in every `SectionHeading`): below-the-fold headings fade and rise 12px once. Anything already on screen is never touched.
+  - **In-page navigation** (`PageNav`) on the six service pages: a sticky bar of the page's sections with a scroll-spy (the last section whose top has passed the bar) and the page's main action on wide screens. Plain anchors; sections carry `scroll-mt` to clear the bar.
+  - **Interactive stages** (`InteractiveSteps`): CFO's first 90 days, Capital Advisory's six steps, the IPO path, US onboarding. A rail of stages with a progress line and a detail panel on wide screens; every stage in full on phones.
+  - **CFO plan finder** (`CfoPlans`): the visitor picks a turnover band taken from the plans' own "Typical turnover" row, and the matching plan is highlighted (listed first on phones). Until then the "Most chosen" plan (brief) is highlighted. Nothing is calculated.
+  - **Compliance frequency filter** (`ComplianceAreas`): "what happens monthly?" Filters come only from each area's own "How often" text.
+  - **Industries sector explorer** (`SectorExplorer`): the brief's eight sectors one at a time, with a list on wide screens. Anchors (`/industries#logistics`) still work.
+  - **Lending Partners directory** (`LenderDirectory`): search by name and filter by type across Addendum 2's 30 names.
+  - **FAQ:** each topic shows its number of visible questions (announced as "8 questions").
+- **Capital Advisory tabs:** each tab opens with who it is for (Addendum 3 Q2, word for word), so business and personal finance read as separate.
+- **Contact:** "How we start" (the homepage band, with its pending numbers) shows what happens after an enquiry (LEAD-10).
+- **Conditional field:** turnover band is optional when the only need is a home loan or LAP. It is a business question, and Addendum 3 Q2 says those loans serve individuals. The same rule is enforced on the server. This is a small, documented departure from the brief's form, where every field is required.
+
+## TD-31 — Free tools, interactive sample MIS, footer clean-up — **Decided** (2026-12-02)
+
+- **Scope (at Finient's request, 2 Dec 2026):**
+  - `/tools`, `/sample-mis` and the six tools are built and live in the route registry (TD-24).
+  - The Finance Health Check and Compliance Calendar are brought forward from phase 2. The calendar ships as an interface only.
+- **Charts without a dependency:**
+  - The brief suggests Apache ECharts (MIS-15). Adding it needs a recorded decision, and the few chart forms used (columns vs target, ageing bars, a line against a limit, a waterfall, stacked columns) are small enough to draw as inline SVG (`src/components/charts/chart-kit.tsx`). So no package is added.
+  - Each chart has a legend when it has two series, a hover tooltip, a text summary (`role="img"` + `aria-label`) and a "View as table" disclosure. The server renders the default state, so text is readable before JavaScript runs.
+  - Colour: navy carries actuals. `#a67b28`, a deeper brand gold at 3:1 or more on white and cream (palette validator), carries targets, limits and the second series. Slate marks reductions in the waterfall.
+  - Navy fails the categorical "chroma floor" check because it is the brand's near-neutral ink. This is accepted: there are never more than three series, and every series is also labelled.
+- **Sample MIS data (`src/content/sample-mis.ts`):**
+  - The data is typed TS, not a sheet or CMS (TD-01). It covers Manufacturing (Demo Manufacturing Co.) and a drafted Logistics company, whose name is pending (F1).
+  - Twelve months, calibrated so the year matches Addendum 2 §7 exactly: sales ₹4,822 lakh, material 65.9%, overheads 21.3%, EBITDA ₹617 lakh (12.8%), finance cost ₹84 lakh, EBTDA ₹533 lakh, CC ₹722 of ₹800 lakh, bank ₹62 lakh, ₹59 lakh past 90 days with Customers C and E. `tests/sample-mis.test.ts` locks these totals.
+  - The monthly split, logistics data, budget, 13-week model, compliance statuses and issues are a **draft for Finient to correct (F2)**. The page says so with a pending marker, and a launch build fails until F2 is settled.
+  - The "What this tells you" notes are drafted by rule from the numbers on screen (finding, then action), so they always match the selected industry and month. Finient replaces the wording.
+- **Before and after:**
+  - Both sides are rendered from the same month's data: a Tally-style P&L export in full rupees, and a one-page MIS in ₹ lakh. Finient's own images (F5) can replace them.
+  - The slider is a native range input over the panel, so it works with mouse, touch and arrow keys, and has a visible focus ring. It appears on `/sample-mis`, homepage band 5 and the CFO page.
+- **Calculators (`src/lib/finance/calculators.ts`):**
+  - The formulas are the brief's, with unit tests against independently computed figures.
+  - The business-loan range is not defined in the brief. "High" uses the target DSCR; "low" uses a DSCR 0.25 stricter. This is explained on the page and needs Finient's confirmation.
+  - The bracketed defaults ([10.5]%, [8.5]%, [10]%, age cap [60/65]) show pending markers (A15). The age cap can be switched between 60 and 65.
+  - Inputs keep what the visitor types, regroup amounts the Indian way, and explain any invalid, zero or negative value.
+  - Every result has the disclaimer, "Talk to a partner" (TOOL-04), the brief's own button, and "Share on WhatsApp". The WhatsApp button opens wa.me with the result text only; nothing is sent until the visitor sends it.
+- **Gated downloads (preview):**
+  - The sample MIS pack asks name, email, mobile, company and turnover band. The Health Check report asks name, email and mobile.
+  - Both share validation with the enquiry form and use a server action that stores and sends nothing. The form says plainly that no file was sent.
+  - The pack files (F4), email delivery (E6) and CRM (E1) are pending. "Download a sample MIS pack" buttons now open this form (`/sample-mis#download`); other downloads stay unavailable.
+- **Compliance calendar:**
+  - It shows inputs and the kinds of filing that apply, never dates. The due-date sheet and its owner (F7, I3) are pending, and a launch build fails while F7 is pending.
+  - The .ics file and reminders are disabled until then.
+  - CALC-15 stays "client written acceptance pending (D12)".
+- **Footer:**
+  - It no longer shows placeholder badges.
+  - Pending details (phone, email, hours, map, social, GSTIN) are left out, but the launch guard still runs for each, so a launch build cannot publish a footer without them.
+  - Links show only when their page is live: Careers, Results, Insights and the unbuilt legal pages are hidden.
+  - The registered office (in the identity line), the non-CA disclaimer and the loan-facilitator disclosure stay.
+- **Homepage industries:**
+  - The five Addendum 2 sectors are now a grid. Manufacturing, Logistics and Education show their own "What we watch" line from the /industries table, word for word, and link to that row.
+  - Services and Performing arts have no approved line (A17), so they show the name only and link to /industries.

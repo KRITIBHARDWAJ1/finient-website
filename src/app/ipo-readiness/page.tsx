@@ -12,6 +12,9 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText } from "@/components/content/pending";
 import { NoteBox } from "@/components/ui/note-box";
+import { PrimaryCtaLink } from "@/components/ui/button";
+import { InteractiveSteps } from "@/components/ui/interactive-steps";
+import { PageNav } from "@/components/ui/page-nav";
 import { IndiaClosing, RelatedServices, ServiceFaq, ServiceHero, ServiceJsonLd } from "@/components/service/service-parts";
 
 export const metadata = pageMetadata("/ipo-readiness");
@@ -34,41 +37,36 @@ export default function IpoReadinessPage() {
   return (
     <>
       <ServiceHero service={service} aside={<WhoFor />} />
+      <PageNav
+        items={[
+          { id: "ready", label: "How we get you ready" },
+          { id: "due-diligence", label: "Due diligence" },
+          { id: "faq", label: "FAQ" },
+        ]}
+        label="On this page"
+        action={<PrimaryCtaLink className="min-h-10 px-4 text-sm" />}
+      />
 
       {/* How we get you ready (IPO-03): five stages on a vertical path. */}
-      <Section labelledBy="ready-heading">
+      <Section id="ready" labelledBy="ready-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-12">
               <SectionHeading id="ready-heading" title="How we get you ready" />
             </div>
           </div>
-          <ol className="relative lg:col-span-8">
-            {page.readiness.map((step, i) => (
-              <li key={i} className="relative grid grid-cols-[3.5rem_1fr] gap-4 pb-12 last:pb-0 sm:grid-cols-[5rem_1fr]">
-                {/* The path: a hairline joining the stages (decorative). */}
-                {i < page.readiness.length - 1 ? (
-                  <span aria-hidden="true" className="absolute bottom-0 left-[1.1rem] top-12 w-px bg-navy/15 sm:left-[1.4rem]" />
-                ) : null}
-                <span aria-hidden="true" className="numeral text-4xl leading-none text-gold sm:text-5xl">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="border-b border-navy/10 pb-10">
-                  <h3 className="text-xl leading-8">
-                    <CopyText copy={step.title} />
-                  </h3>
-                  <p className="mt-3 text-[1.0625rem] leading-8 text-navy/75">
-                    <CopyText copy={step.body} />
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          {/* Five stages on an interactive path (TD-30); every stage in full on phones. */}
+          <div className="lg:col-span-8">
+            <InteractiveSteps
+              label="How we get you ready"
+              stages={page.readiness.map((step) => ({ label: <CopyText copy={step.title} />, body: <CopyText copy={step.body} /> }))}
+            />
+          </div>
         </div>
       </Section>
 
       {/* Due diligence (IPO-04), the second half of the page. */}
-      <Section tone="navy" labelledBy="dd-heading">
+      <Section id="due-diligence" tone="navy" labelledBy="dd-heading">
         <SectionHeading id="dd-heading" title="Due diligence" className="text-white" />
         <ul className="mt-14 grid gap-px bg-cream/15 lg:grid-cols-3">
           {page.dueDiligence.map((row) => (

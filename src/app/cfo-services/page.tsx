@@ -13,9 +13,13 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { StepList } from "@/components/ui/step-list";
+import { InteractiveSteps } from "@/components/ui/interactive-steps";
+import { PageNav } from "@/components/ui/page-nav";
+import { CfoPlans } from "@/components/service/cfo-plans";
 import { SmartLink } from "@/components/ui/smart-link";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { BeforeAfter } from "@/components/mis/before-after";
+import { SAMPLE_MIS_LINK } from "@/content/tools";
 import {
   HeroTicks,
   IndiaClosing,
@@ -31,13 +35,25 @@ export const metadata = pageMetadata("/cfo-services");
 const service = getService("cfo-services");
 const page = CFO_PAGE;
 
+/** In-page navigation (TD-30): the bands a visitor is most likely to jump between. */
+const NAV = [
+  { id: "who", label: "Who it's for" },
+  { id: "included", label: "What's included" },
+  { id: "sample-mis", label: "Sample MIS" },
+  { id: "first-90-days", label: "First 90 days" },
+  { id: "plans", label: "Engagement options" },
+  { id: "compare", label: "Full-time CFO vs Finient" },
+  { id: "faq", label: "FAQ" },
+];
+
 export default function CfoServicesPage() {
   return (
     <>
       <ServiceHero service={service} aside={<HeroTicks service={service} />} />
+      <PageNav items={NAV} label="On this page" action={<PrimaryCtaLink className="min-h-10 px-4 text-sm" />} />
 
       {/* Who it's for, with the trust block "When you don't need us" (CFO-02, CFO-03). */}
-      <Section labelledBy="who-heading">
+      <Section id="who" labelledBy="who-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <SectionHeading id="who-heading" title="Who it's for" />
@@ -72,7 +88,7 @@ export default function CfoServicesPage() {
       </Section>
 
       {/* What's included (CFO-04): area and what we do, as an editorial definition list. */}
-      <Section tone="cream" labelledBy="included-heading">
+      <Section id="included" tone="cream" labelledBy="included-heading">
         <SectionHeading id="included-heading" title="What's included" />
         <dl className="mt-14 border-t border-navy">
           {page.included.map((row) => (
@@ -86,16 +102,38 @@ export default function CfoServicesPage() {
         </dl>
       </Section>
 
-      {/* Your first 90 days (CFO-05). */}
-      <Section labelledBy="ninety-heading">
+      {/* Sample MIS (brief p.29: link and before/after on the CFO page). */}
+      <Section id="sample-mis" labelledBy="sample-heading">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading id="sample-heading" title="See a sample MIS" />
+          <SmartLink
+            hideWhenUnavailable
+            href={SAMPLE_MIS_LINK.href}
+            className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
+          >
+            Explore the full sample MIS <ArrowRightIcon className="size-4" />
+          </SmartLink>
+        </div>
+        <div className="mt-12">
+          <BeforeAfter />
+        </div>
+      </Section>
+
+      {/* Your first 90 days (CFO-05): three interactive stages (TD-30). */}
+      <Section id="first-90-days" labelledBy="ninety-heading">
         <SectionHeading id="ninety-heading" title="Your first 90 days" />
-        <StepList steps={page.firstNinetyDays} className="mt-16" />
+        <div className="mt-14">
+          <InteractiveSteps
+            label="Your first 90 days"
+            stages={page.firstNinetyDays.map((s) => ({ label: <CopyText copy={s.title} />, body: <CopyText copy={s.body} /> }))}
+          />
+        </div>
       </Section>
 
       {/* Engagement options (CFO-06): three plans; fees confirmed by Addendum 2 §5. */}
-      <Section tone="navy" labelledBy="plans-heading">
+      <Section id="plans" tone="navy" labelledBy="plans-heading">
         <SectionHeading id="plans-heading" title="Engagement options" className="text-white" />
-        <TierTable />
+        <CfoPlans tiers={page.tiers} />
         <p className="mt-8 text-sm text-cream/70">{page.tiers.note}</p>
         <div className="mt-10">
           <PrimaryCtaLink surface="dark" />
@@ -103,7 +141,7 @@ export default function CfoServicesPage() {
       </Section>
 
       {/* Full-time CFO vs Finient (CFO-07). */}
-      <Section labelledBy="vs-heading">
+      <Section id="compare" labelledBy="vs-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <SectionHeading id="vs-heading" title="Full-time CFO vs Finient" />
@@ -126,82 +164,6 @@ export default function CfoServicesPage() {
 
       <IndiaClosing />
       <ServiceJsonLd service={service} />
-    </>
-  );
-}
-
-/**
- * The three plans. Wide screens: a real table with the "most chosen" plan
- * marked by a gold rule and label. Phones: one block per plan, every value
- * labelled, so nothing scrolls sideways (GEN-07).
- */
-function TierTable() {
-  const { columns, rows, recommended, recommendedLabel } = page.tiers;
-  return (
-    <>
-      <table className="mt-14 hidden w-full border-collapse text-left text-[0.9375rem] lg:table">
-        <caption className="sr-only">Engagement options: Essential, Growth and Strategic plans</caption>
-        <thead>
-          <tr className="border-b border-cream/20">
-            <td className="w-1/4 py-5" />
-            {columns.map((plan, i) => (
-              <th key={plan} scope="col" className="relative w-1/4 px-6 py-5 align-bottom">
-                {i === recommended ? (
-                  <>
-                    <span className="absolute inset-x-6 -bottom-px h-0.5 bg-gold" aria-hidden="true" />
-                    <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-gold">{recommendedLabel}</span>
-                  </>
-                ) : null}
-                <span className="mt-1 block font-display text-[1.875rem] font-normal tracking-[-0.015em] text-white">{plan}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label} className="border-b border-cream/10 align-top">
-              <th scope="row" className="py-5 pr-6 text-xs font-semibold uppercase tracking-[0.14em] text-cream/60">
-                {row.label}
-              </th>
-              {row.values.map((value, i) => (
-                <td
-                  key={i}
-                  className={`px-6 py-5 leading-7 ${i === recommended ? "bg-cream/[0.04] text-white" : "text-cream/80"} ${
-                    row.label === "Fee" ? "font-medium text-white" : ""
-                  }`}
-                >
-                  <CopyText copy={value} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="mt-12 grid gap-6 lg:hidden">
-        {columns.map((plan, p) => (
-          <section
-            key={plan}
-            aria-label={`${plan} plan`}
-            className={`border px-6 py-7 ${p === recommended ? "border-gold" : "border-cream/15"}`}
-          >
-            {p === recommended ? (
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-gold">{recommendedLabel}</p>
-            ) : null}
-            <h3 className="mt-1 font-display text-[1.875rem] font-normal tracking-[-0.015em] text-white">{plan}</h3>
-            <dl className="mt-5 space-y-4 text-[0.9375rem]">
-              {rows.map((row) => (
-                <div key={row.label} className="border-t border-cream/10 pt-4">
-                  <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-cream/60">{row.label}</dt>
-                  <dd className="mt-1 leading-6 text-cream/90">
-                    <CopyText copy={row.values[p]} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
     </>
   );
 }

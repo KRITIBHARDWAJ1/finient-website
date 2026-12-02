@@ -14,6 +14,7 @@ import { assertNotPendingAtLaunch } from "@/lib/launch";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { NoteBox } from "@/components/ui/note-box";
+import { LenderDirectory } from "@/components/lenders/lender-directory";
 import { IndiaClosing } from "@/components/service/service-parts";
 
 export const metadata: Metadata = {
@@ -43,22 +44,8 @@ export default function LendingPartnersPage() {
         <h2 id="list-heading" className="sr-only">
           Lenders by type
         </h2>
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-          {LENDING_PARTNERS.groups.map((group, g) => (
-            <section key={group.title} aria-labelledby={`lender-group-${g}`} className="border-t border-navy pt-6">
-              <h3 id={`lender-group-${g}`} className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">
-                {group.title}
-              </h3>
-              <ul className="mt-5 divide-y divide-navy/10">
-                {group.lenders.map((name) => (
-                  <li key={name} className="py-3 text-[1.0625rem] leading-6">
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        {/* Search and filter by type (TD-30); every name shows without JavaScript. */}
+        <LenderDirectory groups={LENDING_PARTNERS.groups} />
         <NoteBox tone="disclaimer" body={LENDING_PARTNERS.disclaimer} className="mt-16" />
       </Section>
 
