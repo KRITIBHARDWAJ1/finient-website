@@ -80,10 +80,12 @@ describe("enquiry form rules (T8, LEAD-04…06, LEAD-11)", () => {
     assert.match(src("src/app/contact/page.tsx"), /assertNotPendingAtLaunch\(CRM\.id\)/);
   });
 
-  it("routes buttons: Talk to a partner and enquiries open the form; downloads stay unavailable", () => {
+  it("routes buttons: Talk to a partner and enquiries open the form; downloads without a form stay unavailable", () => {
     assert.equal(isRouteLive("/contact"), true);
     assert.equal(isRouteLive(ctaHref({ kind: "enquiry", label: "Book a discovery call", service: "us-tax-outsourcing" })), true);
-    assert.equal(isRouteLive(ctaHref({ kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" })), false);
+    // The sample MIS pack form exists (/sample-mis#download, preview only); the other downloads have none yet.
+    assert.equal(isRouteLive(ctaHref({ kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" })), true);
+    assert.equal(isRouteLive(ctaHref({ kind: "download", label: "Download the SME IPO checklist", download: "sme-ipo-checklist" })), false);
   });
 });
 

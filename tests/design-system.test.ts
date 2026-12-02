@@ -32,7 +32,9 @@ describe("CtaButton logic (GEN-18)", () => {
 
   it("points download buttons at their gated download, never at the contact page (no file implied)", () => {
     const download: Cta = { kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" };
-    assert.equal(ctaHref(download), "/downloads/sample-mis-pack");
+    // The sample pack has its gated form on /sample-mis (preview: no file is sent); the others stay unavailable.
+    assert.equal(ctaHref(download), "/sample-mis#download");
+    assert.equal(ctaHref({ kind: "download", label: "Download the SME IPO checklist", download: "sme-ipo-checklist" }), "/downloads/sme-ipo-checklist");
     assert.notEqual(ctaHref(download), PRIMARY_CTA_HREF);
     assert.equal(ctaVariant(download), "secondary");
   });

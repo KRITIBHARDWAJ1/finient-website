@@ -300,3 +300,44 @@ Each interaction answers a specific visitor question; none is decorative.
 - **Capital Advisory tabs:** each tab opens with who it is for (Addendum 3 Q2, word for word), so business and personal finance read as separate.
 - **Contact:** "How we start" (the homepage band, with its pending numbers) shows what happens after an enquiry (LEAD-10).
 - **Conditional field:** turnover band is optional when the only need is a home loan or LAP. It is a business question, and Addendum 3 Q2 says those loans serve individuals. The same rule is enforced on the server. This is a small, documented departure from the brief's form, where every field is required.
+
+## TD-31 — Free tools, interactive sample MIS, footer clean-up — **Decided** (2026-12-02)
+
+- **Scope (at Finient's request, 2 Dec 2026):**
+  - `/tools`, `/sample-mis` and the six tools are built and live in the route registry (TD-24).
+  - The Finance Health Check and Compliance Calendar are brought forward from phase 2. The calendar ships as an interface only.
+- **Charts without a dependency:**
+  - The brief suggests Apache ECharts (MIS-15). Adding it needs a recorded decision, and the few chart forms used (columns vs target, ageing bars, a line against a limit, a waterfall, stacked columns) are small enough to draw as inline SVG (`src/components/charts/chart-kit.tsx`). So no package is added.
+  - Each chart has a legend when it has two series, a hover tooltip, a text summary (`role="img"` + `aria-label`) and a "View as table" disclosure. The server renders the default state, so text is readable before JavaScript runs.
+  - Colour: navy carries actuals. `#a67b28`, a deeper brand gold at 3:1 or more on white and cream (palette validator), carries targets, limits and the second series. Slate marks reductions in the waterfall.
+  - Navy fails the categorical "chroma floor" check because it is the brand's near-neutral ink. This is accepted: there are never more than three series, and every series is also labelled.
+- **Sample MIS data (`src/content/sample-mis.ts`):**
+  - The data is typed TS, not a sheet or CMS (TD-01). It covers Manufacturing (Demo Manufacturing Co.) and a drafted Logistics company, whose name is pending (F1).
+  - Twelve months, calibrated so the year matches Addendum 2 §7 exactly: sales ₹4,822 lakh, material 65.9%, overheads 21.3%, EBITDA ₹617 lakh (12.8%), finance cost ₹84 lakh, EBTDA ₹533 lakh, CC ₹722 of ₹800 lakh, bank ₹62 lakh, ₹59 lakh past 90 days with Customers C and E. `tests/sample-mis.test.ts` locks these totals.
+  - The monthly split, logistics data, budget, 13-week model, compliance statuses and issues are a **draft for Finient to correct (F2)**. The page says so with a pending marker, and a launch build fails until F2 is settled.
+  - The "What this tells you" notes are drafted by rule from the numbers on screen (finding, then action), so they always match the selected industry and month. Finient replaces the wording.
+- **Before and after:**
+  - Both sides are rendered from the same month's data: a Tally-style P&L export in full rupees, and a one-page MIS in ₹ lakh. Finient's own images (F5) can replace them.
+  - The slider is a native range input over the panel, so it works with mouse, touch and arrow keys, and has a visible focus ring. It appears on `/sample-mis`, homepage band 5 and the CFO page.
+- **Calculators (`src/lib/finance/calculators.ts`):**
+  - The formulas are the brief's, with unit tests against independently computed figures.
+  - The business-loan range is not defined in the brief. "High" uses the target DSCR; "low" uses a DSCR 0.25 stricter. This is explained on the page and needs Finient's confirmation.
+  - The bracketed defaults ([10.5]%, [8.5]%, [10]%, age cap [60/65]) show pending markers (A15). The age cap can be switched between 60 and 65.
+  - Inputs keep what the visitor types, regroup amounts the Indian way, and explain any invalid, zero or negative value.
+  - Every result has the disclaimer, "Talk to a partner" (TOOL-04), the brief's own button, and "Share on WhatsApp". The WhatsApp button opens wa.me with the result text only; nothing is sent until the visitor sends it.
+- **Gated downloads (preview):**
+  - The sample MIS pack asks name, email, mobile, company and turnover band. The Health Check report asks name, email and mobile.
+  - Both share validation with the enquiry form and use a server action that stores and sends nothing. The form says plainly that no file was sent.
+  - The pack files (F4), email delivery (E6) and CRM (E1) are pending. "Download a sample MIS pack" buttons now open this form (`/sample-mis#download`); other downloads stay unavailable.
+- **Compliance calendar:**
+  - It shows inputs and the kinds of filing that apply, never dates. The due-date sheet and its owner (F7, I3) are pending, and a launch build fails while F7 is pending.
+  - The .ics file and reminders are disabled until then.
+  - CALC-15 stays "client written acceptance pending (D12)".
+- **Footer:**
+  - It no longer shows placeholder badges.
+  - Pending details (phone, email, hours, map, social, GSTIN) are left out, but the launch guard still runs for each, so a launch build cannot publish a footer without them.
+  - Links show only when their page is live: Careers, Results, Insights and the unbuilt legal pages are hidden.
+  - The registered office (in the identity line), the non-CA disclaimer and the loan-facilitator disclosure stay.
+- **Homepage industries:**
+  - The five Addendum 2 sectors are now a grid. Manufacturing, Logistics and Education show their own "What we watch" line from the /industries table, word for word, and link to that row.
+  - Services and Performing arts have no approved line (A17), so they show the name only and link to /industries.

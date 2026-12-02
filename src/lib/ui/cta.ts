@@ -12,12 +12,21 @@ import { PRIMARY_CTA } from "../brand.ts";
 import { PRIMARY_CTA_HREF } from "../../content/navigation.ts";
 import type { Cta, InternalHref } from "../../content/types/common.ts";
 
+/**
+ * Downloads whose gated form already exists on a page. The form checks the
+ * details but sends no file until the files and delivery are connected
+ * (F4, E1, E6), and says so. The rest stay unavailable (TD-24).
+ */
+const DOWNLOAD_FORMS: Partial<Record<Extract<Cta, { kind: "download" }>["download"], InternalHref>> = {
+  "sample-mis-pack": "/sample-mis#download",
+};
+
 export function ctaHref(cta: Cta): InternalHref {
   switch (cta.kind) {
     case "secondary":
       return cta.href;
     case "download":
-      return `/downloads/${cta.download}`;
+      return DOWNLOAD_FORMS[cta.download] ?? `/downloads/${cta.download}`;
     case "enquiry":
       return `${PRIMARY_CTA_HREF}?service=${cta.service}`;
     case "primary":

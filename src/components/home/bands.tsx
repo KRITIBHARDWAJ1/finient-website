@@ -13,7 +13,9 @@ import type { HomeBand } from "@/content/home";
 import type { Person } from "@/content/types/people";
 import type { Service } from "@/content/types/services";
 import type { FaqSet } from "@/content/types/faq";
-import { TOOLS_INDEX_HREF, type ToolLink } from "@/content/tools";
+import { SAMPLE_MIS_LINK, TOOLS_INDEX_HREF } from "@/content/tools";
+import type { HomepageSector } from "@/content/industries";
+import { BeforeAfter } from "@/components/mis/before-after";
 import { isLive } from "@/content/navigation";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
@@ -135,6 +137,23 @@ export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
           className="lg:col-span-8"
         />
       </div>
+
+      {/* Before and after (brief p.29: homepage band 5): the same fictional company and month on both sides. */}
+      <div className="mt-20 rounded-sm bg-cream p-5 text-navy sm:p-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h3 className="font-display text-[1.75rem] font-normal leading-tight tracking-[-0.015em] sm:text-[2.25rem]">Before and after</h3>
+          <SmartLink
+            hideWhenUnavailable
+            href={`${SAMPLE_MIS_LINK.href}#before-after`}
+            className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
+          >
+            Explore the full sample MIS <ArrowRightIcon className="size-4" />
+          </SmartLink>
+        </div>
+        <div className="mt-6">
+          <BeforeAfter />
+        </div>
+      </div>
     </Section>
   );
 }
@@ -203,76 +222,106 @@ export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
   );
 }
 
-/** Band 10: free tools (HOME-14), as a hairline grid. Phase 2 tools link to /tools until they are live. */
+/**
+ * Band 10: free tools (HOME-14). The sample MIS leads as the featured piece
+ * (p.29), then the six tools with one line each, each opening its own page.
+ */
 export function ToolTiles({ band }: { band: Band<"tools"> }) {
-  const href = (tool: ToolLink) => (isLive(tool) ? tool.href : TOOLS_INDEX_HREF);
   return (
     <Section tone="cream" labelledBy="tools-heading">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-4">
-          <SectionHeading id="tools-heading" title={band.title} />
-        </div>
-        <ul className="grid gap-px border border-navy/10 bg-navy/10 sm:grid-cols-2 lg:col-span-8">
-          {band.tiles.map((tool, i) => {
-            const target = href(tool);
-            const body = (
-              <>
-                <span aria-hidden="true" className="numeral text-sm text-gold">
-                  {pad(i + 1)}
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading id="tools-heading" title={band.title} />
+        <SmartLink
+          hideWhenUnavailable
+          href={TOOLS_INDEX_HREF}
+          className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
+        >
+          All tools <ArrowRightIcon className="size-4" />
+        </SmartLink>
+      </div>
+      <div className="mt-14 grid gap-px border border-navy/10 bg-navy/10 lg:grid-cols-12">
+        <SmartLink
+          href={SAMPLE_MIS_LINK.href}
+          className="surface-dark group flex flex-col justify-between gap-10 bg-ink p-8 text-cream transition-colors hover:bg-navy sm:p-10 lg:col-span-5"
+          unavailableClassName="hover:bg-ink"
+        >
+          <span>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gold">Start here</span>
+            <span className="mt-5 block font-display text-[2.25rem] leading-[1.08] tracking-[-0.015em] text-white">{SAMPLE_MIS_LINK.label}</span>
+            <span className="mt-4 block max-w-sm text-[1.0625rem] leading-8 text-cream/80">{SAMPLE_MIS_LINK.summary}</span>
+          </span>
+          <span className="inline-flex items-center gap-2 text-[0.9375rem] font-medium text-white">
+            Open the sample MIS
+            <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </SmartLink>
+        <ul className="grid gap-px bg-navy/10 sm:grid-cols-2 lg:col-span-7">
+          {band.tiles.filter(isLive).map((tool) => (
+            <li key={tool.href} className="bg-cream">
+              <SmartLink
+                href={tool.href}
+                className="group flex h-full min-h-40 flex-col justify-between gap-4 p-7 transition-colors hover:bg-white"
+                unavailableClassName="hover:bg-cream"
+              >
+                <span>
+                  <span className="block text-lg font-medium leading-snug text-navy">{tool.label}</span>
+                  <span className="mt-2 block text-[0.9375rem] leading-6 text-navy/70">{tool.summary}</span>
                 </span>
-                <span className="mt-6 block text-lg font-medium leading-snug text-navy">{tool.label}</span>
-              </>
-            );
-            return isRouteLive(target) ? (
-              <li key={tool.href} className="bg-cream">
-                <SmartLink
-                  href={target}
-                  className="group flex min-h-36 flex-col justify-between p-7 transition-colors hover:bg-white"
-                >
-                  <span>{body}</span>
-                  <ArrowRightIcon className="mt-4 size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
-                </SmartLink>
-              </li>
-            ) : (
-              // Not built yet (TD-24): listed without an arrow or hover, so it doesn't read as a working link.
-              <li key={tool.href} data-unavailable={target} className="flex min-h-36 flex-col bg-cream p-7">
-                {body}
-              </li>
-            );
-          })}
+                <ArrowRightIcon className="size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
+              </SmartLink>
+            </li>
+          ))}
         </ul>
       </div>
     </Section>
   );
 }
 
-/** Band 11: industries we know (HOME-15), set as large serif type; the client's five sectors (Addendum 2). */
-export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly string[] }) {
+/**
+ * Band 11: industries we know (HOME-15). The client's five sectors (Addendum 2),
+ * as a grid. Where the /industries table (p.21–22) has a row for the sector,
+ * its "What we watch" line is shown word for word and the card opens that row;
+ * Services and Performing arts have no approved line yet, so they show the
+ * name only and open the Industries page.
+ */
+export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly HomepageSector[] }) {
   return (
     <Section labelledBy="industries-heading">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-4">
-          <SectionHeading id="industries-heading" title={band.title} />
-        </div>
-        <ul className="flex flex-wrap items-baseline gap-x-5 gap-y-3 lg:col-span-8 lg:pt-3">
-          {sectors.map((sector, i) => (
-            <li key={sector} className="flex items-baseline gap-5">
-              <SmartLink
-                href="/industries"
-                className="font-display text-[2rem] leading-tight tracking-[-0.015em] text-navy decoration-gold decoration-1 underline-offset-8 hover:underline sm:text-[2.75rem]"
-                unavailableClassName="hover:no-underline"
-              >
-                {sector}
-              </SmartLink>
-              {i < sectors.length - 1 ? (
-                <span aria-hidden="true" className="text-2xl text-gold/70">
-                  /
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading id="industries-heading" title={band.title} />
+        <SmartLink
+          hideWhenUnavailable
+          href="/industries"
+          className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
+        >
+          All industries <ArrowRightIcon className="size-4" />
+        </SmartLink>
       </div>
+      <ul className="mt-14 grid gap-px border-y border-navy/12 bg-navy/12 sm:grid-cols-2 lg:grid-cols-5">
+        {sectors.map((sector, i) => (
+          <li key={sector.name} className="bg-white">
+            <SmartLink
+              href={sector.slug ? `/industries#${sector.slug}` : "/industries"}
+              className="group flex h-full min-h-48 flex-col justify-between gap-6 py-7 transition-colors hover:bg-cream sm:px-6"
+              unavailableClassName="hover:bg-white"
+            >
+              <span>
+                <span aria-hidden="true" className="numeral text-sm text-navy/70">
+                  {pad(i + 1)}
+                </span>
+                <span className="mt-4 block font-display text-[1.75rem] leading-tight tracking-[-0.015em] text-navy">{sector.name}</span>
+                {sector.watch ? (
+                  <span className="mt-3 block text-[0.9375rem] leading-6 text-navy/70">
+                    <span className="sr-only">What we watch: </span>
+                    {sector.watch}
+                  </span>
+                ) : null}
+              </span>
+              <ArrowRightIcon className="size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

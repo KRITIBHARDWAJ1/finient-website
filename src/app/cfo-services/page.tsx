@@ -18,6 +18,8 @@ import { PageNav } from "@/components/ui/page-nav";
 import { CfoPlans } from "@/components/service/cfo-plans";
 import { SmartLink } from "@/components/ui/smart-link";
 import { ArrowRightIcon } from "@/components/ui/icons";
+import { BeforeAfter } from "@/components/mis/before-after";
+import { SAMPLE_MIS_LINK } from "@/content/tools";
 import {
   HeroTicks,
   IndiaClosing,
@@ -37,6 +39,7 @@ const page = CFO_PAGE;
 const NAV = [
   { id: "who", label: "Who it's for" },
   { id: "included", label: "What's included" },
+  { id: "sample-mis", label: "Sample MIS" },
   { id: "first-90-days", label: "First 90 days" },
   { id: "plans", label: "Engagement options" },
   { id: "compare", label: "Full-time CFO vs Finient" },
@@ -97,6 +100,23 @@ export default function CfoServicesPage() {
             </div>
           ))}
         </dl>
+      </Section>
+
+      {/* Sample MIS (brief p.29: link and before/after on the CFO page). */}
+      <Section id="sample-mis" labelledBy="sample-heading">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading id="sample-heading" title="See a sample MIS" />
+          <SmartLink
+            hideWhenUnavailable
+            href={SAMPLE_MIS_LINK.href}
+            className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
+          >
+            Explore the full sample MIS <ArrowRightIcon className="size-4" />
+          </SmartLink>
+        </div>
+        <div className="mt-12">
+          <BeforeAfter />
+        </div>
       </Section>
 
       {/* Your first 90 days (CFO-05): three interactive stages (TD-30). */}
