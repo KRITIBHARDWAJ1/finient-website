@@ -47,9 +47,9 @@ export type HomeBand =
       readonly ctas: readonly [Cta, Cta];
       readonly smallPrint: string;
       /**
-       * Decorative hero film supplied by Finient (Google Veo, 1280×720, 7.9 s).
-       * Served unchanged from public/videos: its watermark and content
-       * credentials must stay intact (TD-26). Poster = the film's first frame.
+       * Decorative hero film (watermark-free export, 1280×720, 7.9 s), served
+       * unchanged from public/videos (TD-26). Poster = the film's first frame.
+       * A replacement drops in by changing src, poster, width and height.
        */
       readonly film: {
         readonly src: `/videos/${string}.mp4`;
@@ -152,9 +152,10 @@ export const HOME_BANDS: readonly HomeBand[] = [
       { kind: "secondary", label: "Check loan eligibility", href: "/tools/business-loan-eligibility" },
     ],
     smallPrint: "A partner calls back within one working day. No obligation.",
+    // Watermark-free export (2 Dec 2026), served unchanged; poster = its first frame.
     film: {
-      src: "/videos/finient-hero.mp4",
-      poster: "/videos/finient-hero-poster.webp",
+      src: "/videos/finient-hero-clean.mp4",
+      poster: "/videos/finient-hero-clean-poster.webp",
       width: 1280,
       height: 720,
     },

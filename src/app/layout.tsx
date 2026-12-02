@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 import { HOME_TITLE, ONE_LINE_DESCRIPTION, SITE_NAME } from "@/lib/brand";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -10,6 +10,14 @@ import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+// TD-27: temporary display face for H1/H2 (editorial serif), also replaced when D2 arrives.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -29,7 +37,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${geistSans.variable} ${newsreader.variable} h-full antialiased`}>
       {/* Bottom padding below xl keeps content clear of the sticky mobile/tablet bar (NAV-05). */}
       <body className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] xl:pb-0">
         <a

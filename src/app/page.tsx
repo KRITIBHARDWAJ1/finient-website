@@ -14,28 +14,33 @@ import { HOMEPAGE_SECTORS } from "@/content/industries";
 import { SERVICES } from "@/content/services/index";
 import { TEAM } from "@/content/team";
 import { Container } from "@/components/layout/container";
-import { Section } from "@/components/layout/section";
-import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText } from "@/components/content/pending";
-import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
-import { FaqAccordion } from "@/components/ui/faq-accordion";
-import { ServiceCard } from "@/components/ui/service-card";
-import { StepList } from "@/components/ui/step-list";
+import { CtaButton } from "@/components/ui/button";
 import { HeroVideo } from "@/components/home/hero-video";
 import { SampleMisCard } from "@/components/home/sample-mis-card";
 import { TrustStrip } from "@/components/home/trust-strip";
 import {
   ClosingBand,
+  FaqBand,
+  HowWeStart,
   IndustryChips,
   MonthlyInbox,
   PainCards,
   PartnerCards,
+  ServiceIndex,
   TestimonialSlots,
   ToolTiles,
   WhyOneFirm,
 } from "@/components/home/bands";
 
+/** "A. B." → ["A.", " B."]: the hero H1's second sentence is set in a softer tone; the text is unchanged. */
+function splitFirstSentence(text: string): [string, string] {
+  const end = text.indexOf(". ");
+  return end === -1 ? [text, ""] : [text.slice(0, end + 1), text.slice(end + 1)];
+}
+
 function Hero({ band }: { band: Extract<HomeBand, { type: "hero" }> }) {
+  const [lead, rest] = splitFirstSentence(band.h1);
   return (
     /*
       Cinematic hero (TD-26). A deep navy stage; the film is a layer of it, not
@@ -47,30 +52,32 @@ function Hero({ band }: { band: Extract<HomeBand, { type: "hero" }> }) {
       masked, cropped or covered: the film keeps its 16:9 ratio, the mask is
       fully opaque at that corner, and the card keeps clear of it.
       Phones and tablets: copy, then the film edge to edge, then the card.
+      The film's shape comes from the asset's own width and height (home.ts),
+      so a clean replacement export drops in without layout changes.
     */
-    <section
-      aria-labelledby="hero-heading"
-      className="surface-dark relative isolate overflow-hidden border-b border-gold/15 bg-navy text-cream"
-    >
+    <section aria-labelledby="hero-heading" className="surface-dark relative isolate overflow-hidden bg-ink text-cream">
       {/* Depth: the navy deepens towards the film, the colour of its own backdrop. */}
       <div aria-hidden="true" className="hero-backdrop absolute inset-0 -z-10" />
 
-      <Container className="grid gap-10 pb-14 pt-12 sm:pt-16 xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] xl:items-start xl:gap-14 xl:pb-44 xl:pt-20">
-        <div className="hero-rise relative z-10">
-          <div className="h-1 w-14 rounded-full bg-gold" aria-hidden="true" />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-gold">{band.eyebrow}</p>
-          <h1 id="hero-heading" className="mt-4 text-4xl leading-[1.08] text-white sm:text-5xl lg:text-[3.6rem]">
-            {band.h1}
+      <Container className="grid gap-12 pb-16 pt-14 sm:pt-20 xl:grid-cols-12 xl:items-start xl:gap-10 xl:pb-48 xl:pt-24">
+        <div className="hero-rise relative z-10 xl:col-span-7">
+          <p className="eyebrow text-cream/75">{band.eyebrow}</p>
+          <h1
+            id="hero-heading"
+            className="mt-7 max-w-[13ch] text-[2.75rem] leading-[1.02] text-white sm:text-[4rem] xl:text-[4.75rem] 2xl:text-[5.25rem]"
+          >
+            {lead}
+            {rest ? <span className="text-cream/60">{rest}</span> : null}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-cream/85">
+          <p className="mt-8 max-w-xl text-lg leading-8 text-cream/80 sm:text-[1.1875rem] sm:leading-[1.75]">
             <CopyText copy={band.subhead} />
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             {band.ctas.map((cta, i) => (
               <CtaButton key={i} cta={cta} surface="dark" />
             ))}
           </div>
-          <p className="mt-4 text-sm text-cream/70">{band.smallPrint}</p>
+          <p className="mt-5 text-sm text-cream/60">{band.smallPrint}</p>
         </div>
 
         {/* In the flow on phones and tablets (edge to edge, no overlap); a backdrop layer from xl. */}
@@ -80,11 +87,12 @@ function Hero({ band }: { band: Extract<HomeBand, { type: "hero" }> }) {
             poster={band.film.poster}
             width={band.film.width}
             height={band.film.height}
-            className="hero-film block aspect-video h-auto w-full object-contain"
+            className="hero-film block h-auto w-full object-contain"
           />
         </div>
 
-        <div className="hero-rise hero-rise-late relative z-10 lg:max-w-3xl xl:col-start-2 xl:row-start-1 xl:max-w-none">
+        {/* The panel sits a little lower than the copy, over the film, and keeps clear of its bottom-right corner. */}
+        <div className="hero-rise hero-rise-late relative z-10 lg:max-w-2xl xl:col-span-5 xl:col-start-8 xl:row-start-1 xl:mt-16 xl:max-w-none">
           <SampleMisCard card={band.sampleMisCard} />
         </div>
       </Container>
@@ -101,30 +109,11 @@ function renderBand(band: HomeBand): ReactNode {
     case "painCards":
       return <PainCards band={band} />;
     case "services":
-      return (
-        <Section tone="cream" labelledBy="services-heading">
-          <SectionHeading id="services-heading" title={band.title} />
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((service) => (
-              <li key={service.slug}>
-                <ServiceCard service={service} />
-              </li>
-            ))}
-          </ul>
-        </Section>
-      );
+      return <ServiceIndex band={band} services={SERVICES} />;
     case "whyOneFirm":
       return <WhyOneFirm band={band} />;
     case "howWeStart":
-      return (
-        <Section tone="cream" labelledBy="start-heading">
-          <SectionHeading id="start-heading" title={band.title} />
-          <StepList steps={band.steps} className="mt-10" />
-          <div className="mt-10">
-            <CtaButton cta={band.cta} />
-          </div>
-        </Section>
-      );
+      return <HowWeStart band={band} />;
     case "monthlyInbox":
       return <MonthlyInbox band={band} />;
     case "results":
@@ -139,28 +128,7 @@ function renderBand(band: HomeBand): ReactNode {
     case "people":
       return <PartnerCards band={band} partners={TEAM.partners} />;
     case "faq":
-      return (
-        <Section tone="cream" labelledBy="faq-heading">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-            <div>
-              <SectionHeading id="faq-heading" title="Frequently asked questions" />
-              <div className="mt-8 hidden lg:block">
-                <p className="text-sm text-navy/75">Still have a question?</p>
-                <div className="mt-3">
-                  <PrimaryCtaLink />
-                </div>
-              </div>
-            </div>
-            <div>
-              <FaqAccordion set={FAQ_SETS[band.faqSet]} />
-              <div className="mt-8 flex flex-wrap items-center gap-3 lg:hidden">
-                <p className="text-sm text-navy/75">Still have a question?</p>
-                <PrimaryCtaLink />
-              </div>
-            </div>
-          </div>
-        </Section>
-      );
+      return <FaqBand set={FAQ_SETS[band.faqSet]} />;
     case "closing":
       return <ClosingBand band={band} />;
   }

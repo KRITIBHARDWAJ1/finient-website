@@ -10,7 +10,21 @@ import { visibleFaqItems } from "@/lib/content/faq";
 import { faqPageJsonLd } from "@/lib/seo/json-ld";
 import { CopyText } from "@/components/content/pending";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ChevronDownIcon } from "./icons";
+
+/** Plus that becomes a minus when the question is open (decorative). */
+function ToggleIcon() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-current/20 transition-colors group-open:border-gold group-hover:border-current/50"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M2 7h10" />
+        <path d="M7 2v10" className="origin-center transition-transform duration-200 group-open:scale-y-0" />
+      </svg>
+    </span>
+  );
+}
 
 export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?: string }) {
   const items = visibleFaqItems(set);
@@ -18,15 +32,15 @@ export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?:
 
   return (
     <div className={className}>
-      <div className="divide-y divide-navy/10 border-y border-navy/10">
+      <div className="divide-y divide-current/12 border-y border-current/12">
         {items.map((item) => (
           // Each question has its own anchor (Addendum 3), e.g. /#cfo-cost.
           <details key={item.id} id={item.id} className="group scroll-mt-6">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium leading-7 tracking-[-0.005em] [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>
-              <ChevronDownIcon className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+              <ToggleIcon />
             </summary>
-            <div className="pb-5 pr-9 text-sm leading-7 opacity-90">
+            <div className="max-w-2xl pb-7 pr-12 text-base leading-8 opacity-80">
               <CopyText copy={item.answer} />
               {item.list ? (
                 <ol className="mt-3 list-decimal space-y-1.5 pl-5">

@@ -12,7 +12,8 @@ export function MobileActionBar() {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy/10 bg-white/95 px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur xl:hidden">
       <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
         <ContactAction channel="whatsapp" number={SITE.contact.whatsapp} display="button" />
-        <PrimaryCtaLink />
+        {/* Tighter padding: each half is ~160px wide on a 360px phone. */}
+        <PrimaryCtaLink className="min-h-11 gap-2 px-3" />
       </div>
     </div>
   );

@@ -9,6 +9,46 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-02 (Session 13: site-wide visual redesign)
+
+Branch `feat/visual-redesign` (from `feat/hero-video`, which is not yet merged). Not committed: for local review first. T5 not started.
+
+**AUDIT (main weaknesses):**
+1. One temporary sans at one heading style, small body text.
+2. The same heading-plus-rounded-card-grid layout in five bands, with the same rhythm everywhere.
+3. Pills and rounded-2xl shapes throughout.
+4. A white MIS slab on the dark hero, and the trust strip merging with the hero.
+5. Sparse industries and tools bands.
+6. Generic nav dropdowns and a flat footer.
+7. No custom 404.
+
+**WORK COMPLETED (TD-27; no content, figures, links or behaviour changed):**
+- **Type system:** Newsreader display serif for H1/H2 (built-in `next/font`, no new package), Geist for text, eyebrow and numeral styles, element defaults in `@layer base`.
+- **Shared components:** buttons, cards, service card, tick list, step timeline, note box, data table (dark-surface support and an emphasised column), underline tabs, FAQ accordion with a plus/minus icon, section and section heading.
+- **Header and navigation:** typographic links with a gold underline; refined dropdown and mega-menu panels; a mobile sheet menu.
+- **Homepage:** a new layout for every band (see TD-27). The hero MIS card is now a dark instrument panel; the trust strip is a hairline ledger.
+- **Footer:** brand statement, link columns, contact strip, legal block.
+- **404 page:** added.
+
+**TESTS PERFORMED:**
+- Browser at 360/390/768/1024/1280/1440:
+  - no horizontal overflow; only the skip link and home are live links, none dead
+  - all homepage content present: 5 sector chips, 3 testimonial placeholders, 6 FAQ anchors
+  - no internal wording visible
+- Hero: video muted, looping, no controls; card and copy never on the watermark corner.
+- WCAG contrast audit of all text at 360/768/1440: 0 failures after one fix (trust-strip footnote).
+- Reduced motion: entrance animation off.
+
+**NOT DONE:** client design sign-off (BRD-05); brand fonts still pending (D2).
+
+**UPDATE (same day): watermark-free hero film (TD-26).**
+- `docs/video_no_watermark.mp4`: 1280×720, 16:9, 7.93 s, 24 fps, H.264 High 3.1 with AAC stereo, 5.98 MB; no watermark, no content credentials.
+- Copied unchanged to `public/videos/finient-hero-clean.mp4`, with a new first-frame poster; the hero reference is switched to it. Layout, panel, animation and playback rules are unchanged.
+- The test size budget is raised to 6 MiB for this file (compression is recommended).
+- Verified at 360–1440px: plays muted, looping and inline with no controls; 16:9 with nothing cropped or stretched; same geometry as before; reduced motion shows the new poster. The old film and poster are no longer referenced.
+
+---
+
 ## DATE: 2026-12-01 (Session 12: homepage hero film)
 
 Branch `feat/hero-video` (from `main` after PR #8). T5 not started.

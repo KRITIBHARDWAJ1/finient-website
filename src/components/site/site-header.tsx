@@ -22,7 +22,7 @@ export function SiteHeader() {
 
   return (
     <header className="relative z-40 border-b border-navy/10 bg-white">
-      <Container className="flex h-16 items-center justify-between gap-4 lg:h-20">
+      <Container className="flex h-[4.5rem] items-center justify-between gap-6 xl:h-[5.25rem]">
         <Link href="/" className="shrink-0 rounded-md">
           <Image
             src={logo.src}
@@ -37,19 +37,22 @@ export function SiteHeader() {
 
         <DesktopNav />
 
-        <div className="hidden items-center gap-3 xl:flex">
+        <div className="hidden items-center gap-6 xl:flex">
           {phone.kind === "confirmed" ? (
-            <a href={`tel:${phone.value.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy">
-              <PhoneIcon className="size-4" />
+            <a
+              href={`tel:${phone.value.replace(/[^\d+]/g, "")}`}
+              className="inline-flex items-center gap-2 text-[0.9375rem] font-medium tabular-nums text-navy hover:text-navy/70"
+            >
+              <PhoneIcon className="size-4 text-gold" />
               {phone.value}
             </a>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-sm text-navy/70">
-              <PhoneIcon className="size-4" />
+            <span className="inline-flex items-center gap-2 text-sm text-navy/70">
+              <PhoneIcon className="size-4 text-gold" />
               <PendingMark value={phone} label="Phone" />
             </span>
           )}
-          <PrimaryCtaLink />
+          <PrimaryCtaLink className="min-h-11 px-5" />
         </div>
 
         <div className="flex items-center gap-1 xl:hidden">

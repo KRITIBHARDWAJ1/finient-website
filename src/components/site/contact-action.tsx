@@ -36,7 +36,7 @@ export function ContactAction({
   const shape =
     display === "icon"
       ? "size-11 justify-center rounded-full"
-      : "min-h-11 justify-center gap-2 rounded-full px-4 text-sm font-semibold";
+      : "min-h-11 justify-center gap-2 rounded-xs px-4 text-[0.9375rem] font-medium";
 
   if (number.kind === "pending") {
     assertNotPendingAtLaunch(number.id); // TD-23: never publish a placeholder number

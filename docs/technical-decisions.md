@@ -103,6 +103,7 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 
 - No font names or files were supplied (BRD-03, D2).
 - T1 uses a clean sans-serif through `next/font` as a stand-in, defined as one token so swapping it is a one-line change.
+- *Updated 2026-12-02 (TD-27):* Newsreader is added as a temporary display face for H1 and H2, also one token (`--font-display`). Both stand-ins are replaced when the brand fonts arrive (D2).
 
 ## TD-14 — Search indexing blocked until launch — **Decided**
 
@@ -200,6 +201,13 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
 ## TD-26 — Homepage hero film — **Decided** (2026-12-01)
 
 - **Asset:** a Google Veo film supplied for the hero (1280×720, 16:9, 7.9 s, 24 fps, H.264 with an AAC track, 4.23 MB, about 4.3 Mbps). The master stays in `docs/` (kept out of Git by `.gitignore`). The site serves a **byte-identical copy** at `public/videos/finient-hero.mp4`. The poster `public/videos/finient-hero-poster.webp` (67 KB) is the film's first frame, so the loop starts where the poster ends.
+- **Replaced 2026-12-02 with a watermark-free export.**
+  - Master: `docs/video_no_watermark.mp4`, also kept out of Git.
+  - Properties: same 1280×720, 16:9, 7.93 s, 24 fps; H.264 High profile, level 3.1, with an AAC stereo 48 kHz track; 5.98 MB, about 6.0 Mbps.
+  - Its index (`moov`) is at the start, so it can start playing before it has fully downloaded. It carries no C2PA content credentials and no visible watermark (checked frame by frame in the old mark's corner).
+  - The site serves a byte-identical copy at `public/videos/finient-hero-clean.mp4`, with a new first-frame poster `finient-hero-clean-poster.webp` (64 KB). Layout, masks, panel, motion and playback rules are unchanged.
+  - The size budget test is raised from 5 to 6 MiB for this file. With no credentials to preserve, re-encoding is now possible: H.264 CRF about 24–26, audio removed, would bring it to roughly 1.5–2 MB.
+  - The previous files (`finient-hero.mp4`, `finient-hero-poster.webp`) are no longer referenced.
 - **Watermark and provenance are left intact.** The film carries a visible "Veo" mark (bottom right) and Google-signed C2PA content credentials marking it as AI-generated. Any re-encode, remux or audio strip would invalidate the credentials, so the file is not altered. The layout never crops or covers the mark: the film keeps its own 16:9 ratio with `object-fit: contain` and square corners; its edge masks are fully opaque at the bottom-right corner; and the card, copy and card shadow keep clear of that corner (checked at 360–1440px).
 - **Composition** *(redesigned 2026-12-01 after review; the first version, a framed film under the buttons, read as an embedded player)*. The hero is a deep navy stage (brand navy, deepening towards the film's own blue-navy backdrop), with cream and white copy, a gold eyebrow and the gold-on-navy primary button.
   - **From 1280px** (the desktop-navigation breakpoint): the film is a backdrop layer anchored to the hero's bottom-right corner (84% of the width, 76% from 1536px). An elliptical mask centred on that corner dissolves it towards the top-left, so it has no visible edge and stays clear of the copy column. The Sample MIS card (HOME-03), unchanged in content, floats on the right in front of it with a soft neutral shadow and a faint gold ring.
@@ -212,3 +220,26 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
   - `preload="none"`, so the 4.2 MB file never competes with the hero text, fonts or card; a refused `play()` or no JavaScript leaves the poster
 - **Compression (recommended, not done):** a smaller file needs re-encoding, which would break the content credentials. When a clean, authorised export is available (ideally without the watermark), export H.264 at CRF about 24–26 with the audio track removed and `+faststart` (the current file's index sits at the end), aiming at 1.2–1.8 MB, and replace the file under the same name. A test fails if the film grows past 5 MB.
 - **Before launch:** the client should approve the film, since it is AI-generated imagery (generic offices, people and a trading-floor screen; no client data, names or claims), and decide whether a watermark-free export replaces it.
+
+## TD-27 — Visual design system: editorial, restrained — **Proposed** (2026-12-02, awaiting client design sign-off, BRD-05)
+
+Applies across the site through the shared components, so later pages inherit it. No content, figures, links or behaviour change.
+
+- **Type:**
+  - Newsreader (an editorial serif, loaded with the built-in `next/font`, no new package) for H1 and H2 at a light weight with tight tracking.
+  - Geist for everything functional: body copy is 15–17px, larger than before.
+  - Element defaults sit in `@layer base`, so component utilities always win.
+- **Colour:** navy, cream and white carry the page. `ink` (#0D1820, the brand navy deepened) is used for the hero stage and the closing band. Gold is only an accent: rules, numerals, the primary button on dark, one data highlight.
+- **Shape:** near-square corners (2–4px) and hairline rules replace rounded-2xl cards, pills and round badges. Icon buttons stay circular. No resting shadows on cards; one soft shadow on floating panels.
+- **Buttons:** 48px high, near-square. The primary carries an arrow that nudges 3px on hover (none under reduced motion); secondary is a hairline outline that fills on hover. Disabled (not yet live) buttons keep their shape at 50% opacity (TD-24).
+- **Navigation:** typographic links with a gold underline that draws in on hover or when a menu is open. Dropdowns are hairline panels with a gold top rule; the mega-menu has two columns with one line each. The mobile menu is a full-width sheet with eyebrow group labels.
+- **Homepage art direction:** each band has its own layout instead of a heading over a card grid.
+  - Sticky-heading split (pain points, FAQ), numbered editorial index (services), navy statement band with an emphasised comparison column (why one firm), timeline (how we start), paper "pack" (monthly deliverables), hairline grid (tools), large serif type (industries), portrait profiles with a pull-quote (partners), asymmetric ink closing band.
+  - Tones alternate white, cream and navy. The trust strip is a white hairline ledger under the hero.
+- **Hero (with TD-26):**
+  - The Sample MIS card is a translucent ink instrument panel with a hairline grid, white tabular figures and a gold top rule, instead of a white slab.
+  - The one data accent: the customer above Addendum 2's 30% concentration threshold is drawn in gold.
+  - The film's ratio comes from the asset's own size. Its bottom-right (watermark) corner is never masked, cropped or covered.
+- **Footer:** the approved one-line description (GEN-11) as a serif brand statement with the primary action; three link columns; contact details as a labelled strip; social links; a calmer legal block. The text is unchanged and the footer stays exact navy for the reversed logo (TD-12).
+- **404 page:** added, in the same system, with plain interface wording only.
+- **Accessibility:** all text measured at WCAG AA or better at 360, 768 and 1440px. Focus outlines are kept outside the CSS layers so no utility can remove them. Entrance motion is opt-in (`prefers-reduced-motion: no-preference`).

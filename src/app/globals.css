@@ -5,43 +5,110 @@
  * Usage notes (WCAG): gold on white is ~3.1:1 and gold on cream ~2.9:1, so
  * gold is for accents, icons and large text only, never body text. Gold on
  * navy (~5.2:1) and navy on white/cream (15:1+) are fine for any text.
+ *
+ * Visual system (TD-27): navy, cream and white carry the page; `ink` is the
+ * brand navy deepened for the footer and the hero stage; gold is a thin
+ * accent (rules, numerals, one button on dark), never a fill for large areas.
  */
 @theme {
   --color-navy: #13212c;
+  --color-ink: #0d1820;
   --color-gold: #b8892e;
   --color-cream: #f7f5f0;
 }
 
-/* TD-13: Geist is a temporary font until the brand fonts arrive (pending-data D2). */
+/*
+ * TD-13 / TD-27: Geist is the temporary text face and Newsreader the temporary
+ * display face (H1/H2), both until the brand fonts arrive (pending-data D2).
+ * Each is one token, so a brand font replaces it in one line.
+ */
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
 }
 
-/* TD-09: single light theme. The site does not switch to dark mode. */
-:root {
-  color-scheme: light;
+/*
+ * Element defaults live in the base layer, so any utility class on an element
+ * (font-sans on a footer heading, font-normal on a serif H3) always wins.
+ */
+@layer base {
+  /* TD-09: single light theme. The site does not switch to dark mode. */
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff;
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(184 137 46 / 0.28);
+  }
+
+  /*
+   * Type hierarchy: display headings (H1, H2) in the serif at a light weight
+   * with tight tracking; H3 and everything functional in the sans. Balanced
+   * line breaks keep headings tidy on phones (GEN-07).
+   */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-navy);
+/* Small uppercase label above a heading, led by a short gold rule. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   font-family: var(--font-sans);
-}
-
-/* Base typography: one heading style, balanced line breaks (GEN-07 mobile scanning). */
-h1,
-h2,
-h3 {
+  font-size: 0.71875rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  text-wrap: balance;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+
+  &::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    flex-shrink: 0;
+    background: var(--color-gold);
+  }
 }
 
-/* NFR-01: visible keyboard focus everywhere (navy passes 3:1 on white and cream). */
+/* Large serif numerals for steps, lists and indexes (decorative; lists carry the order). */
+@utility numeral {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * NFR-01: visible keyboard focus everywhere (navy passes 3:1 on white and
+ * cream). Kept outside the layers on purpose, so no utility can remove it.
+ */
 :focus-visible {
   outline: 2px solid var(--color-navy);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 /* On navy surfaces (footer, dark bands) the outline switches to gold (≈5.2:1 on navy). */
@@ -74,7 +141,7 @@ h3 {
 .hero-backdrop {
   background:
     radial-gradient(120% 90% at 85% 100%, #06111f 0%, rgb(6 17 31 / 0) 60%),
-    linear-gradient(100deg, var(--color-navy) 0%, var(--color-navy) 38%, #0b1724 100%);
+    linear-gradient(100deg, var(--color-ink) 0%, var(--color-navy) 45%, #0b1724 100%);
 }
 
 /*
