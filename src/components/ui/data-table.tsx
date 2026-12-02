@@ -58,7 +58,7 @@ export function DataTable({
                 key={label}
                 scope="col"
                 className={`py-4 pr-6 text-xs font-semibold uppercase tracking-[0.14em] ${
-                  c === emphasis ? "relative text-gold after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-gold after:content-['']" : "opacity-60"
+                  c === emphasis ? "relative after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-gold after:content-['']" : "opacity-75"
                 }`}
               >
                 {label}
@@ -94,7 +94,7 @@ export function DataTable({
               <dl className="mt-3 space-y-3 text-[0.9375rem]">
                 {cells.map((cell, c) => (
                   <div key={c} className={c === emphasis ? "border-l-2 border-gold pl-3" : "pl-3.5"}>
-                    <dt className={`text-[0.6875rem] font-semibold uppercase tracking-[0.14em] ${c === emphasis ? "text-gold" : "opacity-60"}`}>
+                    <dt className={`text-[0.6875rem] font-semibold uppercase tracking-[0.14em] ${c === emphasis ? "" : "opacity-75"}`}>
                       {dataColumns[c]}
                     </dt>
                     <dd className={`mt-1 leading-6 ${tone(c)}`}>

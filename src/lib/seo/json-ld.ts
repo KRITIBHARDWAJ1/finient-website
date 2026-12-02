@@ -22,7 +22,7 @@ export interface FaqPageJsonLd {
 /** FAQPage for a set, or null when no item is publishable yet. */
 export function faqPageJsonLd(set: FaqSet): FaqPageJsonLd | null {
   const publishable = visibleFaqItems(set).filter(
-    (item) => !hasPending(item.answer) && !(item.list ?? []).some(hasPending),
+    (item) => !hasPending(item.answer) && !(item.list ?? []).some(hasPending) && !(item.after && hasPending(item.after)),
   );
   if (publishable.length === 0) return null;
   return {
@@ -33,7 +33,7 @@ export function faqPageJsonLd(set: FaqSet): FaqPageJsonLd | null {
       name: item.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: [copyToText(item.answer), ...(item.list ?? []).map(copyToText)].join(" "),
+        text: [copyToText(item.answer), ...(item.list ?? []).map(copyToText), ...(item.after ? [copyToText(item.after)] : [])].join(" "),
       },
     })),
   };

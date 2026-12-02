@@ -23,6 +23,7 @@ import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { StepList } from "@/components/ui/step-list";
+import { TestimonialPlaceholders } from "@/components/ui/testimonial-placeholders";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
 
 type Band<T extends HomeBand["type"]> = Extract<HomeBand, { type: T }>;
@@ -197,31 +198,7 @@ export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
   return (
     <Section labelledBy="testimonials-heading">
       <SectionHeading id="testimonials-heading" title={band.title} />
-      <ul className="mt-14 grid gap-px bg-navy/10 md:grid-cols-3">
-        {band.slots.map((slot, i) => (
-          <li key={i} data-pending="B9" className="flex flex-col bg-white px-0 py-8 md:px-8 md:first:pl-0 md:last:pr-0">
-            <span aria-hidden="true" className="font-display text-6xl leading-none text-gold/35">
-              “
-            </span>
-            <div aria-hidden="true" className="mt-4 space-y-3">
-              <div className="h-2.5 w-full rounded-xs bg-navy/[0.07]" />
-              <div className="h-2.5 w-11/12 rounded-xs bg-navy/[0.07]" />
-              <div className="h-2.5 w-4/5 rounded-xs bg-navy/[0.07]" />
-              <div className="h-2.5 w-3/5 rounded-xs bg-navy/[0.07]" />
-            </div>
-            <div className="mt-8 flex items-center gap-3" aria-hidden="true">
-              <div className="size-10 rounded-full bg-navy/[0.07]" />
-              <div className="space-y-2">
-                <div className="h-2 w-28 rounded-xs bg-navy/[0.07]" />
-                <div className="h-2 w-20 rounded-xs bg-navy/[0.07]" />
-              </div>
-            </div>
-            <p className="mt-8 border-t border-navy/10 pt-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/60">
-              {slot.service}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <TestimonialPlaceholders slots={band.slots.map((slot) => slot.service)} flushEdges className="mt-14" />
     </Section>
   );
 }

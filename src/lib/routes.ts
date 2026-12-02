@@ -5,7 +5,23 @@
  * ships; links across the header, footer and content switch on automatically.
  * Internal routes (e.g. /design-system) are not public link targets.
  */
-export const LIVE_ROUTES: ReadonlySet<string> = new Set(["/"]);
+export const LIVE_ROUTES: ReadonlySet<string> = new Set([
+  "/",
+  // T5: the six service pages.
+  "/cfo-services",
+  "/capital-advisory",
+  "/compliance",
+  "/ipo-readiness",
+  "/fundraising",
+  "/us-tax-outsourcing",
+  // T6: company pages; T8: contact and enquiry form.
+  "/about",
+  "/team",
+  "/industries",
+  "/faq",
+  "/lending-partners",
+  "/contact",
+]);
 
 /** True for an in-page anchor, an external/tel/mailto link, or a built page. */
 export function isRouteLive(href: string): boolean {

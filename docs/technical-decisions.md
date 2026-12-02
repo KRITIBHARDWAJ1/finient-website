@@ -243,3 +243,39 @@ Applies across the site through the shared components, so later pages inherit it
 - **Footer:** the approved one-line description (GEN-11) as a serif brand statement with the primary action; three link columns; contact details as a labelled strip; social links; a calmer legal block. The text is unchanged and the footer stays exact navy for the reversed logo (TD-12).
 - **404 page:** added, in the same system, with plain interface wording only.
 - **Accessibility:** all text measured at WCAG AA or better at 360, 768 and 1440px. Focus outlines are kept outside the CSS layers so no utility can remove them. Entrance motion is opt-in (`prefers-reduced-motion: no-preference`).
+
+## TD-28 — Service pages: shared blocks, distinct pages — **Decided** (2026-12-02, T5)
+
+- **Structure.** The brief asks for "one reusable template" (SVC-01), but it also gives each page different sections. The six pages therefore share building blocks (`src/components/service/`: hero, FAQ band, related services, closing, structured data, testimonial band) and each composes its own bands in the brief's order (`src/app/<slug>/page.tsx`). No page carries a section the brief doesn't give it.
+- **Content.** Page content lives in `src/content/services/pages.ts`, typed per page (`types/service-pages.ts`), word for word from the brief and updated by Addendum 2. Pending values use the existing pending-data IDs.
+  - Claims that depend on a document not yet received (PTINs G1, WISP G2, consent template G3) are shown as pending, not stated.
+- **FAQs.** All 41 Addendum 3 questions live once in `faqs/addendum3.ts`. The homepage set picks its six from there, and each service page shows its group(s) (Capital Advisory shows two). US Taxation keeps the brief's own FAQ.
+  - Each question keeps an anchor id, and each page emits one FAQPage block.
+  - Q39 (investor introductions) stays hidden until A6 is decided.
+- **Metadata.** `pageMetadata()` takes the brief's SEO titles (absolute) and descriptions, with a canonical path. The canonical becomes absolute once the domain is set (A9).
+  - A description that still contains a pending value fails a launch build (TD-23 extended to metadata).
+  - The CFO description's "MIS by the 10th" uses the pending MIS day (A11).
+- **Links.** The six routes are added to `LIVE_ROUTES` (TD-24), so the header mega-menu, mobile menu, footer and homepage service index link to them automatically.
+  - Tool, contact, download and Lending Partners buttons stay unavailable until those pages exist.
+  - A test checks that every live route has a page file.
+
+## TD-29 — Company pages and the enquiry form (preview) — **Decided** (2026-12-02, T6/T8)
+
+- **Pages:** `/about`, `/team`, `/industries`, `/faq`, `/lending-partners` and `/contact`, all in the TD-27 system.
+  - Copy is Addendum 2 or the brief, word for word. Where the brief gives no H1 (Team, Contact, FAQ), the page reuses approved copy: the homepage band title, the closing-band heading, and "Frequently asked questions".
+  - FAQ sits in the footer, not the header: the brief fixes the About menu (p.4). Service-page FAQ bands link to it ("All questions").
+- **FAQ page:** all 41 Addendum 3 questions from the shared source, in seven groups. Tabs on wide screens, a dropdown on phones, a search box, closed accordions and one FAQPage block.
+  - A question anchor (/faq#cfo-lock-in) opens its group and the question.
+  - Without JavaScript, every group is shown in full.
+- **Team:** Addendum 2 §3, Partners then Associates; never "Partner" on an associate card.
+  - Associate profiles show on preview builds only; a launch build leaves them out while `TEAM.associateProfiles` is "hidden" (ICAI, C7).
+  - Monograms stand in for photos; no LinkedIn icons until links exist.
+- **Lending Partners:** names as text, no logos. A launch build fails until Finient confirms the final list (B11), so no unconfirmed lender is ever published.
+- **Enquiry form (T8, preview):**
+  - Fields are the brief's: two steps for India; a separate US firm form when arriving from US Taxation. Rules live in `src/lib/lead/enquiry.ts`, shared by the browser and a server action.
+  - No PAN, Aadhaar or bank fields. Consent wording is the brief's and never pre-ticked. A honeypot catches bots.
+  - **No delivery is connected** (no CRM, email or WhatsApp provider configured; E1, E6, E7). The server action validates and returns "preview"; nothing is stored, logged or sent, and the form says so before and after submitting.
+  - A launch build fails on `/contact` until delivery is connected (TD-23).
+  - Submission goes through `onSubmit` + `startTransition`, not `<form action>`, because React resets a form after an action and would wipe what the visitor typed when there are errors.
+- **Buttons:** "Talk to a partner" and enquiry buttons open `/contact`, with the service preselected (`?service=`). Download buttons now point at their gated download, which is not built (`/downloads/<id>`), so they stay unavailable instead of sending people to a form while promising a file.
+- **Accessibility:** a contrast audit of every page found small labels below AA in the shared data table and a few page labels; they are fixed (0 failures at 1440 and 390px).

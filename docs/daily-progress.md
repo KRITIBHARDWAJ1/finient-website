@@ -9,6 +9,66 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-02 (Session 15: T6 company pages, T8 contact and enquiry form)
+
+Branch `feat/t5-service-pages` (with T5, not yet committed). Not committed: for review first.
+
+**WORK COMPLETED (TD-29):**
+- `/about`: Addendum 2 story and milestones, "How we work", the partners.
+- `/team`: partners and associates per Addendum 2 §3. Associates show on preview only until the ICAI confirmation (C7).
+- `/industries`: the brief's H1, sub-head and eight-sector table, with Addendum 2's line and per-sector anchors.
+- `/faq`: all 41 Addendum 3 questions, with tabs (a dropdown on phones), search and an anchor per question.
+- `/lending-partners`: Addendum 2's 30 names, names only. A launch build is blocked until the list is confirmed (B11).
+- `/contact`: the enquiry form (two steps; a US firm form from the US page) beside the office details.
+  - The form validates in the browser and on the server, but sends and stores nothing (no CRM yet, E1), and says so.
+  - A launch build is blocked until delivery is connected.
+- **Buttons:** Talk to a partner and enquiry buttons now open the form with the service preselected. Download buttons stay unavailable (no files yet). FAQ is added to the footer, and an "All questions" link to the service-page FAQ bands.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **135/135 tests** (13 new), copy check, build (all 16 routes static).
+- Browser on 13 routes × 1440/768/390: one H1 each, no overflow, no internal wording, no missing anchors; all 21 unique links resolve (200).
+- Enquiry form end to end at 390px:
+  - errors on empty steps, with a focused summary
+  - values kept after an invalid submission (found and fixed: React reset the form after an action)
+  - consent not pre-ticked; service preselected from service pages
+  - the confirmation says nothing was sent
+  - the US form works
+- WCAG contrast audit on all pages: fixed small labels in the shared data table, Industries, About and the form steps; 0 failures at 1440 and 390px.
+
+**NOT DONE:** CRM delivery, booking, auto-replies (E1–E3, E6, E7); legal pages (D8); Careers (C8); tools (T9); sample MIS (T11).
+
+---
+
+## DATE: 2026-12-02 (Session 14: T5, six service pages)
+
+Branch `feat/t5-service-pages` (from `main` after PR #9). Not committed: for review first.
+
+**SOURCES READ:** `content-brief.pdf` p.9–21 (tables read in reading order), Addendum 2 (pricing, figures, testimonials), Addendum 3 (all 41 FAQs), `pending-data.md`, `requirements-checklist.md`, `sitemap.md`, `technical-decisions.md`.
+
+**WORK COMPLETED (TD-28):**
+- Six pages, each with the brief's own sections and a distinct layout:
+  - `/cfo-services`: who it's for with "When you don't need us", what's included, first 90 days, engagement options (fees per Addendum 2), full-time CFO comparison, four testimonial placeholders, FAQ.
+  - `/capital-advisory`: figures panel, two deep-linkable tabs (businesses; home loans and LAP), 11 products, lender pack, six steps, what lenders check, disclosure without any fee wording, three testimonial placeholders, two FAQ groups.
+  - `/compliance`: note box, what we handle (8 areas), how we keep it on time with the on-time record, fees (₹10,000 a month plus GST), FAQ.
+  - `/ipo-readiness`: five-stage path, due diligence by audience, not-a-merchant-banker note, FAQ.
+  - `/fundraising`: who it's for, eight items, four stages, FAQ (Q39 hidden, A6).
+  - `/us-tax-outsourcing`: trust strip, who it's for, returns table, seat pricing (USD, #seat-pricing), how it works, software, security and IRS rules, the brief's FAQ.
+- **FAQs:** one source for all 41 Addendum 3 questions; the homepage now picks its six from it.
+- **Metadata and structured data:** the brief's SEO titles and descriptions, canonical paths, Service and FAQPage data.
+- **Navigation:** routes added to `LIVE_ROUTES`, so the header, mobile menu, footer and homepage index now link to all six.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **122/122 tests** (11 new), copy check, build (all six pages static).
+- Browser on 7 routes × 1440/768/390:
+  - one H1 each, no horizontal overflow, no internal wording, no missing anchors
+  - every link resolves (200), including all six services and #seat-pricing
+  - Service and FAQPage JSON-LD on each service page; noindex kept
+- Found and fixed: a stale Turbopack dev cache (`.next/dev`) was serving an old stylesheet. The production build was correct.
+
+**NOT DONE:** forms, tools, downloads and Lending Partners (T6, T8, T9, T11), so their buttons stay unavailable. Client inputs: see pending-data notes dated T5.
+
+---
+
 ## DATE: 2026-12-02 (Session 13: site-wide visual redesign)
 
 Branch `feat/visual-redesign` (from `feat/hero-video`, which is not yet merged). Not committed: for local review first. T5 not started.

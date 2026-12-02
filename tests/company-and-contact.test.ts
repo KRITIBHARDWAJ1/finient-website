@@ -1,0 +1,110 @@
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import {
+  CONSENT_TEXT,
+  FIELD_NAMES,
+  NEEDS,
+  TURNOVER_BANDS,
+  normaliseIndianMobile,
+  validateIndia,
+  validateIndiaStep1,
+  validateUs,
+} from "../src/lib/lead/enquiry.ts";
+import { LENDER_NAME_COUNT, LENDING_PARTNERS } from "../src/content/lenders.ts";
+import { FAQ_PAGE_GROUPS } from "../src/content/faqs/index.ts";
+import { ABOUT_FAQS } from "../src/content/faqs/addendum3.ts";
+import { ABOUT } from "../src/content/about.ts";
+import { isRouteLive } from "../src/lib/routes.ts";
+import { ctaHref } from "../src/lib/ui/cta.ts";
+
+const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+
+const validIndia = {
+  name: "Asha Mehta",
+  mobile: "+91 98765 43210",
+  email: "asha@example.com",
+  company: "Mehta Engineering",
+  city: "Mumbai",
+  needs: ["cfo"],
+  turnover: "₹25–100 Cr",
+  message: "",
+  consent: true,
+};
+
+describe("enquiry form rules (T8, LEAD-04…06, LEAD-11)", () => {
+  it("uses the brief's consent wording, seven needs and five turnover bands", () => {
+    assert.equal(CONSENT_TEXT, "I agree to Finient Growth Advisory contacting me by phone, email and WhatsApp about this enquiry.");
+    assert.deepEqual(NEEDS.map((n) => n.label), [
+      "CFO Services", "Business loan", "Home loan or LAP", "Compliance", "SME IPO or due diligence", "Fundraising", "US tax outsourcing",
+    ]);
+    assert.equal(TURNOVER_BANDS.length, 5);
+  });
+
+  it("never collects PAN, Aadhaar or bank account details (LEAD-11)", () => {
+    for (const name of FIELD_NAMES) assert.ok(!/^(pan|aadhaa?r|bankw*|accountw*|ifsc)$/i.test(name), name);
+    const form = src("src/components/contact/enquiry-form.tsx");
+    assert.ok(!/\bPAN\b|Aadhaar|bank account|IFSC/i.test(form));
+  });
+
+  it("accepts a complete Indian enquiry and normalises the mobile", () => {
+    assert.deepEqual(validateIndia(validIndia), {});
+    assert.equal(normaliseIndianMobile("+91 98765 43210"), "9876543210");
+    assert.equal(normaliseIndianMobile("09876543210"), "9876543210");
+    assert.equal(normaliseIndianMobile("12345"), null);
+  });
+
+  it("explains each problem in plain words", () => {
+    const e = validateIndiaStep1({ name: "", mobile: "123", email: "not-an-email", company: "", city: "" });
+    assert.deepEqual(Object.keys(e).sort(), ["city", "company", "email", "mobile", "name"]);
+    assert.match(e.mobile ?? "", /10-digit/);
+    const e2 = validateIndia({ ...validIndia, needs: [], turnover: "lots", consent: false });
+    assert.deepEqual(Object.keys(e2).sort(), ["consent", "needs", "turnover"]);
+  });
+
+  it("requires consent, never assumes it (LEG-06)", () => {
+    assert.ok(validateIndia({ ...validIndia, consent: false }).consent);
+    assert.ok(!/defaultChecked\s*=?\s*\{?true|checked\b(?!=)/.test(src("src/components/contact/enquiry-form.tsx").split("ConsentField")[1].split("function")[0]));
+  });
+
+  it("validates the US firm form (US-11)", () => {
+    const ok = { name: "Dana Ruiz", email: "dana@cpa.example", firm: "Ruiz CPA", returns: "350", software: "", seats: "2", timeZone: "Eastern", message: "", consent: true };
+    assert.deepEqual(validateUs(ok), {});
+    assert.deepEqual(Object.keys(validateUs({ ...ok, seats: "0", timeZone: "Mars", returns: "lots" })).sort(), ["returns", "seats", "timeZone"]);
+  });
+
+  it("says plainly that the preview form sends nothing, and blocks a launch build until a CRM is connected", () => {
+    const action = src("src/app/contact/actions.ts");
+    assert.ok(!/fetch\(|sendMail|writeFile|console\.log/.test(action), "nothing sent, stored or logged");
+    assert.match(src("src/components/contact/enquiry-form.tsx"), /nothing has been sent to Finient and nothing has been\s+stored/);
+    assert.match(src("src/app/contact/page.tsx"), /assertNotPendingAtLaunch\(CRM\.id\)/);
+  });
+
+  it("routes buttons: Talk to a partner and enquiries open the form; downloads stay unavailable", () => {
+    assert.equal(isRouteLive("/contact"), true);
+    assert.equal(isRouteLive(ctaHref({ kind: "enquiry", label: "Book a discovery call", service: "us-tax-outsourcing" })), true);
+    assert.equal(isRouteLive(ctaHref({ kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" })), false);
+  });
+});
+
+describe("company pages (T6)", () => {
+  it("lists Addendum 2's thirty lenders in four groups, names only", () => {
+    assert.equal(LENDER_NAME_COUNT, 30);
+    assert.deepEqual(LENDING_PARTNERS.groups.map((g) => g.lenders.length), [8, 10, 8, 4]);
+    assert.match(src("src/app/lending-partners/page.tsx"), /assertNotPendingAtLaunch\(FINAL_LIST\.id\)/);
+  });
+
+  it("shows all seven Addendum 3 groups on /faq from the shared source", () => {
+    assert.deepEqual(FAQ_PAGE_GROUPS.map((g) => g.items.length), [6, 8, 9, 5, 5, 4, 4]);
+    assert.equal(FAQ_PAGE_GROUPS[0].items[0], ABOUT_FAQS.whatWeDo);
+  });
+
+  it("uses Addendum 2's About story and milestones", () => {
+    assert.match(ABOUT.story[0], /^Our lending practice began in 2012/);
+    assert.deepEqual(ABOUT.milestones.map((m) => m.when), ["2012", "2012", "2014", "5 November 2026"]);
+  });
+
+  it("keeps associate profiles off a launch build while ICAI confirmation is pending (LEG-12)", () => {
+    assert.match(src("src/app/team/page.tsx"), /TEAM\.associateProfiles === "shown" \|\| !isLaunchBuild\(\)/);
+  });
+});

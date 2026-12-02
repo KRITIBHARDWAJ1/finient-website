@@ -82,3 +82,14 @@ export const INDUSTRIES: readonly Industry[] = [
     typicalWork: "Project profitability, cash flow forecasting",
   },
 ];
+
+/**
+ * Industries page (/industries) headings: H1 and sub-head from the brief
+ * (p.21), and the line Addendum 2 adds under the H1, word for word.
+ */
+export const INDUSTRIES_PAGE = {
+  h1: "Every sector hides its money in a different place.",
+  subhead: "We start with the numbers that matter in your industry, not a generic template.",
+  addendumLine: "Our CFO work spans manufacturing, services, logistics, education and the performing arts.",
+  columns: ["Sector", "What we watch", "Typical work"],
+} as const;
