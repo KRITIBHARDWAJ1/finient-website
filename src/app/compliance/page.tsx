@@ -13,7 +13,8 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText, PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { PageNav } from "@/components/ui/page-nav";
+import { ComplianceAreas } from "@/components/service/compliance-areas";
 import { NoteBox } from "@/components/ui/note-box";
 import {
   HeroTicks,
@@ -34,6 +35,16 @@ export default function CompliancePage() {
   return (
     <>
       <ServiceHero service={service} aside={<HeroTicks service={service} />} />
+      <PageNav
+        items={[
+          { id: "handle", label: "What we handle" },
+          { id: "on-time", label: "How we keep it on time" },
+          { id: "fees", label: "Fees" },
+          { id: "faq", label: "FAQ" },
+        ]}
+        label="On this page"
+        action={<PrimaryCtaLink className="min-h-10 px-4 text-sm" />}
+      />
 
       {/* CMP-02: note box near the top. */}
       <section aria-label="Note" className="border-b border-navy/10 bg-white py-10">
@@ -43,19 +54,14 @@ export default function CompliancePage() {
       </section>
 
       {/* What we handle (CMP-03). */}
-      <Section labelledBy="handle-heading">
+      <Section id="handle" labelledBy="handle-heading">
         <SectionHeading id="handle-heading" title="What we handle" />
-        <DataTable
-          caption="What we handle: area, what's included and how often"
-          columns={["Area", "What's included", "How often"]}
-          rows={page.areas.map((a) => [a.area, a.included, a.frequency])}
-          emphasis={1}
-          className="mt-14"
-        />
+        {/* Filterable by how often each area recurs (TD-30). */}
+        <ComplianceAreas areas={page.areas} />
       </Section>
 
       {/* How we keep it on time (CMP-04), with the on-time record (Addendum 2 §2). */}
-      <Section tone="navy" labelledBy="ontime-heading">
+      <Section id="on-time" tone="navy" labelledBy="ontime-heading">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
             <SectionHeading id="ontime-heading" title={page.onTime.title} className="text-white" />
@@ -83,7 +89,7 @@ export default function CompliancePage() {
       </Section>
 
       {/* Fees (CMP-05), confirmed by Addendum 2 §5. */}
-      <Section tone="cream" labelledBy="fees-heading">
+      <Section id="fees" tone="cream" labelledBy="fees-heading">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
           <div className="lg:col-span-8">
             <SectionHeading id="fees-heading" title={page.fees.title} />

@@ -22,6 +22,7 @@ import {
   TURNOVER_BANDS,
   US_TIME_ZONES,
   isServiceSlug,
+  turnoverRequired,
   validateIndiaStep1,
   type Errors,
 } from "@/lib/lead/enquiry";
@@ -204,6 +205,8 @@ function IndiaForm({ preselect }: { preselect?: string }) {
     if (result.status === "invalid" && STEP_1_FIELDS.some((k) => result.errors[k])) setStep(1);
   });
   const [stepErrors, setStepErrors] = useState<Errors>({});
+  // Chosen needs, tracked so the turnover field can say when it is optional (home loans and LAP only).
+  const [needs, setNeeds] = useState<string[]>(preselect ? [preselect] : []);
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -224,6 +227,7 @@ function IndiaForm({ preselect }: { preselect?: string }) {
         onReset={() => {
           setStep(1);
           setStepErrors({});
+          setNeeds(preselect ? [preselect] : []);
           again();
         }}
       />
@@ -300,7 +304,14 @@ function IndiaForm({ preselect }: { preselect?: string }) {
           <div role="group" aria-labelledby="needs-label" aria-describedby={errors.needs ? "needs-error" : undefined} className="mt-3 flex flex-wrap gap-2">
             {NEEDS.filter((n) => n.id !== "us-tax").map((n) => (
               <label key={n.id} className="group relative cursor-pointer">
-                <input type="checkbox" name="needs" value={n.id} defaultChecked={preselect === n.id} className="peer sr-only" />
+                <input
+                  type="checkbox"
+                  name="needs"
+                  value={n.id}
+                  defaultChecked={preselect === n.id}
+                  onChange={(e) => setNeeds((cur) => (e.target.checked ? [...cur, n.id] : cur.filter((x) => x !== n.id)))}
+                  className="peer sr-only"
+                />
                 <span className="inline-flex min-h-11 items-center gap-2 rounded-xs border border-navy/25 px-4 text-[0.9375rem] transition-colors group-hover:border-navy peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
                   {n.label}
                 </span>
@@ -321,7 +332,11 @@ function IndiaForm({ preselect }: { preselect?: string }) {
           </p>
         </div>
 
-        <Field id="turnover" label="Turnover band" error={errors.turnover}>
+        <Field
+          id="turnover"
+          label={turnoverRequired(needs) ? "Turnover band" : "Business turnover band (optional for home loans and LAP)"}
+          error={errors.turnover}
+        >
           <select id="turnover" name="turnover" defaultValue="" className={INPUT} aria-invalid={!!errors.turnover} aria-describedby={describedBy("turnover", errors.turnover)}>
             <option value="" disabled>
               Choose a band

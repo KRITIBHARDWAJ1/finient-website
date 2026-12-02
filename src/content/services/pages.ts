@@ -107,6 +107,12 @@ export const CFO_PAGE: CfoPage = {
 
 // Capital Advisory (/capital-advisory), brief p.12–14.
 export const CAPITAL_PAGE: CapitalPage = {
+  // Addendum 3 Q2 ("Who do you work with?"), word for word.
+  audience: {
+    businesses:
+      "Mostly promoter-led businesses with turnover between ₹5 crore and ₹500 crore, in manufacturing, services, logistics, education and the performing arts.",
+    homeLoans: "For home loans and loans against property, we work with salaried and self-employed individuals too.",
+  },
   businesses: {
     products: [
       { label: "Cash credit / overdraft", detail: "Day-to-day working capital against stock and debtors" },

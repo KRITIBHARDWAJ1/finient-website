@@ -91,13 +91,22 @@ export function validateIndiaStep1(d: Pick<IndiaEnquiry, "name" | "mobile" | "em
   return e;
 }
 
+/**
+ * Turnover band is a business question. When the only need is a home loan or
+ * LAP (individuals, salaried or self-employed: Addendum 3 Q2), it is optional.
+ */
+export function turnoverRequired(needs: readonly string[]): boolean {
+  return !(needs.length > 0 && needs.every((n) => n === "home-loan"));
+}
+
 /** Step 2: what you need, and consent. */
 export function validateIndiaStep2(d: Pick<IndiaEnquiry, "needs" | "turnover" | "message" | "consent">): Errors {
   const e: Errors = {};
   const known = new Set<string>(NEEDS.map((n) => n.id));
   if (!d.needs.length) e.needs = "Please choose at least one.";
   else if (d.needs.some((n) => !known.has(n))) e.needs = "Please choose from the list.";
-  if (!(TURNOVER_BANDS as readonly string[]).includes(d.turnover)) e.turnover = "Please choose your turnover band.";
+  const band = text(d.turnover);
+  if (band ? !(TURNOVER_BANDS as readonly string[]).includes(band) : turnoverRequired(d.needs)) e.turnover = "Please choose your turnover band.";
   if (text(d.message).length > 1000) e.message = "Please keep your message under 1,000 characters.";
   if (!d.consent) e.consent = "Please tick the box so we can contact you about this enquiry.";
   return e;

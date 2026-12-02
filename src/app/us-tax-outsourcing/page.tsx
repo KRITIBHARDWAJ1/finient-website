@@ -15,7 +15,8 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText } from "@/components/content/pending";
 import { CtaButton } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { StepList } from "@/components/ui/step-list";
+import { InteractiveSteps } from "@/components/ui/interactive-steps";
+import { PageNav } from "@/components/ui/page-nav";
 import { CheckIcon } from "@/components/ui/icons";
 import { ServiceClosing, ServiceFaq, ServiceHero, ServiceJsonLd } from "@/components/service/service-parts";
 
@@ -44,9 +45,21 @@ export default function UsTaxPage() {
   return (
     <>
       <ServiceHero service={service} aside={<TrustStrip />} />
+      <PageNav
+        items={[
+          { id: "who", label: "Who it's for" },
+          { id: "returns", label: "Returns we prepare" },
+          { id: "seat-pricing", label: "Seat pricing" },
+          { id: "how", label: "How it works" },
+          { id: "security", label: "Security and IRS rules" },
+          { id: "faq", label: "FAQ" },
+        ]}
+        label="On this page"
+        action={<CtaButton cta={enquiry} className="min-h-10 px-4 text-sm" />}
+      />
 
       {/* Who it's for (US-04). */}
-      <Section labelledBy="who-heading">
+      <Section id="who" labelledBy="who-heading">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <SectionHeading id="who-heading" title="Who it's for" />
@@ -56,7 +69,7 @@ export default function UsTaxPage() {
       </Section>
 
       {/* Returns we prepare (US-05). */}
-      <Section tone="cream" labelledBy="returns-heading">
+      <Section id="returns" tone="cream" labelledBy="returns-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <SectionHeading id="returns-heading" title="Returns we prepare" />
@@ -71,7 +84,7 @@ export default function UsTaxPage() {
       </Section>
 
       {/* Seat pricing (US-06): "See seat pricing" in the hero jumps here. */}
-      <Section labelledBy="seat-pricing-heading" id="seat-pricing" className="scroll-mt-4">
+      <Section labelledBy="seat-pricing-heading" id="seat-pricing">
         <SectionHeading id="seat-pricing-heading" title="Seat pricing" />
         <ul className="mt-14 grid gap-px border-y border-navy/15 bg-navy/15 lg:grid-cols-3">
           {page.seats.map((seat) => (
@@ -95,9 +108,14 @@ export default function UsTaxPage() {
       </Section>
 
       {/* How it works (US-07). */}
-      <Section tone="cream" labelledBy="how-heading">
+      <Section id="how" tone="cream" labelledBy="how-heading">
         <SectionHeading id="how-heading" title="How it works" />
-        <StepList steps={page.steps} className="mt-16" />
+        <div className="mt-14">
+          <InteractiveSteps
+            label="How it works"
+            stages={page.steps.map((s) => ({ label: <CopyText copy={s.title} />, body: <CopyText copy={s.body} /> }))}
+          />
+        </div>
       </Section>
 
       {/* Software we work in (US-08). */}
@@ -120,7 +138,7 @@ export default function UsTaxPage() {
       </Section>
 
       {/* Security and IRS rules (US-09): "US buyers will look for this block". */}
-      <Section tone="navy" labelledBy="security-heading">
+      <Section id="security" tone="navy" labelledBy="security-heading">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <SectionHeading id="security-heading" title="Security and IRS rules" className="text-white" />

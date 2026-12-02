@@ -10,6 +10,7 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { PrimaryCtaLink } from "@/components/ui/button";
+import { PageNav } from "@/components/ui/page-nav";
 import { IndiaClosing, RelatedServices, ServiceFaq, ServiceHero, ServiceJsonLd } from "@/components/service/service-parts";
 
 export const metadata = pageMetadata("/fundraising");
@@ -30,9 +31,18 @@ export default function FundraisingPage() {
   return (
     <>
       <ServiceHero service={service} aside={<WhoFor />} />
+      <PageNav
+        items={[
+          { id: "included", label: "What's included" },
+          { id: "how", label: "How it works" },
+          { id: "faq", label: "FAQ" },
+        ]}
+        label="On this page"
+        action={<PrimaryCtaLink className="min-h-10 px-4 text-sm" />}
+      />
 
       {/* What's included (FUN-02): a numbered index in two columns. */}
-      <Section labelledBy="included-heading">
+      <Section id="included" labelledBy="included-heading">
         <SectionHeading id="included-heading" title="What's included" />
         <ol className="mt-14 grid gap-x-12 border-t border-navy md:grid-cols-2">
           {page.included.map((item, i) => (
@@ -47,7 +57,7 @@ export default function FundraisingPage() {
       </Section>
 
       {/* How it works: the brief's four stages, on one line. */}
-      <Section tone="cream" labelledBy="how-heading">
+      <Section id="how" tone="cream" labelledBy="how-heading">
         <SectionHeading id="how-heading" title="How it works" />
         <ol className="mt-14 grid gap-px bg-navy/15 sm:grid-cols-2 lg:grid-cols-4">
           {page.steps.map((step, i) => (

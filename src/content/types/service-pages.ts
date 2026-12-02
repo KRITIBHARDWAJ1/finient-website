@@ -38,6 +38,8 @@ export interface CfoPage {
 }
 
 export interface CapitalPage {
+  /** Who each tab is for, so business and personal finance read as separate (Addendum 3 Q2). */
+  readonly audience: { readonly businesses: string; readonly homeLoans: string };
   readonly businesses: {
     readonly products: readonly Row[];
     readonly lenderPack: { readonly title: string; readonly body: string };

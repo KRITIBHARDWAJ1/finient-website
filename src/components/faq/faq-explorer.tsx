@@ -19,6 +19,9 @@ import { PrimaryCtaLink } from "@/components/ui/button";
 
 type Group = FaqGroup & { readonly id: string };
 
+/** Questions a visitor can see in a group (hidden ones, e.g. Q39 until A6, are not counted). */
+const visibleCount = (g: Group) => g.items.filter((q) => !q.hiddenUntil).length;
+
 const searchable = (g: Group) =>
   g.items.map((q) => ({
     id: q.id,
@@ -108,7 +111,7 @@ export function FaqExplorer({ groups }: { groups: readonly Group[] }) {
             >
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title}
+                  {g.title} ({visibleCount(g)})
                 </option>
               ))}
             </select>
@@ -155,6 +158,11 @@ export function FaqExplorer({ groups }: { groups: readonly Group[] }) {
                 className="-mb-px min-h-12 border-b-2 border-transparent text-[0.9375rem] font-medium opacity-65 transition-[opacity,border-color] hover:opacity-100 aria-selected:border-gold aria-selected:opacity-100"
               >
                 {g.title}
+                <span className="sr-only">, </span>
+                <span className="ml-1.5 text-xs tabular-nums">
+                  {visibleCount(g)}
+                  <span className="sr-only"> questions</span>
+                </span>
               </button>
             ))}
           </div>

@@ -6,6 +6,7 @@
  */
 import type { Copy } from "@/content/types/common";
 import { CopyText } from "@/components/content/pending";
+import { Reveal } from "@/components/ui/reveal";
 
 const SIZES = {
   1: "text-[2.5rem] sm:text-6xl lg:text-[4.25rem]",
@@ -31,8 +32,9 @@ export function SectionHeading({
 }) {
   const Heading = `h${level}` as const;
 
+  // Headings reveal gently as they scroll into view (TD-30); visible without JavaScript.
   return (
-    <div className={`max-w-3xl ${className}`}>
+    <Reveal className={`max-w-3xl ${className}`}>
       {eyebrow ? <p className="eyebrow opacity-80">{eyebrow}</p> : null}
       <Heading id={id} className={`${eyebrow ? "mt-5" : ""} ${SIZES[level]}`}>
         <CopyText copy={title} />
@@ -42,6 +44,6 @@ export function SectionHeading({
           <CopyText copy={intro} />
         </p>
       ) : null}
-    </div>
+    </Reveal>
   );
 }

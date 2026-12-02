@@ -76,7 +76,7 @@ export function HeroTicks({ service }: { service: Service }) {
 export function ServiceFaq({ setId, groups, tone = "white" }: { setId: FaqSetId; groups: readonly FaqGroup[]; tone?: "white" | "cream" }) {
   const structuredData = faqPageJsonLd(FAQ_SETS[setId]);
   return (
-    <Section tone={tone} labelledBy="faq-heading">
+    <Section id="faq" tone={tone} labelledBy="faq-heading">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-12">
@@ -181,7 +181,7 @@ export function TestimonialBand({ slots, columns }: { slots: readonly Testimonia
   const band = HOME_BANDS.find((b) => b.type === "testimonials");
   if (!band || band.type !== "testimonials") throw new Error("Homepage testimonials band missing");
   return (
-    <Section labelledBy="testimonials-heading">
+    <Section id="testimonials" labelledBy="testimonials-heading">
       <SectionHeading id="testimonials-heading" title={band.title} />
       <TestimonialPlaceholders slots={slots} columns={columns} className="mt-14" />
     </Section>

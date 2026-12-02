@@ -15,7 +15,9 @@ import { CopyText, PendingMark } from "@/components/content/pending";
 import { CtaButton } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { NoteBox } from "@/components/ui/note-box";
-import { StepList } from "@/components/ui/step-list";
+import { InteractiveSteps } from "@/components/ui/interactive-steps";
+import { PageNav } from "@/components/ui/page-nav";
+import { PrimaryCtaLink } from "@/components/ui/button";
 import { SmartLink } from "@/components/ui/smart-link";
 import { Tabs } from "@/components/ui/tabs";
 import { CheckIcon } from "@/components/ui/icons";
@@ -67,7 +69,8 @@ function BusinessesPanel() {
   return (
     <div className="space-y-20">
       <div>
-        <h3 className="font-display text-[1.875rem] font-normal tracking-[-0.015em] sm:text-4xl">What we arrange</h3>
+        <p className="max-w-3xl text-lg leading-8 text-navy/75">{page.audience.businesses}</p>
+        <h3 className="mt-10 font-display text-[1.875rem] font-normal tracking-[-0.015em] sm:text-4xl">What we arrange</h3>
         <DataTable
           caption="Business loans: what we arrange"
           columns={["Product", "What it's for"]}
@@ -82,7 +85,12 @@ function BusinessesPanel() {
 
       <div>
         <h3 className="font-display text-[1.875rem] font-normal tracking-[-0.015em] sm:text-4xl">How it works</h3>
-        <StepList steps={b.steps} columns={3} className="mt-12" />
+        <div className="mt-12">
+          <InteractiveSteps
+            label="How a business loan works with us"
+            stages={b.steps.map((s) => ({ label: <CopyText copy={s.title} />, body: <CopyText copy={s.body} /> }))}
+          />
+        </div>
       </div>
 
       <div>
@@ -108,6 +116,7 @@ function HomeLoansPanel() {
     <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-5">
         <h3 className="font-display text-[1.875rem] font-normal tracking-[-0.015em] sm:text-4xl">Home loans and LAP</h3>
+        <p className="mt-4 text-lg leading-8 text-navy/75">{page.audience.homeLoans}</p>
         <p className="mt-6 text-[1.0625rem] leading-8 text-navy/80">
           <CopyText copy={h.body} />
         </p>
@@ -133,8 +142,17 @@ export default function CapitalAdvisoryPage() {
   return (
     <>
       <ServiceHero service={service} aside={<Figures />} />
+      <PageNav
+        items={[
+          { id: "loans", label: "Loans we arrange" },
+          { id: "testimonials", label: "What clients say" },
+          { id: "faq", label: "FAQ" },
+        ]}
+        label="On this page"
+        action={<PrimaryCtaLink className="min-h-10 px-4 text-sm" />}
+      />
 
-      <Section labelledBy="loans-heading">
+      <Section id="loans" labelledBy="loans-heading">
         <SectionHeading id="loans-heading" title="Business loans, home loans and LAP" className="sr-only" />
         <Tabs
           groupId="loans"

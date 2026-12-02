@@ -279,3 +279,24 @@ Applies across the site through the shared components, so later pages inherit it
   - Submission goes through `onSubmit` + `startTransition`, not `<form action>`, because React resets a form after an action and would wipe what the visitor typed when there are errors.
 - **Buttons:** "Talk to a partner" and enquiry buttons open `/contact`, with the service preselected (`?service=`). Download buttons now point at their gated download, which is not built (`/downloads/<id>`), so they stay unavailable instead of sending people to a form while promising a file.
 - **Accessibility:** a contrast audit of every page found small labels below AA in the shared data table and a few page labels; they are fixed (0 failures at 1440 and 390px).
+
+## TD-30 — Purposeful interactions — **Decided** (2026-12-02)
+
+Each interaction answers a specific visitor question; none is decorative.
+
+- **Shared rules for every interaction:**
+  - Content is never hidden without JavaScript: client components render the full content until hydrated (`useSyncExternalStore`), and only then add controls.
+  - Controls are native (radio groups, checkboxes) or follow the WAI-ARIA tabs pattern with arrow keys.
+  - Motion is off under reduced motion.
+- **What each interaction does:**
+  - **Scroll reveal** (`Reveal`, in every `SectionHeading`): below-the-fold headings fade and rise 12px once. Anything already on screen is never touched.
+  - **In-page navigation** (`PageNav`) on the six service pages: a sticky bar of the page's sections with a scroll-spy (the last section whose top has passed the bar) and the page's main action on wide screens. Plain anchors; sections carry `scroll-mt` to clear the bar.
+  - **Interactive stages** (`InteractiveSteps`): CFO's first 90 days, Capital Advisory's six steps, the IPO path, US onboarding. A rail of stages with a progress line and a detail panel on wide screens; every stage in full on phones.
+  - **CFO plan finder** (`CfoPlans`): the visitor picks a turnover band taken from the plans' own "Typical turnover" row, and the matching plan is highlighted (listed first on phones). Until then the "Most chosen" plan (brief) is highlighted. Nothing is calculated.
+  - **Compliance frequency filter** (`ComplianceAreas`): "what happens monthly?" Filters come only from each area's own "How often" text.
+  - **Industries sector explorer** (`SectorExplorer`): the brief's eight sectors one at a time, with a list on wide screens. Anchors (`/industries#logistics`) still work.
+  - **Lending Partners directory** (`LenderDirectory`): search by name and filter by type across Addendum 2's 30 names.
+  - **FAQ:** each topic shows its number of visible questions (announced as "8 questions").
+- **Capital Advisory tabs:** each tab opens with who it is for (Addendum 3 Q2, word for word), so business and personal finance read as separate.
+- **Contact:** "How we start" (the homepage band, with its pending numbers) shows what happens after an enquiry (LEAD-10).
+- **Conditional field:** turnover band is optional when the only need is a home loan or LAP. It is a business question, and Addendum 3 Q2 says those loans serve individuals. The same rule is enforced on the server. This is a small, documented departure from the brief's form, where every field is required.

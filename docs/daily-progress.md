@@ -9,6 +9,35 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-02 (Session 16: page-by-page experience pass)
+
+Branch `feat/page-experience` (from `feat/t5-service-pages`). Not committed or pushed: for review first.
+
+**REVIEW:** page content already follows the brief and addenda word for word. The gaps were usability on long or dense pages: no section navigation, static multi-stage processes, a 3×8 plan table, a dense compliance table, an 8-row industries wall, 30 lender names with no way to search, no "what happens next" on Contact.
+
+**WORK COMPLETED (TD-30), page by page:**
+- **Service pages:** sticky in-page navigation with scroll-spy and the page's action, on all six.
+  - CFO: interactive first 90 days and a plan finder.
+  - Capital Advisory: who each tab is for (Addendum 3 Q2) and interactive six steps.
+  - Compliance: a frequency filter.
+  - IPO and US: interactive stages.
+- **Industries:** sector explorer.
+- **Lending Partners:** search and type filter.
+- **FAQ:** question counts per topic.
+- **Contact:** "How we start"; turnover optional for home-loan-only enquiries.
+- **Site-wide:** subtle scroll reveal on section headings.
+- **Homepage and hero:** unchanged apart from the heading reveal.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **139/139 tests** (4 new), copy check, build.
+- Production build in headless Chrome: every interaction (clicks, arrow keys, hash links, filters, search, conditional field); no console errors.
+- 13 routes × 1440/768/390: no overflow, one H1, all 38 unique links resolve.
+- Enquiry form end to end; hero video playing, muted and looping, with reduced motion respected.
+- Contrast: two new labels fixed; the only remaining flag is a disabled "Previous" button, which WCAG exempts.
+- Fixed during testing: the scroll-spy now marks the right section after a jump; FAQ tab names are announced cleanly.
+
+---
+
 ## DATE: 2026-12-02 (Session 15: T6 company pages, T8 contact and enquiry form)
 
 Branch `feat/t5-service-pages` (with T5, not yet committed). Not committed: for review first.
