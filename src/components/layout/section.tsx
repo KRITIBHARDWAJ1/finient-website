@@ -10,22 +10,31 @@ const TONES: Record<Tone, string> = {
   navy: "surface-dark bg-navy text-cream",
 };
 
-/** A full-width page band with consistent vertical spacing. */
+/**
+ * A full-width page band. Generous, consistent vertical rhythm (TD-27);
+ * `divided` draws a hairline at the top when two bands of the same tone meet.
+ */
 export function Section({
   children,
   tone = "white",
+  divided = false,
   className = "",
   id,
   labelledBy,
 }: {
   children: ReactNode;
   tone?: Tone;
+  divided?: boolean;
   className?: string;
   id?: string;
   labelledBy?: string;
 }) {
   return (
-    <section id={id} aria-labelledby={labelledBy} className={`py-16 sm:py-20 ${TONES[tone]} ${className}`}>
+    <section
+      id={id}
+      aria-labelledby={labelledBy}
+      className={`py-20 sm:py-24 lg:py-28 ${TONES[tone]} ${divided ? "border-t border-current/10" : ""} ${className}`}
+    >
       <Container>{children}</Container>
     </section>
   );

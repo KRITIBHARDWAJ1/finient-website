@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Source video masters stay in docs/ but out of Git; the site serves an identical copy from public/videos (TD-26)
+/docs/*.mp4

@@ -47,6 +47,17 @@ export type HomeBand =
       readonly ctas: readonly [Cta, Cta];
       readonly smallPrint: string;
       /**
+       * Decorative hero film (watermark-free export, 1280×720, 7.9 s), served
+       * unchanged from public/videos (TD-26). Poster = the film's first frame.
+       * A replacement drops in by changing src, poster, width and height.
+       */
+      readonly film: {
+        readonly src: `/videos/${string}.mp4`;
+        readonly poster: `/videos/${string}.webp`;
+        readonly width: number;
+        readonly height: number;
+      };
+      /**
        * "Sample MIS" card (HOME-03). Demonstration data only: Demo Manufacturing
        * Co., supplied by Finient in Addendum 2 §7. Never a real client's numbers.
        */
@@ -141,6 +152,13 @@ export const HOME_BANDS: readonly HomeBand[] = [
       { kind: "secondary", label: "Check loan eligibility", href: "/tools/business-loan-eligibility" },
     ],
     smallPrint: "A partner calls back within one working day. No obligation.",
+    // Watermark-free export (2 Dec 2026), served unchanged; poster = its first frame.
+    film: {
+      src: "/videos/finient-hero-clean.mp4",
+      poster: "/videos/finient-hero-clean-poster.webp",
+      width: 1280,
+      height: 720,
+    },
     // Figures: Addendum 2 §7, Demo Manufacturing Co., FY 2025-26. The brief's other
     // tiles (revenue vs target, working capital days, GST/TDS on time) have no
     // supplied figures yet (F2), so they are not shown rather than invented.

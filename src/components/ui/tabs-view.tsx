@@ -38,7 +38,7 @@ export function TabsView({
         aria-label={label}
         onKeyDown={onKeyDown}
         // Wraps onto more lines instead of scrolling sideways, so every tab stays visible (GEN-07).
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-x-8 gap-y-1 border-b border-current/15"
       >
         {tabs.map((tab) => {
           const ids = tabDomIds(groupId, tab.id);
@@ -53,7 +53,8 @@ export function TabsView({
               aria-controls={ids.panel}
               tabIndex={selected ? 0 : -1}
               onClick={onSelect ? () => onSelect(tab.id) : undefined}
-              className="min-h-11 shrink-0 rounded-full border border-navy/20 px-4 text-sm font-semibold text-navy hover:border-navy aria-selected:border-navy aria-selected:bg-navy aria-selected:text-white"
+              // Underline tabs (TD-27): the selected tab carries a 2px gold rule on the shared hairline.
+              className="-mb-px min-h-12 shrink-0 border-b-2 border-transparent text-[0.9375rem] font-medium opacity-65 transition-[opacity,border-color] hover:opacity-100 aria-selected:border-gold aria-selected:opacity-100"
             >
               {tab.label}
             </button>
@@ -70,7 +71,7 @@ export function TabsView({
             aria-labelledby={ids.tab}
             tabIndex={0}
             hidden={tab.id !== activeId}
-            className="mt-6 rounded-sm"
+            className="mt-8 rounded-xs"
           >
             {panels[i]}
           </div>

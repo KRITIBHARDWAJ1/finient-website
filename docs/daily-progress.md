@@ -9,6 +9,76 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-02 (Session 13: site-wide visual redesign)
+
+Branch `feat/visual-redesign` (from `feat/hero-video`, which is not yet merged). Not committed: for local review first. T5 not started.
+
+**AUDIT (main weaknesses):**
+1. One temporary sans at one heading style, small body text.
+2. The same heading-plus-rounded-card-grid layout in five bands, with the same rhythm everywhere.
+3. Pills and rounded-2xl shapes throughout.
+4. A white MIS slab on the dark hero, and the trust strip merging with the hero.
+5. Sparse industries and tools bands.
+6. Generic nav dropdowns and a flat footer.
+7. No custom 404.
+
+**WORK COMPLETED (TD-27; no content, figures, links or behaviour changed):**
+- **Type system:** Newsreader display serif for H1/H2 (built-in `next/font`, no new package), Geist for text, eyebrow and numeral styles, element defaults in `@layer base`.
+- **Shared components:** buttons, cards, service card, tick list, step timeline, note box, data table (dark-surface support and an emphasised column), underline tabs, FAQ accordion with a plus/minus icon, section and section heading.
+- **Header and navigation:** typographic links with a gold underline; refined dropdown and mega-menu panels; a mobile sheet menu.
+- **Homepage:** a new layout for every band (see TD-27). The hero MIS card is now a dark instrument panel; the trust strip is a hairline ledger.
+- **Footer:** brand statement, link columns, contact strip, legal block.
+- **404 page:** added.
+
+**TESTS PERFORMED:**
+- Browser at 360/390/768/1024/1280/1440:
+  - no horizontal overflow; only the skip link and home are live links, none dead
+  - all homepage content present: 5 sector chips, 3 testimonial placeholders, 6 FAQ anchors
+  - no internal wording visible
+- Hero: video muted, looping, no controls; card and copy never on the watermark corner.
+- WCAG contrast audit of all text at 360/768/1440: 0 failures after one fix (trust-strip footnote).
+- Reduced motion: entrance animation off.
+
+**NOT DONE:** client design sign-off (BRD-05); brand fonts still pending (D2).
+
+**UPDATE (same day): watermark-free hero film (TD-26).**
+- `docs/video_no_watermark.mp4`: 1280×720, 16:9, 7.93 s, 24 fps, H.264 High 3.1 with AAC stereo, 5.98 MB; no watermark, no content credentials.
+- Copied unchanged to `public/videos/finient-hero-clean.mp4`, with a new first-frame poster; the hero reference is switched to it. Layout, panel, animation and playback rules are unchanged.
+- The test size budget is raised to 6 MiB for this file (compression is recommended).
+- Verified at 360–1440px: plays muted, looping and inline with no controls; 16:9 with nothing cropped or stretched; same geometry as before; reduced motion shows the new poster. The old film and poster are no longer referenced.
+
+---
+
+## DATE: 2026-12-01 (Session 12: homepage hero film)
+
+Branch `feat/hero-video` (from `main` after PR #8). T5 not started.
+
+**WORK COMPLETED** (TD-26):
+- The Veo film from `docs/` is served unchanged from `public/videos/finient-hero.mp4` (byte-identical; watermark and C2PA credentials intact). The first frame is the poster (67 KB WebP). The master stays in `docs/`, kept out of Git.
+- `HeroVideo`: muted, looping, inline, no controls. Plays only after page load, when on screen, without reduced motion or Save-Data; otherwise the poster shows.
+- First placement (a framed film under the buttons) was rejected in review: it read as an embedded player.
+- **Redesigned hero (TD-26):**
+  - A deep navy stage with cream and white copy, a gold eyebrow and the gold-on-navy primary button.
+  - From 1280px the film is a backdrop anchored bottom-right, dissolving towards the top-left through an elliptical mask; the Sample MIS card floats in front with a soft shadow and a faint gold ring.
+  - Below 1280px: copy, then the film edge to edge, then the card, with no overlap.
+  - Restrained entrance fade and rise, off under reduced motion.
+  - Hero copy, buttons and Sample MIS content are unchanged; the watermark corner is never masked, cropped or covered.
+- Committed and pushed on `feat/hero-video` for review (2026-12-01).
+
+**TESTS PERFORMED:**
+- `npm run check` (see commit). New tests: film and poster exist, the 16:9 ratio, a 5 MB budget, and muted/loop/inline with no controls or autoplay attribute.
+- Headless Chrome at 360/390/768/1024/1280/1440:
+  - plays and advances, muted, loop wraps (7.4 s → 1.2 s), no controls, 16:9 with no cropping, no horizontal overflow
+  - the MP4 is never requested before page load
+  - "Veo" mark fully visible in the corner at every width
+- Reduced motion: stays paused on the poster and the MP4 is never downloaded.
+
+**NOT DONE:**
+- Compression: re-encoding would break the content credentials. Recommended settings are in TD-26 for a clean export.
+- Client approval of the AI-generated film.
+
+---
+
 ## DATE: 2026-11-27 (Session 11: client-requirements reconciliation before T5)
 
 Branch `fix/t10-requirements-reconciliation` (from `main` after PR #7). Sources re-read and confirmed unchanged: `content-brief.pdf` (homepage p.4–9, legal p.42–43, numbers p.24), Addendum 2, Addendum 3, `Testimonials.docx`. T5 not started.

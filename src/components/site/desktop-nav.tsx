@@ -12,7 +12,10 @@ import { ChevronDownIcon } from "@/components/ui/icons";
 
 type Menu = Extract<HeaderItem, { kind: "menu" }>;
 
-const ITEM = "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-navy hover:bg-navy/5";
+// A gold underline draws in under the label on hover, focus and while a menu is open (TD-27).
+const ITEM =
+  "relative inline-flex min-h-11 items-center gap-1.5 px-3.5 text-[0.9375rem] font-medium text-navy/85 transition-colors hover:text-navy aria-expanded:text-navy " +
+  "after:absolute after:inset-x-3.5 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 after:content-[''] hover:after:scale-x-100 aria-expanded:after:scale-x-100";
 
 export function DesktopNav() {
   const [openId, setOpenId] = useState<Menu["id"] | null>(null);
@@ -29,7 +32,7 @@ export function DesktopNav() {
 
   return (
     <nav ref={navRef} aria-label="Main" className="hidden xl:block">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center">
         {HEADER_NAV.filter((item) => item.kind === "menu" || isLive(item)).map((item) =>
           item.kind === "link" ? (
             <li key={item.href}>
@@ -93,26 +96,28 @@ function DropdownMenu({
         className={ITEM}
       >
         {menu.label}
-        <ChevronDownIcon className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDownIcon className={`size-3.5 opacity-60 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
+      {/* Panel: hairline border, gold top rule, soft shadow; mega menu in two columns with one line each. */}
       <div
         id={panelId}
         hidden={!open}
-        className={`absolute top-full z-50 mt-2 rounded-2xl border border-navy/10 bg-white p-3 shadow-lg ${
-          menu.layout === "mega" ? "left-0 w-[40rem]" : "left-0 w-64"
+        className={`absolute top-full z-50 mt-3 border border-navy/10 border-t-2 border-t-gold bg-white shadow-[0_28px_60px_-30px_rgba(13,24,32,0.45)] ${
+          menu.layout === "mega" ? "-left-4 w-[44rem] p-7" : "-left-2 w-72 p-4"
         }`}
       >
-        <ul className={menu.layout === "mega" ? "grid grid-cols-2 gap-1" : "grid gap-0.5"}>
+        {menu.layout === "mega" ? <p className="eyebrow mb-4 text-navy/60">{menu.label}</p> : null}
+        <ul className={menu.layout === "mega" ? "grid grid-cols-2 gap-x-8" : "grid"}>
           {links.map((link) => (
-            <li key={link.href}>
-              <MenuLink link={link} onNavigate={onClose} />
+            <li key={link.href} className={menu.layout === "mega" ? "border-t border-navy/10" : ""}>
+              <MenuLink link={link} onNavigate={onClose} rich={menu.layout === "mega"} />
             </li>
           ))}
         </ul>
         {menu.overview && isLive(menu.overview) ? (
-          <div className="mt-2 border-t border-navy/10 pt-2">
-            <MenuLink link={menu.overview} onNavigate={onClose} />
+          <div className="mt-3 border-t border-navy/10 pt-3">
+            <MenuLink link={menu.overview} onNavigate={onClose} rich={false} />
           </div>
         ) : null}
       </div>
@@ -120,11 +125,17 @@ function DropdownMenu({
   );
 }
 
-function MenuLink({ link, onNavigate }: { link: NavLink; onNavigate: () => void }) {
+function MenuLink({ link, onNavigate, rich }: { link: NavLink; onNavigate: () => void; rich: boolean }) {
   return (
-    <SmartLink href={link.href} onClick={onNavigate} className="block rounded-xl px-3 py-2.5 hover:bg-cream">
-      <span className="block text-sm font-semibold text-navy">{link.label}</span>
-      {link.description ? <span className="mt-0.5 block text-sm text-navy/70">{link.description}</span> : null}
+    <SmartLink
+      href={link.href}
+      onClick={onNavigate}
+      className={`group/menu block transition-colors ${rich ? "py-4" : "rounded-xs px-3 py-2.5 hover:bg-cream"}`}
+    >
+      <span className="block text-[0.9375rem] font-semibold text-navy decoration-gold decoration-1 underline-offset-[5px] group-hover/menu:underline">
+        {link.label}
+      </span>
+      {link.description ? <span className="mt-1 block text-sm leading-6 text-navy/65">{link.description}</span> : null}
     </SmartLink>
   );
 }
