@@ -18,6 +18,7 @@ import { ABOUT_FAQS } from "../src/content/faqs/addendum3.ts";
 import { ABOUT } from "../src/content/about.ts";
 import { isRouteLive } from "../src/lib/routes.ts";
 import { ctaHref } from "../src/lib/ui/cta.ts";
+import { mobileBarAction } from "../src/lib/ui/mobile-bar.ts";
 
 const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -116,3 +117,23 @@ describe("company pages (T6)", () => {
   });
 });
 
+describe("phone action bar", () => {
+  const pendingNumber = { kind: "pending", id: "D6" } as const;
+  const number = (value: string) => ({ kind: "confirmed", value }) as const;
+
+  it("shows WhatsApp once its number is confirmed", () => {
+    assert.deepEqual(mobileBarAction({ whatsapp: number("+91 90000 00000"), phone: pendingNumber }), {
+      channel: "whatsapp",
+      number: number("+91 90000 00000"),
+    });
+  });
+
+  it("falls back to Call, then to Talk to a partner alone, never a dead button", () => {
+    assert.equal(mobileBarAction({ whatsapp: pendingNumber, phone: number("+91 22 0000 0000") })?.channel, "call");
+    assert.equal(mobileBarAction({ whatsapp: pendingNumber, phone: pendingNumber }), null);
+  });
+
+  it("blocks a launch build while the WhatsApp number is pending", () => {
+    assert.match(src("src/components/site/mobile-action-bar.tsx"), /assertNotPendingAtLaunch\(whatsapp\.id\)/);
+  });
+});
