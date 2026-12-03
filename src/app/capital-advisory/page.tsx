@@ -29,6 +29,7 @@ import {
   ServiceJsonLd,
   TestimonialBand,
 } from "@/components/service/service-parts";
+import { ToolPrompt } from "@/components/tools/tool-prompt";
 
 export const metadata = pageMetadata("/capital-advisory");
 
@@ -186,6 +187,7 @@ export default function CapitalAdvisoryPage() {
       <RelatedServices services={[getService("cfo-services"), getService("compliance"), getService("ipo-readiness")]} />
 
       <IndiaClosing />
+      <ToolPrompt page="capital-advisory" />
       <ServiceJsonLd service={service} />
     </>
   );

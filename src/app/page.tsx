@@ -16,6 +16,7 @@ import { TEAM } from "@/content/team";
 import { Hero } from "@/components/home/hero";
 import { TrustStrip } from "@/components/home/trust-strip";
 import { MarginRule } from "@/components/home/margin-rule";
+import { ToolPrompt } from "@/components/tools/tool-prompt";
 import {
   ClosingBand,
   FaqBand,
@@ -77,6 +78,7 @@ export default function Home() {
       {bands((band) => OPENING.has(band.type))}
       <MarginRule>{bands((band) => !OPENING.has(band.type) && !CLOSING.has(band.type))}</MarginRule>
       {bands((band) => CLOSING.has(band.type))}
+      <ToolPrompt page="home" />
     </>
   );
 }

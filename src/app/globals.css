@@ -356,3 +356,27 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The "try the tool" card rises in, and its mini chart draws; reduced motion shows it in place. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tool-prompt-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  @keyframes tool-prompt-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  .tool-prompt {
+    animation: tool-prompt-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tool-prompt-visual > * {
+    animation: tool-prompt-draw 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}

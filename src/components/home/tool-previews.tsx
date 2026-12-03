@@ -14,7 +14,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 
 const D = CALCULATOR_DEFAULTS;
 
-interface Preview {
+export interface Preview {
   readonly figure: string;
   readonly caption: string;
   readonly visual: ReactNode;
@@ -129,7 +129,7 @@ function compliancePreview(): Preview {
   };
 }
 
-const PREVIEWS: Record<string, () => Preview> = {
+const PREVIEWS: Readonly<Record<string, () => Preview>> = {
   "/tools/finance-health-check": healthPreview,
   "/tools/business-loan-eligibility": businessLoanPreview,
   "/tools/home-loan-eligibility": homeLoanPreview,
@@ -138,6 +138,11 @@ const PREVIEWS: Record<string, () => Preview> = {
   "/tools/compliance-calendar": compliancePreview,
 };
 
+/** The example result a tool opens with, for previews of it elsewhere. */
+export function toolPreview(href: string): Preview | null {
+  return PREVIEWS[href]?.() ?? null;
+}
+
 /** Wide cards for the first two, three across for the next three, the calendar as a strip. */
 const SPAN = ["lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2", "lg:col-span-2", "lg:col-span-6"];
 
@@ -145,7 +150,7 @@ export function ToolPreviewGrid({ tools }: { tools: readonly ToolLink[] }) {
   return (
     <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
       {tools.map((tool, i) => {
-        const preview = PREVIEWS[tool.href]?.();
+        const preview = toolPreview(tool.href);
         const wide = SPAN[i] === "lg:col-span-6";
         return (
           <li key={tool.href} className={`${SPAN[i] ?? ""} ${wide ? "sm:col-span-2" : ""}`}>
