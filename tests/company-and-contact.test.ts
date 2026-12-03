@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   CONSENT_TEXT,
+  ENQUIRY_DELIVERY,
   FIELD_NAMES,
   NEEDS,
   TURNOVER_BANDS,
@@ -77,7 +78,11 @@ describe("enquiry form rules (T8, LEAD-04…06, LEAD-11)", () => {
     const action = src("src/app/contact/actions.ts");
     assert.ok(!/fetch\(|sendMail|writeFile|console\.log/.test(action), "nothing sent, stored or logged");
     assert.match(src("src/components/contact/enquiry-form.tsx"), /nothing has been sent to Finient and nothing has been\s+stored/);
-    assert.match(src("src/app/contact/page.tsx"), /assertNotPendingAtLaunch\(CRM\.id\)/);
+    // Every page that shows the form carries the guard: /contact and the homepage closing band.
+    assert.equal(ENQUIRY_DELIVERY.id, "E1");
+    for (const file of ["src/app/contact/page.tsx", "src/components/home/bands.tsx"]) {
+      assert.match(src(file), /assertNotPendingAtLaunch\(ENQUIRY_DELIVERY\.id\)/, file);
+    }
   });
 
   it("routes buttons: Talk to a partner and enquiries open the form; downloads without a form stay unavailable", () => {
@@ -110,3 +115,4 @@ describe("company pages (T6)", () => {
     assert.match(src("src/app/team/page.tsx"), /TEAM\.associateProfiles === "shown" \|\| !isLaunchBuild\(\)/);
   });
 });
+

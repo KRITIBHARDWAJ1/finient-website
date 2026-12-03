@@ -15,6 +15,13 @@
  * digest" tick is left out until a digest exists (FEAT-04, E8).
  */
 import type { ServiceSlug } from "../../content/types/services.ts";
+import { pending } from "../content/field.ts";
+
+/**
+ * No delivery route (CRM, email or WhatsApp) is connected yet. Every page that
+ * shows the enquiry form checks this, so the form can't go live unconnected.
+ */
+export const ENQUIRY_DELIVERY = pending("E1");
 
 export const NEEDS = [
   { id: "cfo", label: "CFO Services" },

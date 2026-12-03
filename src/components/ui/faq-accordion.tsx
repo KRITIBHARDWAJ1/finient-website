@@ -5,7 +5,7 @@
  *
  * Emits FAQPage structured data with only approved, final answers (TD-20).
  */
-import type { FaqSet } from "@/content/types/faq";
+import type { Faq, FaqSet } from "@/content/types/faq";
 import { visibleFaqItems } from "@/lib/content/faq";
 import { faqPageJsonLd } from "@/lib/seo/json-ld";
 import { CopyText } from "@/components/content/pending";
@@ -23,6 +23,39 @@ function ToggleIcon() {
         <path d="M7 2v10" className="origin-center transition-transform duration-200 group-open:scale-y-0" />
       </svg>
     </span>
+  );
+}
+
+/** One answer: its text, then its numbered or bulleted list and closing line, if any. */
+export function FaqAnswer({ item }: { item: Faq }) {
+  return (
+    <>
+      <CopyText copy={item.answer} />
+      {item.list ? (
+        item.bulleted ? (
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-gold">
+            {item.list.map((entry, i) => (
+              <li key={i}>
+                <CopyText copy={entry} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 marker:text-gold">
+            {item.list.map((entry, i) => (
+              <li key={i}>
+                <CopyText copy={entry} />
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+      {item.after ? (
+        <p className="mt-3">
+          <CopyText copy={item.after} />
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -53,31 +86,7 @@ export function FaqAccordion({
               <ToggleIcon />
             </summary>
             <div className="max-w-2xl pb-7 pr-12 text-base leading-8 opacity-80">
-              <CopyText copy={item.answer} />
-              {item.list ? (
-                item.bulleted ? (
-                  <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-gold">
-                    {item.list.map((entry, i) => (
-                      <li key={i}>
-                        <CopyText copy={entry} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <ol className="mt-3 list-decimal space-y-1.5 pl-5 marker:text-gold">
-                    {item.list.map((entry, i) => (
-                      <li key={i}>
-                        <CopyText copy={entry} />
-                      </li>
-                    ))}
-                  </ol>
-                )
-              ) : null}
-              {item.after ? (
-                <p className="mt-3">
-                  <CopyText copy={item.after} />
-                </p>
-              ) : null}
+              <FaqAnswer item={item} />
             </div>
           </details>
         ))}

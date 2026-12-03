@@ -1,328 +1,57 @@
 /**
- * Homepage bands 3–7 and 9–14 (brief p.5–9, Addenda 2–3).
- * Server components on the design system; content from src/content/.
+ * Homepage bands 3–7 and 9–14, in the order HOME_BANDS gives them. Content
+ * comes from src/content/; these components only lay it out.
  *
- * Art direction (TD-27): each band has its own editorial layout rather than
- * the same heading-plus-card grid: split layouts with a sticky heading,
- * numbered indexes, a timeline, a hairline grid, large serif type. Tones
- * alternate white, cream and navy so bands read as distinct chapters.
+ * One visual idea runs through them: the logo's rounded bars. They mark list
+ * items, show which service row is open, fill as "How we start" progresses and
+ * light up the "Sound familiar?" meter. Motion only answers the visitor
+ * (ticking, opening a row) or carries information (bars filling in view).
  */
-import { SmartLink } from "@/components/ui/smart-link";
-import { isRouteLive } from "@/lib/routes";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import type { HomeBand } from "@/content/home";
 import type { Person } from "@/content/types/people";
 import type { Service } from "@/content/types/services";
 import type { FaqSet } from "@/content/types/faq";
-import { SAMPLE_MIS_LINK, TOOLS_INDEX_HREF } from "@/content/tools";
-import type { HomepageSector } from "@/content/industries";
-import { BeforeAfter } from "@/components/mis/before-after";
+import { INDUSTRIES_PAGE, type HomepageSector } from "@/content/industries";
 import { isLive } from "@/content/navigation";
+import { visibleFaqItems } from "@/lib/content/faq";
+import { ENQUIRY_DELIVERY } from "@/lib/lead/enquiry";
+import { assertNotPendingAtLaunch } from "@/lib/launch";
+import { faqPageJsonLd } from "@/lib/seo/json-ld";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { SectionHeading } from "@/components/layout/section-heading";
 import { CopyText } from "@/components/content/pending";
+import { EnquiryForm } from "@/components/contact/enquiry-form";
+import { BeforeAfter } from "@/components/mis/before-after";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
-import { FaqAccordion } from "@/components/ui/faq-accordion";
-import { StepList } from "@/components/ui/step-list";
-import { TestimonialPlaceholders } from "@/components/ui/testimonial-placeholders";
-import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
+import { FaqAnswer } from "@/components/ui/faq-accordion";
+import { SmartLink } from "@/components/ui/smart-link";
+import { BarLink } from "./bar-link";
+import { DrawOnView } from "./draw-on-view";
+import { PainChecklist } from "./pain-checklist";
 
 type Band<T extends HomeBand["type"]> = Extract<HomeBand, { type: T }>;
 
-const pad = (n: number) => String(n).padStart(2, "0");
+/** Bands that continue the one before on the same ground drop their top padding. */
+const CONTINUES = "pt-0 sm:pt-0 lg:pt-0";
 
-/** Band 3: "Sound familiar?" (HOME-06). Sticky heading beside a numbered list. */
-export function PainCards({ band }: { band: Band<"painCards"> }) {
+function BandHeading({ id, children, className = "" }: { id: string; children: ReactNode; className?: string }) {
   return (
-    <Section tone="cream" labelledBy="pain-heading">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-12">
-            <SectionHeading id="pain-heading" title={band.heading} />
-            <p className="mt-8 max-w-sm font-display text-2xl leading-snug tracking-[-0.01em] text-navy/80">{band.closingLine}</p>
-            <div className="mt-8">
-              <CtaButton cta={band.cta} />
-            </div>
-          </div>
-        </div>
-        <ol className="border-t border-navy/15 lg:col-span-7">
-          {band.cards.map((card, i) => (
-            <li key={card} className="grid grid-cols-[3rem_1fr] gap-4 border-b border-navy/15 py-7 sm:grid-cols-[4.5rem_1fr]">
-              <span aria-hidden="true" className="numeral pt-0.5 text-2xl leading-none text-gold sm:text-3xl">
-                {pad(i + 1)}
-              </span>
-              <p className="text-lg leading-8 text-navy sm:text-xl sm:leading-8">{card}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </Section>
+    <h2 id={id} className={`text-[clamp(2.125rem,4.1vw,3.75rem)] leading-[1.02] [font-stretch:125%] ${className}`}>
+      {children}
+    </h2>
   );
 }
 
-/**
- * Band 4: "What we do" (HOME-07) as an editorial index: one row per service
- * with its number, title, one line and four ticks. A row becomes a stretched
- * link once the service page exists (TD-24).
- */
-export function ServiceIndex({ band, services }: { band: Band<"services">; services: readonly Service[] }) {
+/** Round toggle for disclosure rows: a plus that turns into a minus when its row is open. */
+function PlusMinus({ className = "" }: { className?: string }) {
+  const stroke = "absolute left-1/2 top-1/2 h-[2.5px] w-4 -translate-1/2 rounded-full bg-current transition-transform duration-300";
   return (
-    <Section labelledBy="services-heading">
-      <SectionHeading id="services-heading" title={band.title} />
-      <ol className="mt-14 border-t border-navy">
-        {services.map((service, i) => {
-          const live = isRouteLive(service.href);
-          return (
-            <li
-              key={service.slug}
-              className={`group relative grid gap-x-8 gap-y-4 border-b border-navy/15 py-9 lg:grid-cols-12 ${
-                live ? "transition-colors hover:bg-cream focus-within:bg-cream" : ""
-              }`}
-            >
-              <span aria-hidden="true" className="numeral text-sm leading-none text-gold lg:col-span-1 lg:pt-2.5">
-                {pad(i + 1)}
-              </span>
-              <div className="lg:col-span-5">
-                <h3 className="font-display text-[1.875rem] font-normal leading-tight tracking-[-0.015em] sm:text-[2.125rem]">
-                  <SmartLink
-                    href={service.href}
-                    className="rounded-xs after:absolute after:inset-0 after:content-['']"
-                    unavailableClassName="after:hidden"
-                  >
-                    {service.card.title}
-                  </SmartLink>
-                </h3>
-                <p className="mt-2 text-[0.9375rem] leading-7 text-navy/70">{service.card.oneLine}</p>
-              </div>
-              <ul className="grid gap-x-8 gap-y-2 text-[0.9375rem] leading-6 text-navy/85 sm:grid-cols-2 lg:col-span-6 lg:pt-2.5">
-                {service.card.ticks.map((tick) => (
-                  <li key={tick} className="flex gap-3">
-                    <span aria-hidden="true" className="mt-[0.7rem] h-px w-3 shrink-0 bg-gold" />
-                    {tick}
-                  </li>
-                ))}
-              </ul>
-              {live ? (
-                <ArrowRightIcon className="absolute right-0 top-10 hidden size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy lg:block" />
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
-    </Section>
-  );
-}
-
-/** Band 5: "Why one firm for all three" (HOME-08). A navy statement band with the comparison table. */
-export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
-  return (
-    <Section tone="navy" labelledBy="why-heading">
-      <p className="eyebrow text-cream/70">{band.title}</p>
-      <h2 id="why-heading" className="mt-6 max-w-5xl text-[2.25rem] leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem]">
-        {band.heading}
-      </h2>
-      <div className="mt-16 grid gap-14 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-4">
-          <p className="text-[1.0625rem] leading-8 text-cream/75">{band.body}</p>
-          <div className="mt-10">
-            <CtaButton cta={band.cta} surface="dark" />
-          </div>
-        </div>
-        <DataTable
-          caption={band.title}
-          columns={["", ...band.comparison.columns]}
-          rows={band.comparison.rows.map((r) => [r.topic, r.typical, r.withFinient])}
-          emphasis={1}
-          className="lg:col-span-8"
-        />
-      </div>
-
-      {/* Before and after (brief p.29: homepage band 5): the same fictional company and month on both sides. */}
-      <div className="mt-20 rounded-sm bg-cream p-5 text-navy sm:p-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h3 className="font-display text-[1.75rem] font-normal leading-tight tracking-[-0.015em] sm:text-[2.25rem]">Before and after</h3>
-          <SmartLink
-            hideWhenUnavailable
-            href={`${SAMPLE_MIS_LINK.href}#before-after`}
-            className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
-          >
-            Explore the full sample MIS <ArrowRightIcon className="size-4" />
-          </SmartLink>
-        </div>
-        <div className="mt-6">
-          <BeforeAfter />
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-/** Band 6: "How we start" (HOME-10). A four-step timeline, ending with the primary button. */
-export function HowWeStart({ band }: { band: Band<"howWeStart"> }) {
-  return (
-    <Section labelledBy="start-heading">
-      <SectionHeading id="start-heading" title={band.title} />
-      <StepList steps={band.steps} className="mt-16" />
-      <div className="mt-16">
-        <CtaButton cta={band.cta} />
-      </div>
-    </Section>
-  );
-}
-
-/** Band 7: what lands in your inbox every month (HOME-11). The list is set as a paper "pack" beside the heading. */
-export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
-  return (
-    <Section tone="cream" labelledBy="inbox-heading">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5">
-          <SectionHeading id="inbox-heading" title={band.title} />
-          <div className="mt-10">
-            <CtaButton cta={band.cta} />
-          </div>
-        </div>
-        <div className="relative lg:col-span-7">
-          {/* A second sheet behind the first suggests a pack; purely decorative. */}
-          <div aria-hidden="true" className="absolute inset-0 hidden translate-x-3 translate-y-3 border border-navy/10 bg-white/60 sm:block" />
-          <div className="relative border border-navy/10 border-t-2 border-t-gold bg-white px-6 py-4 shadow-[0_30px_60px_-40px_rgba(13,24,32,0.45)] sm:px-10 sm:py-6">
-            <ul className="divide-y divide-navy/10">
-              {band.items.map((item, i) => (
-                <li key={i} className="flex gap-4 py-5 text-[1.0625rem] leading-7">
-                  <CheckIcon className="mt-1 size-5 shrink-0 text-gold" strokeWidth={1.8} />
-                  <span>
-                    <CopyText copy={item} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-/**
- * Band 9: testimonials. Grey placeholder blocks only (Addendum 2 §6): nothing
- * goes live until Finient confirms each client's written approval. No sample
- * quotes, names or star ratings, and no status text: each block shows only its
- * service tag. The grey lines and the quotation mark are decorative, so screen
- * readers skip them.
- */
-export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
-  // Shown in every build, including launch: Addendum 2 §6 asks for grey placeholder
-  // blocks until approved testimonials arrive. They hold no bracketed or invented
-  // text, so they are a documented exception to the launch guard (TD-23).
-  return (
-    <Section labelledBy="testimonials-heading">
-      <SectionHeading id="testimonials-heading" title={band.title} />
-      <TestimonialPlaceholders slots={band.slots.map((slot) => slot.service)} flushEdges className="mt-14" />
-    </Section>
-  );
-}
-
-/**
- * Band 10: free tools (HOME-14). The sample MIS leads as the featured piece
- * (p.29), then the six tools with one line each, each opening its own page.
- */
-export function ToolTiles({ band }: { band: Band<"tools"> }) {
-  return (
-    <Section tone="cream" labelledBy="tools-heading">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading id="tools-heading" title={band.title} />
-        <SmartLink
-          hideWhenUnavailable
-          href={TOOLS_INDEX_HREF}
-          className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
-        >
-          All tools <ArrowRightIcon className="size-4" />
-        </SmartLink>
-      </div>
-      <div className="mt-14 grid gap-px border border-navy/10 bg-navy/10 lg:grid-cols-12">
-        <SmartLink
-          href={SAMPLE_MIS_LINK.href}
-          className="surface-dark group flex flex-col justify-between gap-10 bg-ink p-8 text-cream transition-colors hover:bg-navy sm:p-10 lg:col-span-5"
-          unavailableClassName="hover:bg-ink"
-        >
-          <span>
-            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gold">Start here</span>
-            <span className="mt-5 block font-display text-[2.25rem] leading-[1.08] tracking-[-0.015em] text-white">{SAMPLE_MIS_LINK.label}</span>
-            <span className="mt-4 block max-w-sm text-[1.0625rem] leading-8 text-cream/80">{SAMPLE_MIS_LINK.summary}</span>
-          </span>
-          <span className="inline-flex items-center gap-2 text-[0.9375rem] font-medium text-white">
-            Open the sample MIS
-            <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
-          </span>
-        </SmartLink>
-        <ul className="grid gap-px bg-navy/10 sm:grid-cols-2 lg:col-span-7">
-          {band.tiles.filter(isLive).map((tool) => (
-            <li key={tool.href} className="bg-cream">
-              <SmartLink
-                href={tool.href}
-                className="group flex h-full min-h-40 flex-col justify-between gap-4 p-7 transition-colors hover:bg-white"
-                unavailableClassName="hover:bg-cream"
-              >
-                <span>
-                  <span className="block text-lg font-medium leading-snug text-navy">{tool.label}</span>
-                  <span className="mt-2 block text-[0.9375rem] leading-6 text-navy/70">{tool.summary}</span>
-                </span>
-                <ArrowRightIcon className="size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Section>
-  );
-}
-
-/**
- * Band 11: industries we know (HOME-15). The client's five sectors (Addendum 2),
- * as a grid. Where the /industries table (p.21–22) has a row for the sector,
- * its "What we watch" line is shown word for word and the card opens that row;
- * Services and Performing arts have no approved line yet, so they show the
- * name only and open the Industries page.
- */
-export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly HomepageSector[] }) {
-  return (
-    <Section labelledBy="industries-heading">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading id="industries-heading" title={band.title} />
-        <SmartLink
-          hideWhenUnavailable
-          href="/industries"
-          className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
-        >
-          All industries <ArrowRightIcon className="size-4" />
-        </SmartLink>
-      </div>
-      <ul className="mt-14 grid gap-px border-y border-navy/12 bg-navy/12 sm:grid-cols-2 lg:grid-cols-5">
-        {sectors.map((sector, i) => (
-          <li key={sector.name} className="bg-white">
-            <SmartLink
-              href={sector.slug ? `/industries#${sector.slug}` : "/industries"}
-              className="group flex h-full min-h-48 flex-col justify-between gap-6 py-7 transition-colors hover:bg-cream sm:px-6"
-              unavailableClassName="hover:bg-white"
-            >
-              <span>
-                <span aria-hidden="true" className="numeral text-sm text-navy/70">
-                  {pad(i + 1)}
-                </span>
-                <span className="mt-4 block font-display text-[1.75rem] leading-tight tracking-[-0.015em] text-navy">{sector.name}</span>
-                {sector.watch ? (
-                  <span className="mt-3 block text-[0.9375rem] leading-6 text-navy/70">
-                    <span className="sr-only">What we watch: </span>
-                    {sector.watch}
-                  </span>
-                ) : null}
-              </span>
-              <ArrowRightIcon className="size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
-            </SmartLink>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <span aria-hidden="true" className={`relative size-12 shrink-0 rounded-full transition-colors duration-200 ${className}`}>
+      <span className={stroke} />
+      <span className={`${stroke} rotate-90 group-open:rotate-0`} />
+    </span>
   );
 }
 
@@ -333,104 +62,388 @@ const initials = (name: string) =>
     .join("")
     .slice(0, 2);
 
-/**
- * Band 12: the two partners with their one-liners (Addendum 2 §3). Photos are
- * pending, so monogram initials stand in, accepted for launch (TD-23); never a
- * stock photo. The monogram is decorative (the name is in the heading), so it
- * is hidden from screen readers and carries no tooltip or "photo" wording.
- */
-export function PartnerCards({ band, partners }: { band: Band<"people">; partners: readonly Person[] }) {
+/** Band 3: "Sound familiar?" as a checklist with the logo-bar meter. */
+export function PainCards({ band }: { band: Band<"painCards"> }) {
   return (
-    <Section tone="cream" labelledBy="people-heading">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading id="people-heading" title={band.title} />
-        <SmartLink
-          hideWhenUnavailable
-          href={band.link.href}
-          className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-navy underline decoration-gold decoration-1 underline-offset-[6px] hover:decoration-2"
-        >
-          {band.link.label} <ArrowRightIcon className="size-4" />
-        </SmartLink>
+    <Section tone="cream" labelledBy="pain-heading">
+      <PainChecklist
+        heading={<BandHeading id="pain-heading">{band.heading}</BandHeading>}
+        labelledBy="pain-heading"
+        items={band.cards}
+        closingLine={band.closingLine}
+        action={<CtaButton cta={band.cta} className="shrink-0" />}
+      />
+    </Section>
+  );
+}
+
+/**
+ * Band 4: "What we do". One row per service; opening a row (one at a time)
+ * stretches its bar and turns it gold, and shows the four ticks and the link
+ * to the service page. Native <details>, so it works without JavaScript.
+ */
+export function ServiceIndex({ band, services }: { band: Band<"services">; services: readonly Service[] }) {
+  const columns = "lg:grid-cols-[5fr_2fr_5fr_3rem]";
+  return (
+    <Section labelledBy="services-heading">
+      <BandHeading id="services-heading">{band.title}</BandHeading>
+      <div className="mt-12">
+        {services.map((service, i) => (
+          <details key={service.slug} name="services" open={i === 0} className="group border-t-2 border-navy last:border-b-2">
+            <summary
+              className={`grid cursor-pointer list-none grid-cols-[1fr_3rem] items-center gap-x-6 gap-y-3 py-6 lg:py-7 [&::-webkit-details-marker]:hidden ${columns}`}
+            >
+              <span className="text-[clamp(1.4375rem,2.1vw,1.875rem)] font-semibold leading-tight [font-stretch:112%]">
+                {service.card.title}
+              </span>
+              <span aria-hidden="true" className="row-start-2 lg:col-start-2 lg:row-start-1">
+                <span className="capsule h-2.5 w-full scale-x-[0.3] bg-ash transition-[transform,background-color] duration-500 group-hover:scale-x-[0.6] group-open:scale-x-100 group-open:bg-gold motion-reduce:transition-none" />
+              </span>
+              <span className="row-start-3 text-[1.0625rem] text-graphite lg:col-start-3 lg:row-start-1 lg:text-lg">
+                {service.card.oneLine}
+              </span>
+              <PlusMinus className="col-start-2 row-span-3 row-start-1 bg-cream group-open:bg-navy group-open:text-white lg:col-start-4 lg:row-span-1" />
+            </summary>
+            <div className={`disclosure-panel pb-8 lg:grid lg:gap-x-6 ${columns}`}>
+              <ul className="grid gap-2.5 text-[1.0625rem] lg:col-start-3 lg:text-lg">
+                {service.card.ticks.map((tick) => (
+                  <li key={tick} className="flex items-center gap-3">
+                    <span aria-hidden="true" className="capsule h-2 w-[1.125rem] shrink-0 bg-navy" />
+                    {tick}
+                  </li>
+                ))}
+              </ul>
+              <BarLink href={service.href} className="mt-4 lg:col-start-3">
+                {band.linkLabel} {service.card.title}
+              </BarLink>
+            </div>
+          </details>
+        ))}
       </div>
-      <ul className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-navy/15">
-        {partners.map((person, i) => {
-          const name = typeof person.name === "string" ? person.name : "";
-          return (
-            <li key={person.id} className={`flex flex-col gap-8 sm:flex-row ${i ? "lg:pl-12" : "lg:pr-12"}`}>
-              <div
-                aria-hidden="true"
-                data-pending={person.photo.kind === "pending" ? person.photo.id : undefined}
-                className="flex size-28 shrink-0 items-center justify-center rounded-xs bg-navy font-display text-4xl tracking-[0.02em] text-gold sm:size-32"
-              >
-                {initials(name)}
-              </div>
-              <div>
-                <h3 className="font-display text-[1.875rem] font-normal leading-tight tracking-[-0.015em]">
-                  {person.credential ? `${person.credential} ` : ""}
-                  <CopyText copy={person.name} />
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-navy/65">
-                  <CopyText copy={person.role} />
+    </Section>
+  );
+}
+
+/** Band 5: why one firm. The comparison, with the Finient column picked out, then the before-and-after slider. */
+export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
+  const [typical, withFinient] = band.comparison.columns;
+  return (
+    <Section tone="navy" labelledBy="why-heading">
+      <BandHeading id="why-heading" className="max-w-[21em] text-[clamp(2rem,3.5vw,3.25rem)] text-white">
+        {band.heading}
+      </BandHeading>
+      <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-4">
+          <p className="text-lg leading-relaxed text-white/80">{band.body}</p>
+          <CtaButton cta={band.cta} surface="dark" className="mt-8" />
+        </div>
+        <table className="w-full border-collapse text-left text-[1.0625rem] leading-snug lg:col-span-7 lg:col-start-6">
+          <caption className="sr-only">{band.title}</caption>
+          <thead className="max-md:sr-only">
+            <tr className="text-[0.9375rem] font-semibold">
+              <td />
+              <th scope="col" className="pb-4 pr-5 text-white/75">
+                {typical}
+              </th>
+              <th scope="col" className="pb-4 pl-4 text-gold">
+                {withFinient}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {band.comparison.rows.map((row) => (
+              <tr key={row.topic} className="border-t border-white/15 max-md:grid max-md:gap-2 max-md:py-5">
+                <th scope="row" className="py-4 pr-5 align-top font-semibold max-md:py-0">
+                  {row.topic}
+                </th>
+                <td className="py-4 pr-5 align-top text-white/70 max-md:py-0">
+                  <span aria-hidden="true" className="font-semibold text-white/75 md:hidden">
+                    {typical}:{" "}
+                  </span>
+                  {row.typical}
+                </td>
+                <td className="align-top md:py-2">
+                  <span className="block rounded-2xl bg-white/8 px-4 py-2">
+                    <CopyText copy={row.withFinient} />
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-20 rounded-[1.75rem] bg-white p-5 text-navy sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <h3 className="text-[clamp(1.5rem,2.4vw,2.25rem)] font-semibold leading-tight [font-stretch:118%]">{band.beforeAfter.heading}</h3>
+          <BarLink href={band.beforeAfter.link.href}>{band.beforeAfter.link.label}</BarLink>
+        </div>
+        <div className="mt-6">
+          <BeforeAfter />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** Band 6: "How we start". Each step's bar is a quarter longer than the last; they fill as the band scrolls into view. */
+export function HowWeStart({ band }: { band: Band<"howWeStart"> }) {
+  return (
+    <Section labelledBy="start-heading">
+      <BandHeading id="start-heading">{band.title}</BandHeading>
+      <DrawOnView className="mt-14">
+        <ol className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          {band.steps.map((step, i) => {
+            const last = i === band.steps.length - 1;
+            return (
+              <li key={i}>
+                <span aria-hidden="true" className="block h-4">
+                  <span
+                    className={`draw-bar capsule h-full ${last ? "bg-gold" : "bg-navy"}`}
+                    style={{ width: `${((i + 1) / band.steps.length) * 100}%`, "--draw-index": i } as CSSProperties}
+                  />
+                </span>
+                <p className="mt-7 text-xl font-bold text-graphite [font-stretch:120%]">
+                  {band.stepLabel} {i + 1}
                 </p>
-                {person.homeLine.kind === "confirmed" ? (
-                  <p className="mt-6 border-l border-gold pl-5 font-display text-xl italic leading-8 text-navy">
-                    {person.homeLine.value}
-                  </p>
-                ) : null}
-              </div>
+                <h3 className="mt-2 text-[clamp(1.375rem,1.9vw,1.75rem)] font-semibold leading-tight [font-stretch:112%]">
+                  <CopyText copy={step.title} />
+                </h3>
+                <p className="mt-3 text-[1.0625rem] leading-relaxed text-graphite">
+                  <CopyText copy={step.body} />
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </DrawOnView>
+      <CtaButton cta={band.cta} className="mt-14 w-full sm:w-auto" />
+    </Section>
+  );
+}
+
+/** Band 7: what lands in your inbox every month, with the gated sample pack. */
+export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
+  return (
+    <Section tone="cream" labelledBy="inbox-heading">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
+        <BandHeading id="inbox-heading" className="max-w-[13em] lg:col-span-5">
+          {band.title}
+        </BandHeading>
+        <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-7 lg:row-span-2">
+          {band.items.map((item, i) => (
+            <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-3.5 py-3.5 text-lg leading-snug">
+              <span aria-hidden="true" className={`capsule mt-2 h-2.5 ${i === 0 ? "bg-gold" : "bg-navy"}`} />
+              <span>
+                <CopyText copy={item} />
+              </span>
             </li>
-          );
-        })}
+          ))}
+        </ul>
+        <div className="lg:col-span-5 lg:self-end">
+          <CtaButton cta={band.cta} className="w-full sm:w-auto" />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/**
+ * Band 9: testimonials. Grey placeholder blocks only (Addendum 2 §6) until
+ * Finient confirms each client's written approval: no quotes, names, ratings
+ * or status text, just the service tag. The grey lines are decorative.
+ */
+export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
+  const line = "block h-3.5 rounded-full bg-ash/50";
+  return (
+    <Section tone="cream" labelledBy="testimonials-heading" className={CONTINUES}>
+      <BandHeading id="testimonials-heading">{band.title}</BandHeading>
+      <ul className="mt-12 grid gap-4 md:grid-cols-3">
+        {band.slots.map((slot, i) => (
+          <li key={i} data-pending="B9" className="rounded-[1.75rem] bg-white p-7">
+            <p className="inline-block rounded-full bg-cream px-4 py-2.5 text-[0.9375rem] font-semibold">{slot.service}</p>
+            <div aria-hidden="true" className="mt-7 grid gap-3">
+              <span className={line} />
+              <span className={`${line} w-[86%]`} />
+              <span className={`${line} w-[58%]`} />
+            </div>
+            <div aria-hidden="true" className="mt-8 flex items-center gap-3">
+              <span className="size-11 rounded-full bg-ash/50" />
+              <span className={`${line} h-3 w-2/5`} />
+            </div>
+          </li>
+        ))}
       </ul>
     </Section>
   );
 }
 
-/** Band 13: homepage FAQ (HOME-17). Sticky aside with the heading and the primary action, accordion beside it. */
-export function FaqBand({ set }: { set: FaqSet }) {
+/** Band 10: the six free tools, each opening its own page. */
+export function ToolTiles({ band }: { band: Band<"tools"> }) {
   return (
-    <Section labelledBy="faq-heading">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-12">
-            <SectionHeading id="faq-heading" title="Frequently asked questions" />
-            <div className="mt-10 hidden lg:block">
-              <p className="text-[0.9375rem] text-navy/70">Still have a question?</p>
-              <div className="mt-4">
-                <PrimaryCtaLink />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="lg:col-span-8">
-          <FaqAccordion set={set} />
-          <div className="mt-10 flex flex-wrap items-center gap-4 lg:hidden">
-            <p className="text-[0.9375rem] text-navy/70">Still have a question?</p>
-            <PrimaryCtaLink />
-          </div>
-        </div>
-      </div>
+    <Section labelledBy="tools-heading">
+      <BandHeading id="tools-heading">{band.title}</BandHeading>
+      <ul className="mt-12 grid gap-2.5 sm:grid-cols-2 sm:gap-x-6">
+        {band.tiles.filter(isLive).map((tool) => (
+          <li key={tool.href}>
+            <SmartLink
+              href={tool.href}
+              className="group flex min-h-[4.5rem] items-center justify-between gap-5 rounded-full bg-cream px-7 text-xl font-semibold leading-tight transition-colors [font-stretch:110%] hover:bg-navy hover:text-white lg:min-h-[5.5rem] lg:text-2xl"
+              unavailableClassName="hover:bg-cream hover:text-navy"
+            >
+              {tool.label}
+              <span
+                aria-hidden="true"
+                className="capsule h-2.5 w-10 shrink-0 bg-navy transition-[transform,background-color] duration-300 group-hover:scale-x-150 group-hover:bg-gold"
+              />
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }
 
-/** Band 14: closing band (HOME-18), asymmetric on the ink ground. The form itself is built in T8. */
-export function ClosingBand({ band }: { band: Band<"closing"> }) {
+/**
+ * Band 11: the client's five sectors. Where the Industries page has a "What we
+ * watch" line for the sector it is shown word for word and the card opens that
+ * row; the others show their name only and open the Industries page.
+ */
+export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly HomepageSector[] }) {
   return (
-    <section aria-labelledby="closing-heading" className="surface-dark bg-ink py-24 text-cream sm:py-28 lg:py-32">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-10">
-        <div className="lg:col-span-8">
-          <div aria-hidden="true" className="h-px w-16 bg-gold" />
-          <h2 id="closing-heading" className="mt-8 text-[2.25rem] leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem]">
-            {band.heading}
-          </h2>
+    <Section labelledBy="industries-heading" className={CONTINUES}>
+      <BandHeading id="industries-heading">{band.title}</BandHeading>
+      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {sectors.map((sector) => (
+          <li key={sector.name}>
+            <SmartLink
+              href={sector.slug ? `/industries#${sector.slug}` : "/industries"}
+              className="group flex h-full flex-col rounded-[1.75rem] border-2 border-navy px-7 py-6 transition-colors hover:bg-navy hover:text-white"
+              unavailableClassName="hover:bg-transparent hover:text-navy"
+            >
+              <span className="text-[clamp(1.625rem,2.3vw,2.125rem)] font-semibold leading-tight tracking-[-0.02em] [font-stretch:120%]">
+                {sector.name}
+              </span>
+              {sector.watch ? (
+                <span className="mt-3 text-[1.0625rem] leading-snug text-graphite group-hover:text-white/80">
+                  <span className="sr-only">{INDUSTRIES_PAGE.columns[1]}: </span>
+                  {sector.watch}
+                </span>
+              ) : null}
+            </SmartLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/**
+ * Band 12: the two partners (Addendum 2 §3). Photos are pending, so monogram
+ * initials stand in, never a stock photo; the monogram is decorative.
+ */
+export function PartnerCards({ band, partners }: { band: Band<"people">; partners: readonly Person[] }) {
+  return (
+    <Section tone="cream" labelledBy="people-heading">
+      <BandHeading id="people-heading">{band.title}</BandHeading>
+      <ul className="mt-12 grid gap-4 lg:grid-cols-2">
+        {partners.map((person) => (
+          <li key={person.id} className="grid gap-6 rounded-[1.75rem] bg-white p-6 sm:grid-cols-[8.5rem_1fr] sm:p-8">
+            <div
+              aria-hidden="true"
+              data-pending={person.photo.kind === "pending" ? person.photo.id : undefined}
+              className="flex aspect-[4/5] w-24 items-center justify-center rounded-[1.25rem] bg-navy text-4xl font-bold text-gold [font-stretch:120%] sm:w-full"
+            >
+              {initials(typeof person.name === "string" ? person.name : "")}
+            </div>
+            <div>
+              <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] [font-stretch:120%]">
+                {person.credential ? `${person.credential} ` : ""}
+                <CopyText copy={person.name} />
+              </h3>
+              <p className="mt-2 text-base leading-snug text-graphite">
+                <CopyText copy={person.role} />
+              </p>
+              {person.homeLine.kind === "confirmed" ? (
+                <p className="mt-5 text-xl font-medium leading-snug">{person.homeLine.value}</p>
+              ) : null}
+              {person.tags.kind === "confirmed" ? (
+                <ul className="mt-5 flex flex-wrap gap-1.5">
+                  {person.tags.value.map((tag) => (
+                    <li key={tag} className="rounded-full bg-cream px-3 py-1.5 text-[0.9375rem]">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <BarLink href={band.link.href} className="mt-8">
+        {band.link.label}
+      </BarLink>
+    </Section>
+  );
+}
+
+/**
+ * Band 13: homepage FAQ, one question open at a time. Each question keeps its
+ * own anchor (Addendum 3), e.g. /#cfo-cost, and the band emits FAQPage data
+ * for approved answers only.
+ */
+export function FaqBand({ band, set }: { band: Band<"faq">; set: FaqSet }) {
+  const structuredData = faqPageJsonLd(set);
+  return (
+    <Section labelledBy="faq-heading">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
+        <BandHeading id="faq-heading" className="lg:col-span-4">
+          {band.heading}
+        </BandHeading>
+        <div className="grid gap-2.5 lg:col-span-8 lg:row-span-2">
+          {visibleFaqItems(set).map((item) => (
+            <details
+              key={item.id}
+              id={item.id}
+              name="home-faq"
+              className="group scroll-mt-6 rounded-[1.75rem] bg-cream transition-colors duration-200 open:bg-navy open:text-white"
+            >
+              <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center justify-between gap-5 py-3 pl-6 pr-3 text-lg font-semibold leading-snug group-open:focus-visible:outline-gold sm:pl-7 [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <PlusMinus className="bg-white group-open:bg-gold group-open:text-navy" />
+              </summary>
+              <div className="disclosure-panel max-w-2xl px-6 pb-7 text-[1.0625rem] leading-relaxed text-white/80 sm:px-7">
+                <FaqAnswer item={item} />
+              </div>
+            </details>
+          ))}
         </div>
-        <div className="lg:col-span-4 lg:pb-2">
-          <PrimaryCtaLink surface="dark" />
-          <p className="mt-6 flex items-start gap-2.5 text-sm leading-6 text-cream/65">
-            <CheckIcon className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={2} />
-            {band.smallPrint}
-          </p>
+        <div className="lg:col-span-4 lg:self-end">
+          <p className="text-lg text-graphite">{band.followUp}</p>
+          <PrimaryCtaLink className="mt-4" />
+        </div>
+      </div>
+      {structuredData ? <JsonLd data={structuredData} /> : null}
+    </Section>
+  );
+}
+
+/** Band 14: closing band with the enquiry form. The form can't go live until its delivery is connected. */
+export function ClosingBand({ band }: { band: Band<"closing"> }) {
+  assertNotPendingAtLaunch(ENQUIRY_DELIVERY.id);
+  return (
+    <section aria-labelledby="closing-heading" className="surface-dark bg-navy py-20 text-white sm:py-24 lg:py-32">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <BandHeading id="closing-heading" className="text-[clamp(2rem,3.5vw,3.25rem)]">
+            {band.heading}
+          </BandHeading>
+          <p className="mt-6 text-lg leading-relaxed text-white/75">{band.smallPrint}</p>
+        </div>
+        <div className="rounded-[1.75rem] bg-white p-6 text-navy sm:p-10 lg:col-span-7">
+          <Suspense fallback={null}>
+            <EnquiryForm submitLabel={band.buttonLabel} />
+          </Suspense>
         </div>
       </Container>
     </section>

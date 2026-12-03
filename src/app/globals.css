@@ -1,30 +1,29 @@
 @import "tailwindcss";
 
 /*
- * BRD-02: brand colours, verified by pixel sampling of the supplied logo PNGs.
- * Usage notes (WCAG): gold on white is ~3.1:1 and gold on cream ~2.9:1, so
- * gold is for accents, icons and large text only, never body text. Gold on
- * navy (~5.2:1) and navy on white/cream (15:1+) are fine for any text.
- *
- * Visual system (TD-27): navy, cream and white carry the page; `ink` is the
- * brand navy deepened for the footer and the hero stage; gold is a thin
- * accent (rules, numerals, one button on dark), never a fill for large areas.
+ * Brand colours (BRD-02) and the homepage palette. Contrast notes (WCAG):
+ * - gold on white is ~3.1:1, so gold is for fills, bars and large type, never
+ *   body text; navy on gold is ~5.2:1, fine for button labels.
+ * - graphite is the secondary text colour: 6.9:1 on white, 6.0:1 on cream.
+ * - ash marks empty bars and placeholders only; it carries no text.
+ * `cream` keeps its name so every page picks up the warmer stone tone.
+ * `ink` (the navy deepened) stays for dark panels that never hold the logo;
+ * anything behind a logo PNG is exactly navy or white.
  */
 @theme {
   --color-navy: #13212c;
   --color-ink: #0d1820;
   --color-gold: #b8892e;
-  --color-cream: #f7f5f0;
+  --color-gold-light: #c99a3f;
+  --color-cream: #eeeae2;
+  --color-ash: #cbd1d5;
+  --color-graphite: #4e5a64;
 }
 
-/*
- * TD-13 / TD-27: Geist is the temporary text face and Newsreader the temporary
- * display face (H1/H2), both until the brand fonts arrive (pending-data D2).
- * Each is one token, so a brand font replaces it in one line.
- */
+/* Archivo for everything; display headings use its wide cut through font-stretch. */
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
@@ -51,17 +50,17 @@
   }
 
   /*
-   * Type hierarchy: display headings (H1, H2) in the serif at a light weight
-   * with tight tracking; H3 and everything functional in the sans. Balanced
-   * line breaks keep headings tidy on phones (GEN-07).
+   * Type hierarchy: display headings (H1, H2) set wide and heavy with tight
+   * tracking; H3 and everything functional at normal width. Balanced line
+   * breaks keep headings tidy on phones (GEN-07).
    */
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-optical-sizing: auto;
-    letter-spacing: -0.02em;
-    line-height: 1.06;
+    font-weight: 650;
+    font-stretch: 118%;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
     text-wrap: balance;
   }
 
@@ -116,50 +115,17 @@
   outline-color: var(--color-gold);
 }
 
-/* Homepage Sample MIS bars grow in once (stopped by the reduced-motion rule below). */
-@keyframes grow-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.animate-grow-x {
-  transform-origin: left center;
-  animation: grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/*
- * Homepage hero (TD-26). Brand navy, deepening towards the film so the film's
- * own backdrop (a darker blue-navy) blends in. No glow, no particles.
- */
+/* Dark page heros (TD-27): brand navy deepening to the right. No glow, no particles. */
 .hero-backdrop {
   background:
     radial-gradient(120% 90% at 85% 100%, #06111f 0%, rgb(6 17 31 / 0) 60%),
     linear-gradient(100deg, var(--color-ink) 0%, var(--color-navy) 45%, #0b1724 100%);
-}
-
-/*
- * The film dissolves into the navy: on phones and tablets its top edge, and
- * from xl everything but the bottom-right, through an ellipse centred on that
- * corner (fully opaque there, clear by the copy column). The bottom-right
- * corner, where the Veo mark sits, is never masked and never cropped.
- */
-.hero-film {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-}
-
-@media (width >= 80rem) {
-  .hero-film {
-    -webkit-mask-image: radial-gradient(ellipse 80% 108% at 100% 100%, #000 52%, transparent 100%);
-    mask-image: radial-gradient(ellipse 80% 108% at 100% 100%, #000 52%, transparent 100%);
-  }
 }
 
 /* Entrance: a short fade and rise, once, only when motion is welcome. */
@@ -171,12 +137,6 @@
     }
   }
 
-  @keyframes hero-fade {
-    from {
-      opacity: 0;
-    }
-  }
-
   .hero-rise {
     animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -184,9 +144,141 @@
   .hero-rise-late {
     animation-delay: 0.15s;
   }
+}
 
-  .hero-film-fade {
-    animation: hero-fade 1.2s ease-out 0.1s both;
+/* A fully rounded bar: the shape the logo is built from. */
+@utility capsule {
+  display: block;
+  border-radius: calc(infinity * 1px);
+  transform-origin: left center;
+}
+
+/* Frosted white panel over the hero film; solid white when transparency should be reduced. */
+@utility glass {
+  background: rgb(255 255 255 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 40px 80px -40px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(18px) saturate(140%);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: #ffffff;
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * Homepage hero film. The navy layer uses the `color` blend, so the film keeps
+ * its own light and shade but takes the brand's hue: it reads as Finient's
+ * footage rather than a stock montage. The shade keeps text on it at AA.
+ */
+.hero-film-media img,
+.hero-film-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-film video {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.hero-film[data-playing] video {
+  opacity: 1;
+}
+
+.hero-film-tint {
+  background: var(--color-navy);
+  mix-blend-mode: color;
+}
+
+.hero-film-shade {
+  background: linear-gradient(to bottom, rgb(19 33 44 / 0.2) 0%, rgb(19 33 44 / 0.45) 50%, var(--color-navy) 94%);
+}
+
+@media (width >= 64rem) {
+  .hero-film-shade {
+    background:
+      linear-gradient(to top, rgb(19 33 44 / 0.85) 0%, rgb(19 33 44 / 0) 30%),
+      linear-gradient(to right, rgb(19 33 44 / 0.94) 0%, rgb(19 33 44 / 0.86) 42%, rgb(19 33 44 / 0.45) 70%, rgb(19 33 44 / 0.3) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes film-drift {
+    to {
+      transform: scale(1.06);
+    }
+  }
+
+  .hero-film[data-playing] .hero-film-media {
+    animation: film-drift 24s ease-in-out infinite alternate;
+  }
+}
+
+/*
+ * Opening sequence. Its parts are hidden only while <html> carries
+ * data-hero-intro, which the pre-paint script sets on the first visit of a
+ * session (src/lib/motion/hero-intro.ts). If the timeline never takes over,
+ * everything shows after 3s anyway.
+ */
+.hero-cover {
+  display: none;
+}
+
+[data-hero-intro] .hero-cover {
+  display: flex;
+}
+
+[data-hero-intro] [data-intro-part] {
+  opacity: 0;
+}
+
+[data-hero-intro="play"] [data-intro-part] {
+  animation: intro-failsafe-show 0.01s linear 3s forwards;
+}
+
+[data-hero-intro="play"] .hero-cover {
+  animation: intro-failsafe-hide 0.01s linear 3s forwards;
+}
+
+@keyframes intro-failsafe-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-failsafe-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Bars that fill when they scroll into view (DrawOnView). */
+.draw-bar {
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--draw-index, 0) * 120ms);
+}
+
+[data-draw="waiting"] .draw-bar {
+  transform: scaleX(0);
+}
+
+/* Disclosure rows (services, FAQ): the opened panel fades in; nothing animates height. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes disclosure-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  details[open] > .disclosure-panel {
+    animation: disclosure-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 

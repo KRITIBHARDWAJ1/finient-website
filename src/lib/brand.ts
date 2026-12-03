@@ -43,6 +43,20 @@ export const BRAND_COLOURS = {
   cream: "#F7F5F0",
 } as const;
 
+/**
+ * The mark's six stacked bars, top to bottom, as a share of the longest bar
+ * (measured from the supplied mark PNG). The third bar is the gold one. The
+ * homepage reuses this shape for its hero reveal and the checklist meter.
+ */
+export const MARK_BARS = [
+  { length: 1, gold: false },
+  { length: 0.38, gold: false },
+  { length: 0.74, gold: true },
+  { length: 0.38, gold: false },
+  { length: 0.38, gold: false },
+  { length: 0.38, gold: false },
+] as const;
+
 type LogoFile = {
   src: string;
   width: number;

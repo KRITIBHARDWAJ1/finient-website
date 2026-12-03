@@ -27,15 +27,16 @@ import {
   type Errors,
 } from "@/lib/lead/enquiry";
 import { buttonClasses } from "@/components/ui/button";
-import { ArrowRightIcon, CheckIcon } from "@/components/ui/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { SmartLink } from "@/components/ui/smart-link";
 import { ERROR, ErrorSummary, Field, INPUT, describedBy } from "./form-parts";
 
-export function EnquiryForm() {
+/** `submitLabel` names the India form's final button ("Book my call", from the closing band). */
+export function EnquiryForm({ submitLabel }: { submitLabel: string }) {
   const params = useSearchParams();
   const service = params.get("service");
   const us = service === "us-tax-outsourcing";
-  return us ? <UsForm /> : <IndiaForm preselect={isServiceSlug(service) ? SERVICE_NEED[service] : undefined} />;
+  return us ? <UsForm /> : <IndiaForm submitLabel={submitLabel} preselect={isServiceSlug(service) ? SERVICE_NEED[service] : undefined} />;
 }
 
 function PreviewNote() {
@@ -144,7 +145,7 @@ function Honeypot() {
 
 const STEP_1_FIELDS = ["name", "mobile", "email", "company", "city"];
 
-function IndiaForm({ preselect }: { preselect?: string }) {
+function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?: string }) {
   const [step, setStep] = useState<1 | 2>(1);
   // A server error on a step-1 field sends the visitor back to step 1.
   const { state, onSubmit, pending, reset, done, again } = useFormState((result) => {
@@ -231,9 +232,8 @@ function IndiaForm({ preselect }: { preselect?: string }) {
           <input id="city" name="city" autoComplete="address-level2" className={INPUT} aria-invalid={!!errors.city} aria-describedby={describedBy("city", errors.city)} />
         </Field>
         <div className="sm:col-span-2">
-          <button type="button" onClick={next} className={buttonClasses("primary", "light")}>
+          <button type="button" onClick={next} className={buttonClasses("secondary", "light")}>
             Continue
-            <ArrowRightIcon className="size-4" />
           </button>
         </div>
       </fieldset>
@@ -306,8 +306,7 @@ function IndiaForm({ preselect }: { preselect?: string }) {
             Back
           </button>
           <button type="submit" disabled={pending} className={buttonClasses("primary", "light", "disabled:opacity-60")}>
-            {pending ? "Checking…" : "Book my call"}
-            <ArrowRightIcon className="size-4" />
+            {pending ? "Checking…" : submitLabel}
           </button>
         </div>
         <PreviewNote />
@@ -381,7 +380,6 @@ function UsForm() {
         <div className="sm:col-span-2">
           <button type="submit" disabled={pending} className={buttonClasses("primary", "light", "disabled:opacity-60")}>
             {pending ? "Checking…" : "Book a discovery call"}
-            <ArrowRightIcon className="size-4" />
           </button>
           <PreviewNote />
         </div>
