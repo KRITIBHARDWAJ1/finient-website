@@ -9,6 +9,42 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-03 (Session 19: overnight run, phases 1–4)
+
+Unattended run with merges approved in advance when every gate passed. Full report, screenshots and open decisions are in `design/overnight/REPORT.md` (local).
+
+**WORK COMPLETED:**
+- **PR #14: mid-page bands (TD-32).**
+  - Larger type moments; bars only where length carries meaning.
+  - A gold reading rule in the left margin (from 1280px, absent under reduced motion).
+  - A 15px text floor on the homepage.
+- **PR #15: temporary illustrations (TD-34).**
+  - Three Stitch-generated photos of people at work, lazy-loaded WebP.
+  - Listed in `src/content/illustrations.ts` with `temporary: true`, to be replaced before launch.
+- **PR #16: tools as flagship features (TD-35; HOME-14, TOOL-01/05, CALC-01, CALC-10, CALC-13).**
+  - Large live results, result visuals and "What this means" lines.
+  - Sliders and quick picks with 48px targets, and a pinned result bar on phones.
+  - Homepage and /tools cards preview each tool's result.
+  - 15px floor on the tools, /tools and the sample MIS.
+  - Calculator maths unchanged.
+- **PR #17: "try the tool" card (TD-36).**
+  - Suggests one tool per page from halfway down. It is a pill on phones.
+  - Dismissed for the visit; never over a form or the footer; never on a tool's own page.
+
+**GATES (each PR):** `npm run check` (220 tests at the end), CI and both Vercel builds green.
+- No sideways scroll on 22 routes at 1440/768/390.
+- No text under 15px and WCAG AA contrast on the changed pages.
+- Mobile homepage LCP about 1.9–2.0s, CLS 0.
+
+**PENDING / DECISIONS FOR THE CLIENT:**
+- BRD-05 design sign-off (TD-32).
+- Real photographs (TD-34).
+- The business-loan range rule (TD-31).
+- Compliance due dates (F7; CALC-15 stays client written acceptance pending, D12).
+- Whether to keep the second Vercel project.
+- The font-swap shift on page heroes.
+- 11px labels on pages not touched in this run.
+
 ## DATE: 2026-12-03 (Session 18: homepage concept C, "The Bar Stack")
 
 Branch `feat/design-c-homepage`, cut from `main` at `51eceb5` (after PR #12). Not committed or pushed: for review first. Decisions recorded in TD-26 (updated), TD-32 and TD-33.
