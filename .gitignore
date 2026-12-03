@@ -48,6 +48,8 @@ next-env.d.ts
 /docs/*.docx
 /docs/*.pdf
 /docs/pending-data.md
+# Generated originals of the temporary illustrations (TD-34); the site serves WebP copies
+/docs/illustrations-originals/
 
 # Design explorations and local agent skills (kept local, never committed)
 /design/
