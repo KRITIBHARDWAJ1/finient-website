@@ -29,6 +29,7 @@ import {
   ServiceJsonLd,
   TestimonialBand,
 } from "@/components/service/service-parts";
+import { ToolPrompt } from "@/components/tools/tool-prompt";
 
 export const metadata = pageMetadata("/cfo-services");
 
@@ -163,6 +164,7 @@ export default function CfoServicesPage() {
       <RelatedServices services={[getService("capital-advisory"), getService("compliance"), getService("fundraising")]} />
 
       <IndiaClosing />
+      <ToolPrompt page="cfo-services" />
       <ServiceJsonLd service={service} />
     </>
   );

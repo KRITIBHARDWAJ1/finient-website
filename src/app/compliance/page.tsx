@@ -24,6 +24,7 @@ import {
   ServiceHero,
   ServiceJsonLd,
 } from "@/components/service/service-parts";
+import { ToolPrompt } from "@/components/tools/tool-prompt";
 
 export const metadata = pageMetadata("/compliance");
 
@@ -108,6 +109,7 @@ export default function CompliancePage() {
       <RelatedServices services={[getService("cfo-services"), getService("capital-advisory")]} />
 
       <IndiaClosing />
+      <ToolPrompt page="compliance" />
       <ServiceJsonLd service={service} />
     </>
   );

@@ -418,3 +418,21 @@ Each interaction answers a specific visitor question; none is decorative.
 - **Layout shift.**
   - Each tool's result and ticker keep their boxes fixed while the web font swaps in, so CLS is 0 on the calculators.
   - The shared tool-page hero still shifts slightly on a slow first load (Compliance Calendar 0.020, live before this change 0.033). The cause is the wide display heading rewrapping when Archivo replaces its fallback.
+
+## TD-36 — "Try the tool" prompt card — **Decided** (2026-12-03)
+
+- **What.** A small card suggesting one free tool appears at the bottom right once the visitor is halfway down the page. It holds a short line, the tool's name, its example result with a mini chart, "Try it free" and a close button. On phones and tablets (below 1280px) it is a compact pill just above the sticky action bar.
+- **Where.** One tool per page, set in `src/lib/ui/tool-prompt.ts`. It is never site-wide and never on a tool's own page (tested).
+
+  | Page | Tool suggested |
+  |---|---|
+  | Homepage | Finance Health Check |
+  | Capital Advisory | Business Loan Eligibility |
+  | CFO Services | Finance Health Check |
+  | Compliance | Compliance Calendar |
+- **Behaviour.**
+  - It is not a dialog. It never moves focus and sits in a polite live region.
+  - It steps aside whenever the footer or any form is on screen. Pages can mark other areas with `data-prompt-avoid`.
+  - Esc or the close button dismisses it for the rest of the visit. This uses session storage only, and the site carries on if storage is blocked.
+  - It rises in and its chart draws only when motion is allowed. Under reduced motion it simply appears.
+- **"Try it free"** is a secondary button. The primary button text stays "Talk to a partner".
