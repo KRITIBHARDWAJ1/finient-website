@@ -19,17 +19,24 @@ describe("CtaButton logic (GEN-18)", () => {
     const cta: Cta = { kind: "primary", service: "compliance" };
     assert.equal(ctaLabel(cta), PRIMARY_CTA);
     assert.equal(ctaVariant(cta), "primary");
-    assert.equal(ctaHref(cta), PRIMARY_CTA_HREF);
+    assert.equal(ctaHref(cta), `${PRIMARY_CTA_HREF}?service=compliance`);
+    assert.equal(ctaHref({ kind: "primary" }), PRIMARY_CTA_HREF);
   });
 
-  it("sends download and enquiry buttons to PRIMARY_CTA_HREF until T8, styled secondary", () => {
-    const download: Cta = { kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" };
+  it("sends enquiry buttons to the enquiry form with their service, styled secondary (T8)", () => {
     const enquiry: Cta = { kind: "enquiry", label: "Book an IPO readiness check", service: "ipo-readiness" };
-    for (const cta of [download, enquiry]) {
-      assert.equal(ctaHref(cta), PRIMARY_CTA_HREF);
-      assert.equal(ctaVariant(cta), "secondary");
-      assert.equal(ctaLabel(cta), cta.kind === "download" || cta.kind === "enquiry" ? cta.label : "");
-    }
+    assert.equal(ctaHref(enquiry), `${PRIMARY_CTA_HREF}?service=ipo-readiness`);
+    assert.equal(ctaVariant(enquiry), "secondary");
+    assert.equal(ctaLabel(enquiry), enquiry.label);
+  });
+
+  it("points download buttons at their gated download, never at the contact page (no file implied)", () => {
+    const download: Cta = { kind: "download", label: "Download a sample MIS pack", download: "sample-mis-pack" };
+    // The sample pack has its gated form on /sample-mis (preview: no file is sent); the others stay unavailable.
+    assert.equal(ctaHref(download), "/sample-mis#download");
+    assert.equal(ctaHref({ kind: "download", label: "Download the SME IPO checklist", download: "sme-ipo-checklist" }), "/downloads/sme-ipo-checklist");
+    assert.notEqual(ctaHref(download), PRIMARY_CTA_HREF);
+    assert.equal(ctaVariant(download), "secondary");
   });
 
   it("keeps secondary links on their own internal path", () => {

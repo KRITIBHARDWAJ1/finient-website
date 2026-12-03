@@ -33,7 +33,8 @@ export function Section({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={`py-20 sm:py-24 lg:py-28 ${TONES[tone]} ${divided ? "border-t border-current/10" : ""} ${className}`}
+      // scroll-mt clears the sticky in-page navigation when the band is jumped to (PageNav).
+      className={`scroll-mt-12 py-20 sm:py-24 lg:py-28 ${TONES[tone]} ${divided ? "border-t border-current/10" : ""} ${className}`}
     >
       <Container>{children}</Container>
     </section>

@@ -455,7 +455,7 @@ describe("navigation (navigation.ts, brief p.4, NAV-01…09)", async () => {
       ...LEGAL_LINKS,
     ];
     const hidden = new Set(all.filter((l) => !isLive(l)).map((l) => l.href));
-    assert.deepEqual([...hidden].sort(), ["/insights", "/results", "/tools/compliance-calendar", "/tools/finance-health-check"]);
+    assert.deepEqual([...hidden].sort(), ["/insights", "/results"]);
     for (const link of all) assert.match(link.href, /^\/[a-z0-9/-]*$/, `${link.label}: internal path, no "#"`);
   });
 

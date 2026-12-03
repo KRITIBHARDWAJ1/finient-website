@@ -9,6 +9,7 @@
  * (not through the layout's "%s | Finient" template) to avoid a double suffix.
  */
 import { HOME_TITLE } from "../lib/brand.ts";
+import { pending } from "../lib/content/field.ts";
 import { LENDER_COUNT } from "./stats.ts";
 import type { Seo } from "./types/common.ts";
 
@@ -36,8 +37,12 @@ export const SEO: Readonly<Record<SeoRoute, Seo>> = {
   // Brief row "CFO Services".
   "/cfo-services": {
     title: "Virtual CFO Services for SMEs in Mumbai | Finient",
-    description:
-      "Part-time CFO for 10-250 Cr businesses: MIS by the 10th, cash flow forecasts, budgets and bank meetings. Fixed monthly fee.",
+    // The brief's SEO table writes "the 10th" unbracketed, but the MIS day is still pending everywhere else (A11).
+    description: [
+      "Part-time CFO for 10-250 Cr businesses: MIS by the ",
+      pending("A11", "[10th]"),
+      ", cash flow forecasts, budgets and bank meetings. Fixed monthly fee.",
+    ],
     keywords: ["virtual CFO services", "outsourced CFO India", "part-time CFO", "MIS reporting services"],
   },
   // Brief row "Capital Advisory".

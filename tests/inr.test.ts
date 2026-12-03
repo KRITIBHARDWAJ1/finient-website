@@ -55,3 +55,13 @@ describe("financial year (GEN-06)", () => {
     assert.throws(() => formatFY(2026.5), RangeError);
   });
 });
+
+describe("lakh figures and accounting amounts", async () => {
+  const { formatLakhFigure, formatIndianAmount } = await import("../src/lib/format/inr.ts");
+  it("formats MIS figures in lakh and Tally-style amounts", () => {
+    assert.equal(formatLakhFigure(4822), "₹4,822 lakh");
+    assert.equal(formatLakhFigure(-14.4), "-₹14 lakh");
+    assert.equal(formatLakhFigure(68.6, 1), "₹68.6 lakh");
+    assert.equal(formatIndianAmount(45900000), "4,59,00,000.00");
+  });
+});

@@ -43,8 +43,8 @@ export function isLive(link: { readonly phase: number }): boolean {
 }
 
 /**
- * Where "Talk to a partner" goes until the lead form is built in T8 (LEAD-04).
- * Interim: the Contact page (CO-02).
+ * Where "Talk to a partner" goes: the enquiry form on the Contact page
+ * (LEAD-04, CO-02; T8).
  */
 export const PRIMARY_CTA_HREF: InternalHref = "/contact";
 
@@ -55,6 +55,8 @@ const RESULTS: NavLink = { label: "Results", href: "/results", phase: 2 };
 const CAREERS: NavLink = { label: "Careers", href: "/careers", phase: 1 };
 const INSIGHTS: NavLink = { label: "Insights", href: "/insights", phase: 2 };
 const CONTACT: NavLink = { label: "Contact", href: "/contact", phase: 1 };
+// Addendum 3: the full FAQ page (/faq). In the footer, not the header: the brief fixes the About menu (p.4).
+const FAQ_LINK: NavLink = { label: "FAQ", href: "/faq", phase: 1 };
 
 const serviceLink = (s: (typeof SERVICES)[number]): NavLink => ({
   label: s.card.title,
@@ -100,7 +102,7 @@ export interface FooterColumn {
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   { title: "Services", links: [...SERVICES.map(serviceLink), INDUSTRIES_LINK] },
   { title: "Tools", links: [SAMPLE_MIS_LINK, ...TOOLS] },
-  { title: "Company", links: [ABOUT, TEAM_LINK, RESULTS, CAREERS, INSIGHTS, CONTACT] },
+  { title: "Company", links: [ABOUT, TEAM_LINK, RESULTS, CAREERS, INSIGHTS, FAQ_LINK, CONTACT] },
 ];
 
 /**

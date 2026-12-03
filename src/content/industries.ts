@@ -9,21 +9,6 @@
  */
 import type { Industry } from "./types/industries.ts";
 
-/**
- * Homepage "Industries we know" chips: the five sectors Addendum 2 names
- * ("Our CFO work spans manufacturing, services, logistics, education and the
- * performing arts"; same list in Addendum 3 Q2), in the client's order and
- * wording. No substitutions (e.g. "Professional services", "Logistics and
- * EXIM") without client confirmation.
- */
-export const HOMEPAGE_SECTORS: readonly string[] = [
-  "Manufacturing",
-  "Services",
-  "Logistics",
-  "Education",
-  "Performing arts",
-];
-
 export const INDUSTRIES: readonly Industry[] = [
   {
     slug: "manufacturing",
@@ -82,3 +67,50 @@ export const INDUSTRIES: readonly Industry[] = [
     typicalWork: "Project profitability, cash flow forecasting",
   },
 ];
+
+/**
+ * Homepage "Industries we know" chips: the five sectors Addendum 2 names
+ * ("Our CFO work spans manufacturing, services, logistics, education and the
+ * performing arts"; same list in Addendum 3 Q2), in the client's order and
+ * wording. No substitutions (e.g. "Professional services", "Logistics and
+ * EXIM") without client confirmation.
+ */
+export interface HomepageSector {
+  /** Addendum 2 wording. */
+  readonly name: string;
+  /** Row of the /industries table this sector matches, if the brief has one. */
+  readonly slug?: string;
+  /** That row's "What we watch" line, word for word (p.21–22). */
+  readonly watch?: string;
+}
+
+/**
+ * Only exact matches are linked to a table row: Manufacturing, Logistics
+ * (row "Logistics and EXIM") and Education (row "Education and
+ * non-profits"). "Services" and "Performing arts" have no row of their own
+ * (pending A17), so they show no description rather than a borrowed one.
+ */
+const row = (slug: string) => {
+  const found = INDUSTRIES.find((r) => r.slug === slug);
+  if (!found) throw new Error(`Unknown industry row: ${slug}`);
+  return { slug, watch: found.watch };
+};
+
+export const HOMEPAGE_SECTORS: readonly HomepageSector[] = [
+  { name: "Manufacturing", ...row("manufacturing") },
+  { name: "Services" },
+  { name: "Logistics", ...row("logistics") },
+  { name: "Education", ...row("education") },
+  { name: "Performing arts" },
+];
+
+/**
+ * Industries page (/industries) headings: H1 and sub-head from the brief
+ * (p.21), and the line Addendum 2 adds under the H1, word for word.
+ */
+export const INDUSTRIES_PAGE = {
+  h1: "Every sector hides its money in a different place.",
+  subhead: "We start with the numbers that matter in your industry, not a generic template.",
+  addendumLine: "Our CFO work spans manufacturing, services, logistics, education and the performing arts.",
+  columns: ["Sector", "What we watch", "Typical work"],
+} as const;

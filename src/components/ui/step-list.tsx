@@ -12,10 +12,21 @@ export interface StepItem {
   readonly body: Copy;
 }
 
-export function StepList({ steps, className = "" }: { steps: readonly StepItem[]; className?: string }) {
-  const columns = steps.length >= 4 ? "lg:grid-cols-4" : steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
+const COLUMNS = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3 lg:gap-y-14", 4: "lg:grid-cols-4" } as const;
+
+export function StepList({
+  steps,
+  columns,
+  className = "",
+}: {
+  steps: readonly StepItem[];
+  /** Columns from lg; by default one row of up to four. */
+  columns?: 2 | 3 | 4;
+  className?: string;
+}) {
+  const count = columns ?? (steps.length >= 4 ? 4 : steps.length === 3 ? 3 : 2);
   return (
-    <ol className={`grid ${columns} lg:gap-10 ${className}`}>
+    <ol className={`grid ${COLUMNS[count]} lg:gap-x-10 ${className}`}>
       {steps.map((step, i) => (
         <li
           key={i}

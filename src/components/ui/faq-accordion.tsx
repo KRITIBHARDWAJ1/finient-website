@@ -26,9 +26,21 @@ function ToggleIcon() {
   );
 }
 
-export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?: string }) {
+/**
+ * `structuredData={false}` when the page emits one FAQPage for several groups
+ * itself (a page should carry one FAQPage block).
+ */
+export function FaqAccordion({
+  set,
+  className = "",
+  structuredData: emit = true,
+}: {
+  set: FaqSet;
+  className?: string;
+  structuredData?: boolean;
+}) {
   const items = visibleFaqItems(set);
-  const structuredData = faqPageJsonLd(set);
+  const structuredData = emit ? faqPageJsonLd(set) : null;
 
   return (
     <div className={className}>
@@ -43,13 +55,28 @@ export function FaqAccordion({ set, className = "" }: { set: FaqSet; className?:
             <div className="max-w-2xl pb-7 pr-12 text-base leading-8 opacity-80">
               <CopyText copy={item.answer} />
               {item.list ? (
-                <ol className="mt-3 list-decimal space-y-1.5 pl-5">
-                  {item.list.map((entry, i) => (
-                    <li key={i}>
-                      <CopyText copy={entry} />
-                    </li>
-                  ))}
-                </ol>
+                item.bulleted ? (
+                  <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-gold">
+                    {item.list.map((entry, i) => (
+                      <li key={i}>
+                        <CopyText copy={entry} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ol className="mt-3 list-decimal space-y-1.5 pl-5 marker:text-gold">
+                    {item.list.map((entry, i) => (
+                      <li key={i}>
+                        <CopyText copy={entry} />
+                      </li>
+                    ))}
+                  </ol>
+                )
+              ) : null}
+              {item.after ? (
+                <p className="mt-3">
+                  <CopyText copy={item.after} />
+                </p>
               ) : null}
             </div>
           </details>

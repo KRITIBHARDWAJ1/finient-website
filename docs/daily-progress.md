@@ -9,6 +9,138 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-02 (Session 17: free tools, interactive sample MIS, homepage and footer)
+
+Branch `feat/page-experience`, on top of `790b855`. Not committed or pushed: for review first. Decisions recorded in TD-31.
+
+**WORK COMPLETED:**
+- **`/sample-mis`:**
+  - Industry (Manufacturing, Logistics), month and view (Promoter view, Full MIS, Full year) selectors. Six KPI tiles.
+  - Charts: revenue vs target, debtors ageing with top 5, 13-week cash flow against the CC limit, EBITDA budget-to-actual waterfall, and creditors ageing in Full MIS. Each chart has a "What this tells you" note drafted from the numbers on screen.
+  - Industry panel, compliance tracker, P&L, balance-sheet lines and issues log.
+  - Before/after slider and a gated pack form (preview).
+  - The manufacturing year ties exactly to Addendum 2 §7. The monthly split and the logistics company are a marked draft (F1, F2).
+- **`/tools` and the six tools:**
+  - Business loan, home loan, EMI (chart plus year-wise table), working capital cycle, and the Finance Health Check (with a gated report form).
+  - Compliance calendar as an interface only, with no dates (F7).
+  - Defaults A15 are marked pending. Each result has the disclaimer, "Talk to a partner", the brief's button and "Share on WhatsApp".
+- **Homepage:**
+  - Before/after in band 5.
+  - Free tools band with the Sample MIS featured.
+  - Industries as a grid, with the brief's "What we watch" lines and links to the matching /industries rows.
+  - Hero unchanged; its Sample MIS link now appears because the page exists.
+- **CFO page:** Sample MIS band with the before/after slider. "Download a sample MIS pack" opens the gated form.
+- **Footer:**
+  - Redesigned with brand, Services, Tools and Company columns. Only live links appear.
+  - No placeholder badges; launch guards are kept for the details left out.
+  - Registered office, non-CA disclaimer and loan-facilitator disclosure are kept.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **178/178 tests** (39 new: calculators against independent figures, sample MIS totals and arithmetic, EBITDA bridge, tool and footer rules), copy check and build. Every route is static.
+- Production build in headless Chrome:
+  - 21 routes × 1440/768/390: one H1, no overflow, all 80 links resolve, no console or hydration errors, still noindex.
+  - 45 interaction checks pass: selectors update tiles, charts and notes; views; slider by keyboard; pack form errors and honest preview; zero, negative and non-number inputs; 0% EMI; age and 30-year caps; LTV case; health-check bands; calendar shows no dates; homepage links; reduced motion.
+- Contrast: small labels raised to AA. The only flags left are disabled buttons, which WCAG exempts.
+- Not re-run this session: a `SITE_LAUNCH=true` build. The new pending items (A15, F1, F2, F3, F7, F12) use the same guard as the existing ones.
+
+**BLOCKERS AND CLIENT INPUT:**
+- A15 calculator defaults and age cap.
+- F1 logistics name; F2 approval of every number and note; F3 launch industries.
+- F4 pack files; F5 optional images; F7 due-date sheet and owner; F12 sub-head line.
+- E1/E6 CRM and email for the gated downloads.
+- Confirm the business-loan range rule (TD-31).
+
+---
+
+## DATE: 2026-12-02 (Session 16: page-by-page experience pass)
+
+Branch `feat/page-experience` (from `feat/t5-service-pages`). Not committed or pushed: for review first.
+
+**REVIEW:** page content already follows the brief and addenda word for word. The gaps were usability on long or dense pages: no section navigation, static multi-stage processes, a 3×8 plan table, a dense compliance table, an 8-row industries wall, 30 lender names with no way to search, no "what happens next" on Contact.
+
+**WORK COMPLETED (TD-30), page by page:**
+- **Service pages:** sticky in-page navigation with scroll-spy and the page's action, on all six.
+  - CFO: interactive first 90 days and a plan finder.
+  - Capital Advisory: who each tab is for (Addendum 3 Q2) and interactive six steps.
+  - Compliance: a frequency filter.
+  - IPO and US: interactive stages.
+- **Industries:** sector explorer.
+- **Lending Partners:** search and type filter.
+- **FAQ:** question counts per topic.
+- **Contact:** "How we start"; turnover optional for home-loan-only enquiries.
+- **Site-wide:** subtle scroll reveal on section headings.
+- **Homepage and hero:** unchanged apart from the heading reveal.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **139/139 tests** (4 new), copy check, build.
+- Production build in headless Chrome: every interaction (clicks, arrow keys, hash links, filters, search, conditional field); no console errors.
+- 13 routes × 1440/768/390: no overflow, one H1, all 38 unique links resolve.
+- Enquiry form end to end; hero video playing, muted and looping, with reduced motion respected.
+- Contrast: two new labels fixed; the only remaining flag is a disabled "Previous" button, which WCAG exempts.
+- Fixed during testing: the scroll-spy now marks the right section after a jump; FAQ tab names are announced cleanly.
+
+---
+
+## DATE: 2026-12-02 (Session 15: T6 company pages, T8 contact and enquiry form)
+
+Branch `feat/t5-service-pages` (with T5, not yet committed). Not committed: for review first.
+
+**WORK COMPLETED (TD-29):**
+- `/about`: Addendum 2 story and milestones, "How we work", the partners.
+- `/team`: partners and associates per Addendum 2 §3. Associates show on preview only until the ICAI confirmation (C7).
+- `/industries`: the brief's H1, sub-head and eight-sector table, with Addendum 2's line and per-sector anchors.
+- `/faq`: all 41 Addendum 3 questions, with tabs (a dropdown on phones), search and an anchor per question.
+- `/lending-partners`: Addendum 2's 30 names, names only. A launch build is blocked until the list is confirmed (B11).
+- `/contact`: the enquiry form (two steps; a US firm form from the US page) beside the office details.
+  - The form validates in the browser and on the server, but sends and stores nothing (no CRM yet, E1), and says so.
+  - A launch build is blocked until delivery is connected.
+- **Buttons:** Talk to a partner and enquiry buttons now open the form with the service preselected. Download buttons stay unavailable (no files yet). FAQ is added to the footer, and an "All questions" link to the service-page FAQ bands.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **135/135 tests** (13 new), copy check, build (all 16 routes static).
+- Browser on 13 routes × 1440/768/390: one H1 each, no overflow, no internal wording, no missing anchors; all 21 unique links resolve (200).
+- Enquiry form end to end at 390px:
+  - errors on empty steps, with a focused summary
+  - values kept after an invalid submission (found and fixed: React reset the form after an action)
+  - consent not pre-ticked; service preselected from service pages
+  - the confirmation says nothing was sent
+  - the US form works
+- WCAG contrast audit on all pages: fixed small labels in the shared data table, Industries, About and the form steps; 0 failures at 1440 and 390px.
+
+**NOT DONE:** CRM delivery, booking, auto-replies (E1–E3, E6, E7); legal pages (D8); Careers (C8); tools (T9); sample MIS (T11).
+
+---
+
+## DATE: 2026-12-02 (Session 14: T5, six service pages)
+
+Branch `feat/t5-service-pages` (from `main` after PR #9). Not committed: for review first.
+
+**SOURCES READ:** `content-brief.pdf` p.9–21 (tables read in reading order), Addendum 2 (pricing, figures, testimonials), Addendum 3 (all 41 FAQs), `pending-data.md`, `requirements-checklist.md`, `sitemap.md`, `technical-decisions.md`.
+
+**WORK COMPLETED (TD-28):**
+- Six pages, each with the brief's own sections and a distinct layout:
+  - `/cfo-services`: who it's for with "When you don't need us", what's included, first 90 days, engagement options (fees per Addendum 2), full-time CFO comparison, four testimonial placeholders, FAQ.
+  - `/capital-advisory`: figures panel, two deep-linkable tabs (businesses; home loans and LAP), 11 products, lender pack, six steps, what lenders check, disclosure without any fee wording, three testimonial placeholders, two FAQ groups.
+  - `/compliance`: note box, what we handle (8 areas), how we keep it on time with the on-time record, fees (₹10,000 a month plus GST), FAQ.
+  - `/ipo-readiness`: five-stage path, due diligence by audience, not-a-merchant-banker note, FAQ.
+  - `/fundraising`: who it's for, eight items, four stages, FAQ (Q39 hidden, A6).
+  - `/us-tax-outsourcing`: trust strip, who it's for, returns table, seat pricing (USD, #seat-pricing), how it works, software, security and IRS rules, the brief's FAQ.
+- **FAQs:** one source for all 41 Addendum 3 questions; the homepage now picks its six from it.
+- **Metadata and structured data:** the brief's SEO titles and descriptions, canonical paths, Service and FAQPage data.
+- **Navigation:** routes added to `LIVE_ROUTES`, so the header, mobile menu, footer and homepage index now link to all six.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **122/122 tests** (11 new), copy check, build (all six pages static).
+- Browser on 7 routes × 1440/768/390:
+  - one H1 each, no horizontal overflow, no internal wording, no missing anchors
+  - every link resolves (200), including all six services and #seat-pricing
+  - Service and FAQPage JSON-LD on each service page; noindex kept
+- Found and fixed: a stale Turbopack dev cache (`.next/dev`) was serving an old stylesheet. The production build was correct.
+
+**NOT DONE:** forms, tools, downloads and Lending Partners (T6, T8, T9, T11), so their buttons stay unavailable. Client inputs: see pending-data notes dated T5.
+
+---
+
 ## DATE: 2026-12-02 (Session 13: site-wide visual redesign)
 
 Branch `feat/visual-redesign` (from `feat/hero-video`, which is not yet merged). Not committed: for local review first. T5 not started.

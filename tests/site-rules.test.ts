@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, it } from "node:test";
 import { HOME_BANDS } from "../src/content/home.ts";
+import { SERVICES } from "../src/content/services/index.ts";
 import { LIVE_ROUTES, isRouteLive } from "../src/lib/routes.ts";
 import { assertNotPendingAtLaunch, isLaunchBuild } from "../src/lib/launch.ts";
 import { HOMEPAGE_SECTORS, INDUSTRIES } from "../src/content/industries.ts";
@@ -15,9 +16,26 @@ describe("route registry: no dead links (TD-24, REF-02)", () => {
     assert.equal(isRouteLive("tel:+910000000000"), true);
     assert.equal(isRouteLive("mailto:x@y.z"), true);
     assert.equal(isRouteLive("https://example.com"), true);
-    assert.equal(isRouteLive("/contact"), false);
-    assert.equal(isRouteLive("/cfo-services"), false);
-    assert.equal(isRouteLive("/industries#logistics"), false);
+    assert.equal(isRouteLive("/careers"), false);
+    assert.equal(isRouteLive("/industries#logistics"), true);
+    assert.equal(isRouteLive("/results"), false);
+    assert.equal(isRouteLive("/tools/emi-calculator"), true);
+    assert.equal(isRouteLive("/tools/projection-playground"), false);
+  });
+
+  it("lists every service page as live once built (T5), and each has a page file", () => {
+    for (const s of SERVICES) {
+      assert.equal(isRouteLive(s.href), true, s.href);
+      assert.ok(existsSync(new URL(`../src/app${s.href}/page.tsx`, import.meta.url)), `${s.href}: no page file`);
+    }
+    assert.equal(isRouteLive("/us-tax-outsourcing#seat-pricing"), true);
+  });
+
+  it("lists only routes that have a page file", () => {
+    for (const route of LIVE_ROUTES) {
+      const file = route === "/" ? "../src/app/page.tsx" : `../src/app${route}/page.tsx`;
+      assert.ok(existsSync(new URL(file, import.meta.url)), `${route}: live but no page file`);
+    }
   });
 
   it("never lists an internal route as a public link target", () => {
@@ -77,7 +95,20 @@ describe("hero film (TD-26)", () => {
 
 describe("homepage industries (Addendum 2)", () => {
   it("uses Addendum 2's five sectors, in its order and wording, with no substitutions", () => {
-    assert.deepEqual([...HOMEPAGE_SECTORS], ["Manufacturing", "Services", "Logistics", "Education", "Performing arts"]);
+    assert.deepEqual(HOMEPAGE_SECTORS.map((s) => s.name), ["Manufacturing", "Services", "Logistics", "Education", "Performing arts"]);
+  });
+
+  it("describes a sector only with its own /industries row, word for word, and links to that row", () => {
+    for (const sector of HOMEPAGE_SECTORS) {
+      if (!sector.slug) {
+        assert.equal(sector.watch, undefined, sector.name);
+        continue;
+      }
+      const row = INDUSTRIES.find((r) => r.slug === sector.slug);
+      assert.ok(row, sector.name);
+      assert.equal(sector.watch, row.watch);
+    }
+    assert.deepEqual(HOMEPAGE_SECTORS.filter((s) => s.slug).map((s) => s.slug), ["manufacturing", "logistics", "education"]);
   });
 
   it("keeps the brief's eight-row industries table unchanged for the Industries page", () => {
