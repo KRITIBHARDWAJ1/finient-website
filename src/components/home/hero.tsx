@@ -84,7 +84,7 @@ export function Hero({ band }: { band: HeroBand }) {
         desktopSrc={band.film.desktop.src}
         mobileSrc={band.film.mobile.src}
         poster={<FilmPoster film={band.film} />}
-        className="relative aspect-[5/6] max-h-[58svh] w-full md:aspect-video lg:absolute lg:inset-0 lg:aspect-auto lg:max-h-none"
+        className="relative aspect-[5/6] max-h-[round(down,58svh,1px)] w-full md:aspect-video lg:absolute lg:inset-0 lg:aspect-auto lg:max-h-none"
       >
         <div aria-hidden="true" className="hero-film-tint absolute inset-0" />
         <div aria-hidden="true" className="hero-film-shade absolute inset-0" />
