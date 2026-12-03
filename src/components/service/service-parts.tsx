@@ -161,7 +161,7 @@ export function ServiceClosing({
         <div className="lg:col-span-4 lg:pb-2">
           {action ?? <PrimaryCtaLink surface="dark" />}
           {smallPrint ? (
-            <p className="mt-6 flex items-start gap-2.5 text-sm leading-6 text-cream/65">
+            <p className="mt-6 flex items-start gap-2.5 text-[0.9375rem] leading-6 text-cream/70">
               <CheckIcon className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={2} />
               {smallPrint}
             </p>

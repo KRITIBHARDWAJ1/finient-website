@@ -24,7 +24,7 @@ export const CHART_GOLD = "#a67b28";
 export const SLATE = "#7a8794";
 const GRID = "rgba(19,33,44,0.12)";
 const AXIS_TEXT = "rgba(19,33,44,0.68)";
-const FONT = 12;
+const FONT = 15;
 
 function useWidth(initial = 640) {
   const ref = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export interface LegendItem {
 
 export function Legend({ items }: { items: readonly LegendItem[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-navy/75">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-navy/75">
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-2">
           <span
@@ -113,12 +113,12 @@ export function ChartFigure({
       <div className="mt-4">{children}</div>
       {note ? (
         <div className="mt-4 border-l-2 border-gold pl-4 text-[0.9375rem] leading-7 text-navy/85">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">What this tells you</p>
+          <p className="text-[0.9375rem] font-semibold uppercase tracking-[0.16em] text-navy/70">What this tells you</p>
           <p className="mt-1">{note}</p>
         </div>
       ) : null}
       {table ? (
-        <details className="group mt-3 text-sm">
+        <details className="group mt-3 text-[0.9375rem]">
           <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-navy/70 underline decoration-navy/25 underline-offset-4 hover:text-navy">
             View as table
           </summary>
@@ -164,7 +164,7 @@ function Tooltip({ x, y, width, children }: { x: number; y: number; width: numbe
   return (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-10 whitespace-nowrap rounded-xs border border-navy/15 bg-white px-3 py-2 text-xs leading-5 text-navy shadow-[0_8px_24px_-12px_rgba(13,24,32,0.45)]"
+      className="pointer-events-none absolute z-10 whitespace-nowrap rounded-xs border border-navy/15 bg-white px-3 py-2 text-[0.9375rem] leading-5 text-navy shadow-[0_8px_24px_-12px_rgba(13,24,32,0.45)]"
       style={{ left, top: Math.max(0, y - 8), transform: x > width - 170 ? "translateX(-100%)" : undefined }}
     >
       {children}
@@ -196,7 +196,7 @@ export function ColumnsVsTarget({
 }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 44, r: 8, t: 12, b: 26 };
+  const pad = { l: 54, r: 8, t: 12, b: 30 };
   const max = Math.max(...actual, ...(target ?? []));
   const ticks = niceTicks(max);
   const top = ticks[ticks.length - 1];
@@ -278,7 +278,7 @@ export function StackedColumns({
 }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 56, r: 8, t: 12, b: 26 };
+  const pad = { l: 66, r: 8, t: 12, b: 30 };
   const totals = labels.map((_, i) => series.reduce((s, x) => s + x.values[i], 0));
   const ticks = niceTicks(Math.max(...totals));
   const top = ticks[ticks.length - 1];
@@ -287,7 +287,7 @@ export function StackedColumns({
   const band = iw / Math.max(1, labels.length);
   const cw = Math.min(24, band * 0.6);
   const y = (v: number) => pad.t + ih - (v / top) * ih;
-  const every = Math.ceil(labels.length / Math.max(1, Math.floor(iw / 34)));
+  const every = Math.ceil(labels.length / Math.max(1, Math.floor(iw / 42)));
   return (
     <div ref={ref} className="relative">
       <svg width={width} height={height} role="img" aria-label={ariaLabel} className="block max-w-full">
@@ -423,7 +423,7 @@ export function LineVsLimit({
 }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 44, r: 12, t: 22, b: 26 };
+  const pad = { l: 54, r: 22, t: 22, b: 30 };
   const ticks = niceTicks(Math.max(limit, ...values) * 1.04);
   const topV = ticks[ticks.length - 1];
   const iw = width - pad.l - pad.r;
@@ -432,7 +432,7 @@ export function LineVsLimit({
   const y = (v: number) => pad.t + ih - (v / topV) * ih;
   const line = values.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("");
   const area = `${line}L${x(values.length - 1)},${y(0)}L${x(0)},${y(0)}Z`;
-  const every = Math.ceil(labels.length / Math.max(1, Math.floor(iw / 40)));
+  const every = Math.ceil(labels.length / Math.max(1, Math.floor(iw / 50)));
   return (
     <div ref={ref} className="relative">
       <svg
@@ -515,7 +515,7 @@ export function Waterfall({
   height?: number;
 }) {
   const [ref, width] = useWidth();
-  const pad = { l: 8, r: 8, t: 24, b: 40 };
+  const pad = { l: 8, r: 8, t: 26, b: 48 };
   const bars = waterfallBars(steps);
   const lo = Math.min(0, ...bars.map((b) => Math.min(b.from, b.to)));
   const hi = Math.max(...bars.map((b) => Math.max(b.from, b.to)));
@@ -541,7 +541,7 @@ export function Waterfall({
               <text x={cx} y={yTop - 6} textAnchor="middle" fontSize={FONT} fill={NAVY} fontWeight={500}>
                 {format(b.value, !b.total)}
               </text>
-              <text x={cx} y={height - 22} textAnchor="middle" fontSize={FONT} fill={AXIS_TEXT}>
+              <text x={cx} y={height - 26} textAnchor="middle" fontSize={FONT} fill={AXIS_TEXT}>
                 {b.label.split(" ")[0]}
               </text>
               {b.label.includes(" ") ? (

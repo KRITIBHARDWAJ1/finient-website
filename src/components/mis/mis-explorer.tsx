@@ -62,7 +62,7 @@ export function MisExplorer({ initialIndustry = "manufacturing" as IndustryId })
         <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
           <Segmented label="Industry" options={INDUSTRIES.map((i) => ({ id: i.id, label: i.label }))} value={industryId} onChange={(id) => setIndustryId(id as IndustryId)} />
           <div>
-            <label htmlFor={monthId} className="block text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">
+            <label htmlFor={monthId} className="block text-[0.9375rem] font-semibold uppercase tracking-[0.16em] text-navy/70">
               Month
             </label>
             <select
@@ -86,7 +86,7 @@ export function MisExplorer({ initialIndustry = "manufacturing" as IndustryId })
       {/* Identity and labels (p.29 ground rules: label everything). */}
       <div className="mt-8 flex flex-wrap items-start justify-between gap-6">
         <div>
-          <p className="inline-flex rounded-xs border border-gold/60 bg-gold/10 px-2.5 py-1 text-xs font-medium text-navy">
+          <p className="inline-flex rounded-xs border border-gold/60 bg-gold/10 px-2.5 py-1 text-[0.9375rem] font-medium text-navy">
             Fictional company — illustrative numbers
           </p>
           <h3 className="mt-3 font-display text-[1.875rem] font-normal leading-tight tracking-[-0.015em] sm:text-[2.25rem]">
@@ -96,12 +96,12 @@ export function MisExplorer({ initialIndustry = "manufacturing" as IndustryId })
             {industry.label} · {view === "year" ? "FY 2025-26, April 2025 to March 2026" : `MIS for ${MONTH_LABELS[month]}`} · ₹ in lakh
           </p>
         </div>
-        <div className="max-w-sm space-y-2 text-sm">
+        <div className="max-w-sm space-y-2 text-[0.9375rem]">
           <p className="flex items-start gap-2 text-navy/80">
             <CheckIcon className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={2} />
             {industry.tallyCheck}
           </p>
-          <p className="text-xs text-navy/70">
+          <p className="text-[0.9375rem] text-navy/70">
             <PendingMark value={DATASET_APPROVAL} />
           </p>
         </div>
@@ -136,7 +136,7 @@ function Segmented({
 }) {
   return (
     <div role="group" aria-label={label}>
-      <p aria-hidden="true" className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">
+      <p aria-hidden="true" className="text-[0.9375rem] font-semibold uppercase tracking-[0.16em] text-navy/70">
         {label}
       </p>
       <div className="mt-2 inline-flex flex-wrap rounded-xs border border-navy/20 bg-white p-0.5">
@@ -159,9 +159,9 @@ function Segmented({
 function Tile({ label, value, note }: { label: string; value: string; note?: ReactNode }) {
   return (
     <div className="border-t border-navy/15 py-4 sm:py-5">
-      <dt className="text-[0.8125rem] text-navy/70">{label}</dt>
+      <dt className="text-[0.9375rem] text-navy/70">{label}</dt>
       <dd className="numeral mt-2 text-[1.625rem] leading-none tabular-nums sm:text-[2rem]">{value}</dd>
-      {note ? <dd className="mt-2 text-xs leading-5 text-navy/65">{note}</dd> : null}
+      {note ? <dd className="mt-2 text-[0.9375rem] leading-5 text-navy/65">{note}</dd> : null}
     </div>
   );
 }
@@ -293,7 +293,7 @@ function MonthViewBlocks({
           <dl className="mt-4 grid grid-cols-2 gap-x-6">
             {industry.panel(v.month).map((m) => (
               <div key={m.label} className="border-t border-navy/12 py-3">
-                <dt className="text-[0.8125rem] text-navy/70">{m.label}</dt>
+                <dt className="text-[0.9375rem] text-navy/70">{m.label}</dt>
                 <dd className="mt-1 text-xl font-medium tabular-nums">{m.value}</dd>
               </div>
             ))}
@@ -320,8 +320,8 @@ function MonthViewBlocks({
 function TopDebtors({ v }: { v: ReturnType<typeof monthView> }) {
   return (
     <div className="mt-5 overflow-x-auto">
-      <table className="w-full min-w-[18rem] text-left text-sm tabular-nums">
-        <caption className="pb-2 text-left text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">Top 5 debtors</caption>
+      <table className="w-full min-w-[18rem] text-left text-[0.9375rem] tabular-nums">
+        <caption className="pb-2 text-left text-[0.9375rem] font-semibold uppercase tracking-[0.16em] text-navy/70">Top 5 debtors</caption>
         <thead>
           <tr className="border-b border-navy/15 text-navy/65">
             <th scope="col" className="py-1.5 pr-3 font-medium">Customer</th>
@@ -353,7 +353,7 @@ function Status({ status }: { status: "Filed" | "Due" | "Overdue" }) {
         : "border-[#b42318]/50 bg-[#fdf3f2] text-[#b42318]";
   const icon = status === "Filed" ? "✓" : status === "Due" ? "◷" : "!";
   return (
-    <span className={`inline-flex min-w-24 items-center justify-center gap-1.5 rounded-xs border px-2.5 py-0.5 text-[0.8125rem] font-medium ${style}`}>
+    <span className={`inline-flex min-w-24 items-center justify-center gap-1.5 rounded-xs border px-2.5 py-0.5 text-[0.9375rem] font-medium ${style}`}>
       <span aria-hidden="true">{icon}</span>
       {status}
     </span>
@@ -379,7 +379,7 @@ function FullMisTables({ v, industryId }: { v: ReturnType<typeof monthView>; ind
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[20rem] text-left text-[0.9375rem] tabular-nums">
             <thead>
-              <tr className="border-b border-navy/15 text-sm text-navy/65">
+              <tr className="border-b border-navy/15 text-[0.9375rem] text-navy/65">
                 <th scope="col" className="py-2 pr-4 font-medium">₹ lakh</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">{MONTHS[v.month]}</th>
                 <th scope="col" className="py-2 pr-4 text-right font-medium">Year to date</th>

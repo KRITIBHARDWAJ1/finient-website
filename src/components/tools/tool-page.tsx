@@ -38,7 +38,7 @@ export function ToolPage({
             {h1}
           </h1>
           <div className="mt-6 max-w-2xl text-lg leading-8 text-cream/80">{intro}</div>
-          <p className="mt-5 text-sm text-cream/60">Runs in your browser. Nothing you enter is stored or sent.</p>
+          <p className="mt-5 text-[0.9375rem] text-cream/70">Runs in your browser. Nothing you enter is stored or sent.</p>
         </Container>
       </section>
 
