@@ -198,30 +198,30 @@ A script (`scripts/check-copy.mjs`) scans everything under `src/`, which include
   No link 404s, and no button suggests a download, form or tool that isn't live.
 - When a page ships, add its route to `LIVE_ROUTES`. Every link to it across the header, footer and content switches on automatically.
 
-## TD-26 — Homepage hero film — **Decided** (2026-12-01)
+## TD-26 — Homepage hero film — **Decided** (2026-12-01, hero treatment replaced 2026-12-03 with concept C)
 
-- **Asset:** a Google Veo film supplied for the hero (1280×720, 16:9, 7.9 s, 24 fps, H.264 with an AAC track, 4.23 MB, about 4.3 Mbps). The master stays in `docs/` (kept out of Git by `.gitignore`). The site serves a **byte-identical copy** at `public/videos/finient-hero.mp4`. The poster `public/videos/finient-hero-poster.webp` (67 KB) is the film's first frame, so the loop starts where the poster ends.
-- **Replaced 2026-12-02 with a watermark-free export.**
-  - Master: `docs/video_no_watermark.mp4`, also kept out of Git.
-  - Properties: same 1280×720, 16:9, 7.93 s, 24 fps; H.264 High profile, level 3.1, with an AAC stereo 48 kHz track; 5.98 MB, about 6.0 Mbps.
-  - Its index (`moov`) is at the start, so it can start playing before it has fully downloaded. It carries no C2PA content credentials and no visible watermark (checked frame by frame in the old mark's corner).
-  - The site serves a byte-identical copy at `public/videos/finient-hero-clean.mp4`, with a new first-frame poster `finient-hero-clean-poster.webp` (64 KB). Layout, masks, panel, motion and playback rules are unchanged.
-  - The size budget test is raised from 5 to 6 MiB for this file. With no credentials to preserve, re-encoding is now possible: H.264 CRF about 24–26, audio removed, would bring it to roughly 1.5–2 MB.
-  - The previous files (`finient-hero.mp4`, `finient-hero-poster.webp`) are no longer referenced.
-- **Watermark and provenance are left intact.** The film carries a visible "Veo" mark (bottom right) and Google-signed C2PA content credentials marking it as AI-generated. Any re-encode, remux or audio strip would invalidate the credentials, so the file is not altered. The layout never crops or covers the mark: the film keeps its own 16:9 ratio with `object-fit: contain` and square corners; its edge masks are fully opaque at the bottom-right corner; and the card, copy and card shadow keep clear of that corner (checked at 360–1440px).
-- **Composition** *(redesigned 2026-12-01 after review; the first version, a framed film under the buttons, read as an embedded player)*. The hero is a deep navy stage (brand navy, deepening towards the film's own blue-navy backdrop), with cream and white copy, a gold eyebrow and the gold-on-navy primary button.
-  - **From 1280px** (the desktop-navigation breakpoint): the film is a backdrop layer anchored to the hero's bottom-right corner (84% of the width, 76% from 1536px). An elliptical mask centred on that corner dissolves it towards the top-left, so it has no visible edge and stays clear of the copy column. The Sample MIS card (HOME-03), unchanged in content, floats on the right in front of it with a soft neutral shadow and a faint gold ring.
-  - **Below 1280px:** no overlap. Copy and buttons first, then the film edge to edge (top edge dissolved only), then the card.
-  - **Entrance:** copy and card fade and rise 14px (0.7s, card 0.15s later); the film fades in. Defined only under `prefers-reduced-motion: no-preference`, so reduced-motion visitors see everything at once.
-  - No glows, particles or extra animation; the trust strip below keeps its own navy band, separated by a faint gold hairline.
-- **Playback** (`HeroVideo`, client component):
-  - always muted (attribute and property), looping, inline, no controls, no picture-in-picture, hidden from assistive technology (decorative)
-  - no `autoplay` attribute: code starts playback only after the page `load` event, when the film is on screen, the visitor has not asked for reduced motion and the browser is not in Save-Data mode; it pauses when scrolled away or when reduced motion is switched on
-  - `preload="none"`, so the 4.2 MB file never competes with the hero text, fonts or card; a refused `play()` or no JavaScript leaves the poster
-- **Compression (recommended, not done):** a smaller file needs re-encoding, which would break the content credentials. When a clean, authorised export is available (ideally without the watermark), export H.264 at CRF about 24–26 with the audio track removed and `+faststart` (the current file's index sits at the end), aiming at 1.2–1.8 MB, and replace the file under the same name. A test fails if the film grows past 5 MB.
-- **Before launch:** the client should approve the film, since it is AI-generated imagery (generic offices, people and a trading-floor screen; no client data, names or claims), and decide whether a watermark-free export replaces it.
+- **History.** The first film (Google Veo export with a visible mark and C2PA credentials) was served unaltered at `public/videos/finient-hero.mp4` because a re-encode would break its credentials. On 2026-12-02 a watermark-free export without credentials replaced it (`finient-hero-clean.mp4`, 5.98 MB, served byte-identical). Both files and their posters are now removed from `public/videos/`.
+- **Master.** `docs/finient-hero-master.mp4`, a byte copy of the watermark-free export (1280×720, 16:9, 7.92 s, 24 fps). Kept out of Git and never edited; every served file is encoded from it.
+- **Encodes (2026-12-03, ffmpeg 6.1, libx264, preset slow, High profile, yuv420p, audio removed, `+faststart`):**
+  - `public/videos/finient-hero-1280.mp4`: 1280×720, CRF 25, 1,810,993 bytes (budget 2 MB).
+  - `public/videos/finient-hero-960.mp4`: 960×540, CRF 26, 968,523 bytes (budget 1 MB; CRF 24 and 25 were over).
+  - First-frame posters: `finient-hero-1280-poster.webp` (47 KB) and `finient-hero-960-poster.webp` (32 KB).
+  - Paths and sizes live in `src/content/home.ts`; `tests/site-rules.test.ts` checks the size, width, ratio and posters of each file.
+- **Branding.** The film is tinted to the brand: a navy layer with `mix-blend-mode: color` makes it a navy duotone, a gradient shade darkens the side the copy sits on, and a slow scale drift (1 → 1.06 over 24 s) runs only while the film plays and only under `prefers-reduced-motion: no-preference`.
+- **Composition (concept C).**
+  - From 1024px: the film is full-bleed behind the hero. Copy sits on the left over the darkest part of the shade; the Sample MIS card (HOME-03) sits on the right as a glass panel.
+  - Below 1024px: the film fills a box at the top (5:6, at most 58% of the viewport height; 16:9 from 768px), the H1 overlaps its bottom on a navy fade, then the subhead, offer pills, buttons and card. The box is reserved by its aspect ratio and shows the poster first, so nothing shifts.
+- **Opening sequence** (first visit in a browser session only):
+  - Navy cover; the logo's six stacked bars grow in, then sweep right as a mask that uncovers the film (about 1.2 s). The H1 lines then rise one by one and the card settles; its customer bars draw in. Total about 2.2 s.
+  - Never blocking: the subhead, buttons and navigation are visible and usable throughout, and there is no skip control to find. The cover takes no pointer events.
+  - A small inline script decides before first paint (session storage, reduced motion, Save-Data), so no visitor sees the cover flash. CSS reveals everything after 3 s if the script runs but JavaScript fails. The sequence is skipped if the page took more than 2.5 s to hydrate.
+- **Playback (`HeroFilm`, client component):** muted (attribute and property), loop, `playsInline`, `autoPlay`, `preload="metadata"`, no controls, no picture-in-picture or remote playback, `aria-hidden`, not focusable. The `src` is set by code (960 encode below 768px), so with reduced motion or Save-Data no video is downloaded and only the poster shows, with no opening sequence. Playback pauses when the film leaves the screen and when reduced motion is switched on.
+- **Contrast.** Measured on every quarter-second frame of the film with the text hidden, at 1440, 768 and 390px (99th-percentile background luminance under each text box): the lowest result is 5.56:1, for the H1 at 1440px; body copy is 5.4:1 or better. All pass WCAG AA.
+- **Before launch:** the client should approve the film, since it is AI-generated imagery (generic offices, people and a trading-floor screen; no client data, names or claims).
 
-## TD-27 — Visual design system: editorial, restrained — **Proposed** (2026-12-02, awaiting client design sign-off, BRD-05)
+## TD-27 — Visual design system: editorial, restrained — **Superseded** by TD-32 (2026-12-03)
+
+*Kept for the record. The type, palette and homepage parts below are replaced by concept C (TD-32); the accessibility rules still apply.*
 
 Applies across the site through the shared components, so later pages inherit it. No content, figures, links or behaviour change.
 
@@ -319,6 +319,7 @@ Each interaction answers a specific visitor question; none is decorative.
 - **Before and after:**
   - Both sides are rendered from the same month's data: a Tally-style P&L export in full rupees, and a one-page MIS in ₹ lakh. Finient's own images (F5) can replace them.
   - The slider is a native range input over the panel, so it works with mouse, touch and arrow keys, and has a visible focus ring. It appears on `/sample-mis`, homepage band 5 and the CFO page.
+  - *2026-12-03:* below 640px half a page is too narrow to read, so a two-option switch (Tally export / Finient MIS, native radio buttons) shows one whole side at a time. The slider is unchanged from 640px.
 - **Calculators (`src/lib/finance/calculators.ts`):**
   - The formulas are the brief's, with unit tests against independently computed figures.
   - The business-loan range is not defined in the brief. "High" uses the target DSCR; "low" uses a DSCR 0.25 stricter. This is explained on the page and needs Finient's confirmation.
@@ -341,3 +342,31 @@ Each interaction answers a specific visitor question; none is decorative.
 - **Homepage industries:**
   - The five Addendum 2 sectors are now a grid. Manufacturing, Logistics and Education show their own "What we watch" line from the /industries table, word for word, and link to that row.
   - Services and Performing arts have no approved line (A17), so they show the name only and link to /industries.
+
+## TD-32 — Concept C palette and Archivo — **Proposed** (2026-12-03, awaiting client design sign-off, BRD-05)
+
+- **Palette.** Concept C ("The Bar Stack") replaces the theme tokens in `src/app/globals.css`. Existing token names are kept, so other pages pick up the new values without code changes:
+  - `navy` #13212C and `gold` #B8892E (brand, unchanged), `ink` #0D1820 (unchanged)
+  - `gold-light` #C99A3F (hover on gold), `cream` #EEEAE2 (warm stone band colour, was #F7F5F0)
+  - new: `ash` #CBD1D5 (empty bars, quiet rules), `graphite` #4E5A64 (secondary text, AA on white and stone)
+  - Gold stays an accent and large-text colour only; body text is never gold on a light ground.
+- **Type.** Archivo (variable, with the width axis) via the built-in `next/font`, for both text and display; no package added. Headings use a wider cut (`font-stretch` 108–125%) at weight 650–700. Newsreader and Geist are removed: nothing else used them.
+- **Motif.** The logo's stacked bars carry information on the homepage: customer share in the MIS card, the six-bar "Sound familiar?" meter (gold at two ticks), markers on service rows, and the four "How we start" steps filling 25/50/75/100%. The proportions come from `MARK_BARS` in `src/lib/brand.ts`.
+- **Buttons.** Fully rounded. The primary button is gold with navy text on both light and dark grounds; this applies across the site through `src/components/ui/button.tsx`. The enquiry form's "Continue" step button became secondary, so only the final submit is primary.
+- **Logos.** Logo areas stay exactly #13212C or #FFFFFF (TD-12); the cream change does not touch them.
+- **No decorative bars.** A bar appears only where its length means something. The trust strip shows numbers and labels only (BRD-05).
+- **Scope.** Only the homepage is redesigned. Other pages keep their layouts with the new tokens, font and buttons.
+- **Status.** Proposed until the client signs off the design (BRD-05).
+
+## TD-33 — GSAP for the homepage motion — **Decided** (2026-12-03)
+
+- **What.** `gsap` 3.15.1 (exact version), with its bundled ScrollTrigger plugin. It is the only package added for concept C. Since 3.13 every GSAP plugin is free, including for commercial use.
+- **Why.** The opening sequence needs one timeline with overlapping steps (bars grow, sweep as a mask, lines rise, card settles, bars draw) that can be reverted cleanly; scroll-triggered draws need a reliable "once in view" trigger. GSAP does both with transforms and opacity only.
+- **Alternatives considered.**
+  - *CSS only:* the keyframes and delays are possible, but chaining by offsets, cleaning up after the sequence and running it only once per session become hard to read and fragile.
+  - *Motion (Framer Motion):* good for component state, but the hero sequence is imperative and spans server-rendered markup; GSAP's timeline fits it better and avoids wrapping server components in client ones.
+- **Rules.**
+  - GSAP runs only in client components (`src/lib/motion/gsap.ts` registers ScrollTrigger once). Each component scopes its work in `gsap.context()` and reverts on unmount.
+  - Only `transform` and `opacity` are animated. Reduced motion shows the final state with no animation.
+  - Outside the hero, motion appears only where it answers the visitor (ticking a checklist row, opening a row) or carries information (bars filling as they come into view, the trust-strip counters).
+- **Note on numbering.** The brief for this work named this decision TD-28; that number was already taken by the service pages (2026-12-02), so it is recorded as TD-33.

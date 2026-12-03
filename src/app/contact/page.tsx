@@ -12,7 +12,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { HOME_BANDS } from "@/content/home";
 import { SITE, formatAddress } from "@/content/site";
-import { pending } from "@/lib/content/field";
+import { ENQUIRY_DELIVERY } from "@/lib/lead/enquiry";
 import { assertNotPendingAtLaunch } from "@/lib/launch";
 import { Container } from "@/components/layout/container";
 import { PendingMark } from "@/components/content/pending";
@@ -27,8 +27,6 @@ export const metadata: Metadata = {
   description: "Talk to a partner at Finient Growth Advisory. Tell us where the business is today.",
   alternates: { canonical: "/contact" },
 };
-
-const CRM = pending("E1");
 
 function closingBand() {
   const band = HOME_BANDS.find((b) => b.type === "closing");
@@ -56,7 +54,7 @@ function Detail<T>({ term, field, format }: { term: string; field: Field<T>; for
 
 export default function ContactPage() {
   // TD-23: the form must not go live without a delivery route (CRM, E1).
-  assertNotPendingAtLaunch(CRM.id);
+  assertNotPendingAtLaunch(ENQUIRY_DELIVERY.id);
   const band = closingBand();
   const start = howWeStart();
   const { contact } = SITE;
@@ -73,7 +71,7 @@ export default function ContactPage() {
             <p className="mt-6 max-w-xl text-lg leading-8 text-navy/70">{band.smallPrint}</p>
             <div className="mt-12">
               <Suspense fallback={<p className="text-navy/60">Loading the form…</p>}>
-                <EnquiryForm />
+                <EnquiryForm submitLabel={band.buttonLabel} />
               </Suspense>
             </div>
           </div>

@@ -48,3 +48,7 @@ next-env.d.ts
 /docs/*.docx
 /docs/*.pdf
 /docs/pending-data.md
+
+# Design explorations and local agent skills (kept local, never committed)
+/design/
+/.claude/

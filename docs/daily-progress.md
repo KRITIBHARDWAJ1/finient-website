@@ -9,6 +9,38 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-03 (Session 18: homepage concept C, "The Bar Stack")
+
+Branch `feat/design-c-homepage`, cut from `main` at `51eceb5` (after PR #12). Not committed or pushed: for review first. Decisions recorded in TD-26 (updated), TD-32 and TD-33.
+
+**WORK COMPLETED:**
+- **Before the branch:** `chore/untrack-client-files` rebased onto `main`, checked and merged as PR #12. The uncommitted 1 December redesign is kept as the stash `dec1-redesign-backup` and not applied.
+- **Design tokens (TD-32, proposed):** concept C palette under the existing token names, plus `ash` and `graphite`. Archivo replaces Newsreader and Geist. Fully rounded buttons, gold primary on every surface.
+- **Hero (TD-26):**
+  - Film re-encoded from the untouched master: 1280px (1.81 MB) and 960px (0.97 MB), no audio, fast start, first-frame WebP posters. Navy duotone, shade and slow drift.
+  - Once-per-session opening: logo bars grow and sweep to uncover the film, the H1 lines rise, the card settles (about 2.2 s). The page stays usable throughout. Poster only with reduced motion or Save-Data.
+  - Desktop: full-bleed film, copy left, glass Sample MIS card right. Mobile: film box at the top with the H1 overlapping its fade.
+- **Bands rebuilt from `src/content`:** trust strip, "Sound familiar?" checklist with the six-bar meter (gold at two ticks), services accordion with bar markers, comparison table and before/after, "How we start" bars filling 25/50/75/100%, inbox list, three testimonial placeholders (service tag only), six live tools, industries (name only where no line is approved), partners, FAQ accordion, closing band with the enquiry form inline and "Book my call".
+- **GSAP (TD-33):** the only new dependency, used in client components only.
+- **After review:**
+  - Trust strip: the equal bars are removed; numbers and labels only.
+  - Phone action bar: the WhatsApp number is pending (D6), so the bar shows Call when a phone number exists, otherwise only Talk to a partner at full width. A launch build fails while the WhatsApp number is pending.
+  - Mobile header: the WhatsApp and call icons appear only once each number exists, from the same helper as the bar (`src/lib/ui/contact-actions.ts`). A launch build fails while either is pending.
+  - Desktop header: the phone number appears only once confirmed, with no pending marker. Pending markers stay in body content.
+  - Before and after: below 640px a two-option switch shows one whole side at a time; the drag slider stays from 640px.
+
+**TESTS PERFORMED:**
+- `npm run check`: lint, typecheck, **191/191 tests** (new: the once-per-session intro script, the checklist meter threshold, and the header and phone-bar contact actions; the film test now checks both encodes and the playback rules), copy check (136 files) and build.
+- Hero sequence captured at 1440, 768 and 390px (first frame, about 0.8 s, settled) and full pages at 1440 and 390px, in `design/review/` (not in Git). No horizontal overflow.
+- Contrast on every quarter-second film frame at 1440, 768 and 390px with the text hidden: lowest 5.56:1 (H1, desktop). All AA.
+- Mobile vitals (local production build, headless Chrome, 4× CPU, 150 ms RTT, 1.6 Mbps): CLS 0; LCP about 2.0 s (the poster) in 4 of 5 runs. In 1 of 5, Chrome re-reported LCP at the video's first frame (about 3.35 s). Lighthouse itself was not run.
+
+**BLOCKERS AND CLIENT INPUT:**
+- Client design sign-off for concept C (BRD-05) and approval of the AI-generated film.
+- Everything pending from earlier sessions is unchanged (lender count B4, CRM E1, testimonials B9 and so on).
+
+---
+
 ## DATE: 2026-12-02 (Session 17: free tools, interactive sample MIS, homepage and footer)
 
 Branch `feat/page-experience`, on top of `790b855`. Not committed or pushed: for review first. Decisions recorded in TD-31.

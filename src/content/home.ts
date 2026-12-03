@@ -31,11 +31,20 @@ export interface TrustCounter {
   readonly label: string;
 }
 
+export interface FilmEncode {
+  readonly src: `/videos/${string}.mp4`;
+  readonly poster: `/videos/${string}.webp`;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** One tile on the homepage Sample MIS card. */
 export interface MisTile {
   readonly label: string;
   readonly value: string;
   readonly note?: string;
+  /** Marked in the gold of the overdue customers' bars, which it explains. */
+  readonly highlight?: true;
 }
 
 export type HomeBand =
@@ -47,16 +56,11 @@ export type HomeBand =
       readonly ctas: readonly [Cta, Cta];
       readonly smallPrint: string;
       /**
-       * Decorative hero film (watermark-free export, 1280×720, 7.9 s), served
-       * unchanged from public/videos (TD-26). Poster = the film's first frame.
-       * A replacement drops in by changing src, poster, width and height.
+       * Decorative hero film: web encodes of the watermark-free export
+       * (master kept out of Git in docs/), 1280px for desktop and 960px for
+       * phones, each with a first-frame poster. Both are 16:9.
        */
-      readonly film: {
-        readonly src: `/videos/${string}.mp4`;
-        readonly poster: `/videos/${string}.webp`;
-        readonly width: number;
-        readonly height: number;
-      };
+      readonly film: { readonly desktop: FilmEncode; readonly mobile: FilmEncode };
       /**
        * "Sample MIS" card (HOME-03). Demonstration data only: Demo Manufacturing
        * Co., supplied by Finient in Addendum 2 §7. Never a real client's numbers.
@@ -68,13 +72,18 @@ export type HomeBand =
         /** Shown on the card itself (MIS-02). */
         readonly demoNotice: string;
         readonly tiles: readonly MisTile[];
+        readonly customerSharesLabel: string;
         readonly customerShares: readonly { readonly name: string; readonly share: number }[];
+        /** The customers behind the "Past 90 days" tile; their share bars are picked out in gold. */
+        readonly overdueCustomers: readonly string[];
         readonly tallyCheck: string;
         readonly link: { readonly label: string; readonly href: InternalHref };
       };
     }
   | {
       readonly type: "trustStrip";
+      /** Accessible name for the band, which has no visible heading. */
+      readonly label: string;
       /** Six confirmed counters with their exact labels (Addendum 2 §2). Animate once on first view. */
       readonly counters: readonly TrustCounter[];
       readonly footnote: Copy;
@@ -86,7 +95,8 @@ export type HomeBand =
       readonly closingLine: string;
       readonly cta: Cta;
     }
-  | { readonly type: "services"; readonly title: string }
+  /** `linkLabel` leads each row's link to its service page ("Read about CFO Services"). */
+  | { readonly type: "services"; readonly title: string; readonly linkLabel: string }
   | {
       readonly type: "whyOneFirm";
       readonly title: string;
@@ -98,8 +108,17 @@ export type HomeBand =
       };
       /** HOME-01: the band ends with one action. */
       readonly cta: Cta;
+      /** The before-and-after slider shown under the comparison (brief p.29). */
+      readonly beforeAfter: { readonly heading: string; readonly link: { readonly label: string; readonly href: InternalHref } };
     }
-  | { readonly type: "howWeStart"; readonly title: string; readonly steps: readonly Step[]; readonly cta: Cta }
+  | {
+      readonly type: "howWeStart";
+      readonly title: string;
+      /** Shown before each step's number ("Step 1"). */
+      readonly stepLabel: string;
+      readonly steps: readonly Step[];
+      readonly cta: Cta;
+    }
   | {
       readonly type: "monthlyInbox";
       readonly title: string;
@@ -125,7 +144,14 @@ export type HomeBand =
       readonly title: string;
       readonly link: { readonly label: string; readonly href: InternalHref };
     }
-  | { readonly type: "faq"; readonly title: string; readonly faqSet: FaqSetId }
+  | {
+      readonly type: "faq";
+      readonly title: string;
+      readonly heading: string;
+      /** Line before the primary button that closes the band. */
+      readonly followUp: string;
+      readonly faqSet: FaqSetId;
+    }
   | {
       readonly type: "closing";
       readonly heading: string;
@@ -152,12 +178,9 @@ export const HOME_BANDS: readonly HomeBand[] = [
       { kind: "secondary", label: "Check loan eligibility", href: "/tools/business-loan-eligibility" },
     ],
     smallPrint: "A partner calls back within one working day. No obligation.",
-    // Watermark-free export (2 Dec 2026), served unchanged; poster = its first frame.
     film: {
-      src: "/videos/finient-hero-clean.mp4",
-      poster: "/videos/finient-hero-clean-poster.webp",
-      width: 1280,
-      height: 720,
+      desktop: { src: "/videos/finient-hero-1280.mp4", poster: "/videos/finient-hero-1280-poster.webp", width: 1280, height: 720 },
+      mobile: { src: "/videos/finient-hero-960.mp4", poster: "/videos/finient-hero-960-poster.webp", width: 960, height: 540 },
     },
     // Figures: Addendum 2 §7, Demo Manufacturing Co., FY 2025-26. The brief's other
     // tiles (revenue vs target, working capital days, GST/TDS on time) have no
@@ -173,8 +196,9 @@ export const HOME_BANDS: readonly HomeBand[] = [
         { label: "EBITDA", value: "₹617 lakh", note: "12.8% of sales" },
         { label: "EBTDA", value: "₹533 lakh", note: "after ₹84 lakh finance cost" },
         { label: "CC limit used", value: "90%", note: "₹722 of ₹800 lakh" },
-        { label: "Past 90 days", value: "₹59 lakh", note: "Customers C and E" },
+        { label: "Past 90 days", value: "₹59 lakh", note: "Customers C and E", highlight: true },
       ],
+      customerSharesLabel: "Sales by customer",
       customerShares: [
         { name: "Customer A", share: 34 },
         { name: "Customer B", share: 21 },
@@ -183,6 +207,7 @@ export const HOME_BANDS: readonly HomeBand[] = [
         { name: "Customer E", share: 9 },
         { name: "All others", share: 9 },
       ],
+      overdueCustomers: ["Customer C", "Customer E"],
       tallyCheck: "Ties to Tally: MIS agrees with Tally within ₹2,140 on ₹48.22 Cr of sales.",
       link: { label: "Explore the full sample MIS", href: "/sample-mis" },
     },
@@ -193,6 +218,7 @@ export const HOME_BANDS: readonly HomeBand[] = [
   // lender or client logo rows: no logo permissions exist yet (Addendum 2 §4, PRF-05).
   {
     type: "trustStrip",
+    label: "Finient in numbers",
     counters: TRUST_STRIP_STATS.map((id) => {
       const { figure, label } = getStat(id);
       return { figure, label };
@@ -217,7 +243,7 @@ export const HOME_BANDS: readonly HomeBand[] = [
   },
 
   // 4. What we do: six service cards from services/ (p.6, HOME-07)
-  { type: "services", title: "What we do" },
+  { type: "services", title: "What we do", linkLabel: "Read about" },
 
   // 5. Why one firm for all three (p.6–7, HOME-08)
   {
@@ -251,12 +277,17 @@ export const HOME_BANDS: readonly HomeBand[] = [
     // The brief gives no button for this band; HOME-01 ("ends every band with one
     // action") and p.5 ("the same primary button text everywhere") give this one.
     cta: { kind: "primary" },
+    beforeAfter: {
+      heading: "Before and after",
+      link: { label: "Explore the full sample MIS", href: "/sample-mis#before-after" },
+    },
   },
 
   // 6. How we start (p.7, HOME-10)
   {
     type: "howWeStart",
     title: "How we start",
+    stepLabel: "Step",
     steps: [
       { title: "20-minute call.", body: "Tell us what's going on. No preparation needed." },
       {
@@ -309,7 +340,13 @@ export const HOME_BANDS: readonly HomeBand[] = [
   { type: "people", title: "The people you'll work with", link: { label: "Meet the team", href: "/team" } },
 
   // 13. Homepage FAQ: six questions from faqs/home.ts (p.8–9, HOME-17)
-  { type: "faq", title: "Homepage FAQ", faqSet: "home" },
+  {
+    type: "faq",
+    title: "Homepage FAQ",
+    heading: "Frequently asked questions",
+    followUp: "Still have a question?",
+    faqSet: "home",
+  },
 
   // 14. Closing band with form; form fields are built in T8 (p.9, HOME-18)
   {

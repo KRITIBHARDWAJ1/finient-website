@@ -60,36 +60,33 @@ describe("hero film (TD-26)", () => {
   const hero = HOME_BANDS.find((b) => b.type === "hero");
   assert.ok(hero && hero.type === "hero");
   const { film } = hero;
-  const component = readFileSync(new URL("../src/components/home/hero-video.tsx", import.meta.url), "utf8");
+  const component = readFileSync(new URL("../src/components/home/hero-film.tsx", import.meta.url), "utf8");
+  const MB = 1_000_000;
 
-  it("serves a 16:9 film and its poster from public/, within the size budget", () => {
-    assert.equal(film.width / film.height, 16 / 9);
-    const video = statSync(new URL(`../public${film.src}`, import.meta.url));
-    assert.ok(statSync(new URL(`../public${film.poster}`, import.meta.url)).size > 0);
-    // 6 MiB: the watermark-free export (2 Dec 2026) is 5.98 MB as supplied. It carries no content
-    // credentials, so it can be compressed later without loss of provenance (TD-26).
-    assert.ok(video.size <= 6 * 1024 * 1024, `film is ${video.size} bytes; compress it (TD-26) before raising the budget`);
+  it("serves 16:9 web encodes with first-frame posters, within the size budget", () => {
+    for (const [encode, width, budget] of [
+      [film.desktop, 1280, 2 * MB],
+      [film.mobile, 960, 1 * MB],
+    ] as const) {
+      assert.equal(encode.width, width);
+      assert.equal(encode.width / encode.height, 16 / 9);
+      const size = statSync(new URL(`../public${encode.src}`, import.meta.url)).size;
+      assert.ok(size < budget, `${encode.src} is ${size} bytes; re-encode at a higher CRF (TD-26) before raising the budget`);
+      assert.ok(statSync(new URL(`../public${encode.poster}`, import.meta.url)).size > 0);
+    }
   });
 
-  it("is always muted, looping and inline, with no controls or autoplay attribute (playback starts from code)", () => {
-    for (const attr of ["muted", "loop", "playsInline", 'preload="none"', 'aria-hidden="true"', "video.muted = true"]) {
+  it("is muted, looping, inline and decorative, with no controls", () => {
+    for (const attr of ["muted", "loop", "playsInline", "autoPlay", 'preload="metadata"', 'aria-hidden="true"', "video.muted = true"]) {
       assert.ok(component.includes(attr), attr);
     }
     assert.ok(!/\bcontrols\b/.test(component.replace(/no controls/g, "")), "no controls");
-    assert.ok(!/autoPlay/.test(component), "no autoplay attribute: playback waits for page load, visibility and motion preference");
-    assert.ok(component.includes("prefers-reduced-motion: reduce"));
   });
 
-  it("keeps the watermark corner unmasked and the entrance motion opt-in", () => {
-    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-    const masks = [...css.matchAll(/(?<!-webkit-)mask-image:\s*([^;]+);/g)].map((m) => m[1].replace(/\s+/g, " "));
-    assert.ok(masks.length >= 2, "hero film masks found");
-    for (const mask of masks) {
-      // Either a top-edge fade only, or an ellipse centred on the bottom-right corner (opaque there).
-      assert.ok(/^linear-gradient\(to bottom, transparent 0, #000 \d+%\)$/.test(mask) || /^radial-gradient\(ellipse [\d% ]+ at 100% 100%, #000/.test(mask), mask);
-    }
-    const motion = css.slice(css.indexOf("@keyframes hero-rise") - 200, css.indexOf("@keyframes hero-rise"));
-    assert.match(motion, /prefers-reduced-motion: no-preference/);
+  it("attaches no video source with reduced motion or Save-Data, and pauses off screen", () => {
+    assert.match(component, /if \(!box \|\| !video \|\| reducedMotion\.matches \|\| prefersSaveData\(\)\) return;\n\n\s+video\.muted = true;\n\s+video\.src =/);
+    assert.match(component, /IntersectionObserver/);
+    assert.match(component, /else video\.pause\(\)/);
   });
 });
 

@@ -2,14 +2,17 @@
  * Site header (brief p.4; NAV-03, NAV-04).
  * Desktop: logo · navigation · phone number · Talk to a partner.
  * Mobile: logo · WhatsApp icon · call icon · menu.
+ * The phone number and each icon appear only once confirmed; the header shows
+ * no pending markers. A launch build fails while either number is pending.
  * The logo PNG has a solid white background, so the header is exactly white (TD-12).
  */
 import Image from "next/image";
 import Link from "next/link";
 import { LOGOS, SITE_NAME } from "@/lib/brand";
 import { SITE } from "@/content/site";
+import { assertNotPendingAtLaunch } from "@/lib/launch";
+import { headerActions } from "@/lib/ui/contact-actions";
 import { Container } from "@/components/layout/container";
-import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
 import { PhoneIcon } from "@/components/ui/icons";
 import { ContactAction } from "./contact-action";
@@ -18,7 +21,8 @@ import { MobileNav } from "./mobile-nav";
 
 export function SiteHeader() {
   const logo = LOGOS.horizontalColour;
-  const phone = SITE.contact.phone;
+  const { phone, whatsapp } = SITE.contact;
+  for (const number of [whatsapp, phone]) if (number.kind === "pending") assertNotPendingAtLaunch(number.id);
 
   return (
     <header className="relative z-40 border-b border-navy/10 bg-white">
@@ -46,18 +50,14 @@ export function SiteHeader() {
               <PhoneIcon className="size-4 text-gold" />
               {phone.value}
             </a>
-          ) : (
-            <span className="inline-flex items-center gap-2 text-sm text-navy/70">
-              <PhoneIcon className="size-4 text-gold" />
-              <PendingMark value={phone} label="Phone" />
-            </span>
-          )}
+          ) : null}
           <PrimaryCtaLink className="min-h-11 px-5" />
         </div>
 
         <div className="flex items-center gap-1 xl:hidden">
-          <ContactAction channel="whatsapp" number={SITE.contact.whatsapp} display="icon" />
-          <ContactAction channel="call" number={phone} display="icon" />
+          {headerActions(SITE.contact).map((action) => (
+            <ContactAction key={action.channel} {...action} display="icon" />
+          ))}
           <MobileNav />
         </div>
       </Container>
