@@ -14,12 +14,14 @@ import { useId, useState } from "react";
 import { COMPLIANCE_CALENDAR } from "@/content/tools";
 import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink, buttonClasses } from "@/components/ui/button";
+import { CalculatorLayout, ResultHero, ResultPanel } from "./tool-ui";
 
 const FY_MONTHS = ["April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February", "March"];
 
 type Entity = (typeof COMPLIANCE_CALENDAR.entityTypes)[number];
 
-const SELECT = "mt-2 block min-h-12 w-full rounded-xs border border-navy/25 bg-white px-4 text-base text-navy";
+const FIELD = "mt-2 block min-h-12 w-full rounded-xs border border-navy/25 bg-white px-4 text-lg text-navy";
+const HATCH = "bg-[repeating-linear-gradient(135deg,rgb(238_234_226/0.22)_0_2px,transparent_2px_7px)]";
 
 export function ComplianceCalendar() {
   const id = useId();
@@ -40,97 +42,98 @@ export function ComplianceCalendar() {
   ].filter((s): s is string => s !== null);
 
   return (
-    <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
-      <div className="grid content-start gap-7 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-        <div>
-          <label htmlFor={`${id}-entity`} className="text-[0.9375rem] font-medium">
-            Entity type
-          </label>
-          <select id={`${id}-entity`} value={entity} onChange={(e) => setEntity(e.target.value as Entity)} className={SELECT}>
-            {COMPLIANCE_CALENDAR.entityTypes.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+    <CalculatorLayout
+      ticker={{ label: "Kinds of filing in scope", value: String(scope.length) }}
+      inputs={
+        <div className="grid gap-9">
+          <Choice label="Entity type" options={COMPLIANCE_CALENDAR.entityTypes} value={entity} onChange={setEntity} columns />
+          <Choice label="GST return frequency" options={COMPLIANCE_CALENDAR.gstFrequencies} value={gst} onChange={setGst} />
+          <div className="grid gap-9 sm:grid-cols-2">
+            <Choice label="Do you deduct TDS?" options={["Yes", "No"]} value={tds ? "Yes" : "No"} onChange={(v) => setTds(v === "Yes")} />
+            <Choice label="Employees on PF or ESI?" options={["Yes", "No"]} value={pf ? "Yes" : "No"} onChange={(v) => setPf(v === "Yes")} />
+          </div>
+          <div>
+            <label htmlFor={`${id}-state`} className="text-base font-semibold">
+              State
+            </label>
+            <p className="mt-1 text-[0.9375rem] leading-6 text-graphite">For professional tax.</p>
+            <input id={`${id}-state`} value={state} onChange={(e) => setState(e.target.value.slice(0, 40))} autoComplete="address-level1" className={FIELD} />
+          </div>
         </div>
-        <div>
-          <label htmlFor={`${id}-gst`} className="text-[0.9375rem] font-medium">
-            GST return frequency
-          </label>
-          <select id={`${id}-gst`} value={gst} onChange={(e) => setGst(e.target.value)} className={SELECT}>
-            {COMPLIANCE_CALENDAR.gstFrequencies.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </div>
-        <YesNo label="Do you deduct TDS?" value={tds} onChange={setTds} />
-        <YesNo label="Employees on PF or ESI?" value={pf} onChange={setPf} />
-        <div className="sm:col-span-2 lg:col-span-1">
-          <label htmlFor={`${id}-state`} className="text-[0.9375rem] font-medium">
-            State
-          </label>
-          <p className="mt-1 text-sm text-navy/65">For professional tax.</p>
-          <input id={`${id}-state`} value={state} onChange={(e) => setState(e.target.value.slice(0, 40))} autoComplete="address-level1" className={`${SELECT}`} />
-        </div>
-      </div>
+      }
+      result={
+        <div className="space-y-8">
+          <ResultPanel title="Your compliance year">
+            <ResultHero value={`${scope.length} kinds of filing`} sub={`In scope for a ${entity.toLowerCase()}, April to March.`} />
+            <div className="mt-8">
+              <div aria-hidden="true" className="grid grid-cols-12 gap-1 sm:ml-[40%]">
+                {FY_MONTHS.map((m) => (
+                  <span key={m} className="text-center text-[0.9375rem] font-semibold text-cream/80">
+                    {m[0]}
+                  </span>
+                ))}
+              </div>
+              <ul aria-label="Filings in scope, April to March" className="mt-2 divide-y divide-cream/10">
+                {scope.map((s) => (
+                  <li key={s} className="grid gap-2 py-3 sm:grid-cols-[40%_1fr] sm:items-center sm:gap-0">
+                    <span className="text-[0.9375rem] leading-6 text-white sm:pr-4">
+                      {s}
+                      <span className="sr-only">: dates awaiting verification</span>
+                    </span>
+                    <span aria-hidden="true" className="grid grid-cols-12 gap-1">
+                      {FY_MONTHS.map((m) => (
+                        <span key={m} className={`h-7 rounded-md ${HATCH}`} />
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 flex items-center gap-3 text-[0.9375rem] text-cream/80">
+              <span aria-hidden="true" className={`size-5 shrink-0 rounded ${HATCH}`} />
+              Date awaiting verification
+            </div>
+            <p className="mt-6 border-t border-cream/15 pt-5 text-base leading-7 text-white">
+              Due dates: <PendingMark value={COMPLIANCE_CALENDAR.dueDates} />
+            </p>
+            <p className="mt-2 text-[0.9375rem] leading-6 text-cream/75">
+              This calendar shows no dates until Finient has verified them. A wrong date does more harm than no date.
+            </p>
+          </ResultPanel>
 
-      <div className="lg:col-span-7">
-        <div className="border border-navy/12 bg-cream p-6 sm:p-8">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-navy/70">Filings in scope</p>
-          <ul className="mt-3 space-y-2 text-[1.0625rem] leading-7">
-            {scope.map((s) => (
-              <li key={s} className="flex gap-3">
-                <span aria-hidden="true" className="mt-3 h-px w-3 shrink-0 bg-gold" />
-                {s}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 border-t border-navy/12 pt-5 text-[0.9375rem] leading-7 text-navy/80">
-            Due dates: <PendingMark value={COMPLIANCE_CALENDAR.dueDates} />
-          </p>
-          <p className="mt-2 text-sm leading-6 text-navy/65">
-            This calendar shows no dates until Finient has verified them. A wrong date does more harm than no date.
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" disabled className={buttonClasses("secondary", "light", "cursor-not-allowed opacity-50")}>
+                Add to Google or Outlook (.ics)
+              </button>
+              <button type="button" disabled className={buttonClasses("secondary", "light", "cursor-not-allowed opacity-50")}>
+                Monthly reminders
+              </button>
+            </div>
+            <p className="mt-3 text-[0.9375rem] leading-6 text-graphite">The calendar file and reminders switch on once the dates are verified.</p>
+            <div className="mt-8">
+              <PrimaryCtaLink />
+            </div>
+          </div>
         </div>
-
-        <ol className="mt-8 grid grid-cols-2 gap-px border border-navy/10 bg-navy/10 sm:grid-cols-3 xl:grid-cols-4" aria-label="Months of the financial year, April to March">
-          {FY_MONTHS.map((m) => (
-            <li key={m} className="min-h-24 bg-white p-4">
-              <p className="text-sm font-medium">{m}</p>
-              <p className="mt-2 text-xs leading-5 text-navy/70">Dates awaiting verification</p>
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <button type="button" disabled className={buttonClasses("secondary", "light", "cursor-not-allowed opacity-50")}>
-            Add to Google or Outlook (.ics)
-          </button>
-          <button type="button" disabled className={buttonClasses("secondary", "light", "cursor-not-allowed opacity-50")}>
-            Monthly reminders
-          </button>
-        </div>
-        <p className="mt-3 text-sm text-navy/65">The calendar file and reminders switch on once the dates are verified.</p>
-        <div className="mt-8">
-          <PrimaryCtaLink />
-        </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
 
-function YesNo({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+function Choice<T extends string>({ label, options, value, onChange, columns = false }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; columns?: boolean }) {
   const name = useId();
   return (
     <fieldset>
-      <legend className="text-[0.9375rem] font-medium">{label}</legend>
-      <div className="mt-2 inline-flex rounded-xs border border-navy/20 p-0.5">
-        {[true, false].map((v) => (
+      <legend className="text-base font-semibold">{label}</legend>
+      <div className={`mt-2 gap-2 ${columns ? "grid sm:grid-cols-2" : "flex flex-wrap"}`}>
+        {options.map((option) => (
           <label
-            key={String(v)}
-            className={`flex min-h-11 min-w-[4.5rem] cursor-pointer items-center justify-center rounded-[2px] px-4 text-[0.9375rem] has-focus-visible:outline-2 has-focus-visible:outline-navy ${value === v ? "bg-navy text-white" : "text-navy/75 hover:bg-cream"}`}
+            key={option}
+            className={`flex min-h-12 min-w-20 cursor-pointer items-center justify-center rounded-full border px-5 text-base font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy ${value === option ? "border-navy bg-navy text-white" : "border-navy/20 text-navy/80 hover:border-navy"}`}
           >
-            <input type="radio" name={name} className="sr-only" checked={value === v} onChange={() => onChange(v)} />
-            {v ? "Yes" : "No"}
+            <input type="radio" name={name} className="sr-only" checked={value === option} onChange={() => onChange(option)} />
+            {option}
           </label>
         ))}
       </div>

@@ -68,7 +68,7 @@ export default function SampleMisPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-navy/65">Fictional company, illustrative numbers.</p>
+            <p className="mt-6 text-[0.9375rem] text-navy/65">Fictional company, illustrative numbers.</p>
           </div>
           <div className="border border-navy/10 bg-white p-6 sm:p-10 lg:col-span-7">
             <GatedDownload download="sample-mis-pack" buttonLabel="Request the sample pack" />

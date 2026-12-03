@@ -31,6 +31,7 @@ import { BarLink } from "./bar-link";
 import { DrawOnView } from "./draw-on-view";
 import { Illustration } from "./illustration";
 import { PainChecklist } from "./pain-checklist";
+import { ToolPreviewGrid } from "./tool-previews";
 
 type Band<T extends HomeBand["type"]> = Extract<HomeBand, { type: T }>;
 
@@ -319,28 +320,12 @@ export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
   );
 }
 
-/** Band 10: the six free tools, each opening its own page. */
+/** Band 10: the six free tools, each card previewing its own result. */
 export function ToolTiles({ band }: { band: Band<"tools"> }) {
   return (
     <Section labelledBy="tools-heading">
       <BandHeading id="tools-heading">{band.title}</BandHeading>
-      <ul className="mt-12 grid gap-2.5 sm:grid-cols-2 sm:gap-x-6">
-        {band.tiles.filter(isLive).map((tool) => (
-          <li key={tool.href}>
-            <SmartLink
-              href={tool.href}
-              className="group flex min-h-[4.5rem] items-center justify-between gap-5 rounded-full bg-cream px-7 text-xl font-semibold leading-tight transition-colors [font-stretch:110%] hover:bg-navy hover:text-white lg:min-h-[5.5rem] lg:text-2xl"
-              unavailableClassName="hover:bg-cream hover:text-navy"
-            >
-              {tool.label}
-              <span
-                aria-hidden="true"
-                className="capsule h-2.5 w-10 shrink-0 bg-navy transition-[transform,background-color] duration-300 group-hover:scale-x-150 group-hover:bg-gold"
-              />
-            </SmartLink>
-          </li>
-        ))}
-      </ul>
+      <ToolPreviewGrid tools={band.tiles.filter(isLive)} />
     </Section>
   );
 }

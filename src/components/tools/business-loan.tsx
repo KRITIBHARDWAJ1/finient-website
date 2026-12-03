@@ -8,26 +8,54 @@
  * Range: high at the target DSCR, low at a DSCR 0.25 stricter (TD-31).
  */
 import { businessLoan, businessLoanRange, TURNOVER_METHOD_CEILING } from "@/lib/finance/calculators";
-import { BUSINESS_LOAN_RANGE_ASSUMPTION, CALCULATOR_DEFAULTS, CALCULATOR_DISCLAIMER } from "@/content/tools";
+import { businessLoanMeaning } from "@/lib/finance/explain";
+import { BUSINESS_LOAN_EXAMPLE } from "@/lib/finance/examples";
+import { BUSINESS_LOAN_RANGE_ASSUMPTION, CALCULATOR_DEFAULTS } from "@/content/tools";
 import { formatINRShort } from "@/lib/format/inr";
 import { PendingMark } from "@/components/content/pending";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
-import { CalculatorLayout, NumberField, ResultFigure, ResultPanel, ResultPrompt, ShareOnWhatsApp, useCalculatorFields } from "./tool-ui";
+import { SplitBar } from "./result-visuals";
+import {
+  CalculatorLayout,
+  Disclaimer,
+  Meaning,
+  NumberField,
+  ResultActions,
+  ResultFigure,
+  ResultHero,
+  ResultPanel,
+  ResultPrompt,
+  ShareOnWhatsApp,
+  useCalculatorFields,
+} from "./tool-ui";
 
 const D = CALCULATOR_DEFAULTS;
+const E = BUSINESS_LOAN_EXAMPLE;
+const AMOUNT = { min: 10_00_000, max: 1000_00_00_000, log: true } as const;
 
 export function BusinessLoanCalculator() {
   const f = useCalculatorFields({
-    turnover: { initial: 10_00_00_000, rule: { positive: true }, unit: "rupees" },
-    cashProfit: { initial: 1_30_00_000, rule: { positive: true }, unit: "rupees" },
-    existingRepayments: { initial: 40_00_000, rule: {}, unit: "rupees" },
-    tenureYears: { initial: 5, rule: { min: 1, max: 30 }, unit: "years" },
+    turnover: { initial: E.turnover, rule: { positive: true }, unit: "rupees" },
+    cashProfit: { initial: E.cashProfit, rule: { positive: true }, unit: "rupees" },
+    existingRepayments: { initial: E.existingRepayments, rule: {}, unit: "rupees" },
+    tenureYears: { initial: E.tenureYears, rule: { min: 1, max: 30 }, unit: "years" },
     ratePct: { initial: D.businessLoanRate.value, rule: { max: 40 }, unit: "percent" },
     targetDscr: { initial: D.targetDscr.value, rule: { min: 1, max: 3 }, unit: "ratio" },
   });
   const input = f.valid ? f.values : null;
   const result = input ? businessLoan(input) : null;
   const range = input ? businessLoanRange(input) : null;
+  const rangeText = range && range.high > 0 ? `${formatINRShort(range.low)}–${formatINRShort(range.high)}` : null;
+  // Where the cash profit goes: repayments it can carry (existing first, then new) and the cushion the DSCR keeps back.
+  const carries = input ? input.cashProfit / input.targetDscr : 0;
+  const existing = input ? Math.min(input.existingRepayments, carries) : 0;
+  const parts = input
+    ? [
+        { label: "Existing loans", value: existing, tone: "bg-cream/45" },
+        { label: "Free for a new loan", value: carries - existing, tone: "bg-gold" },
+        { label: "DSCR cushion", value: input.cashProfit - carries, tone: "bg-cream/15" },
+      ].map((p) => ({ ...p, display: formatINRShort(p.value) }))
+    : [];
   const shareText =
     result && range
       ? `Business loan estimate: indicative range ${formatINRShort(range.low)}–${formatINRShort(range.high)}; working capital limit about ${formatINRShort(result.workingCapital)}. An estimate, not a loan offer.`
@@ -35,10 +63,11 @@ export function BusinessLoanCalculator() {
 
   return (
     <CalculatorLayout
+      ticker={rangeText ? { label: "Indicative range", value: rangeText } : null}
       inputs={
-        <div className="grid gap-7 sm:grid-cols-2">
-          <p className="text-sm leading-6 text-navy/65 sm:col-span-2">Example figures are filled in. Replace them with yours.</p>
-          <NumberField label="Annual turnover" value={f.raw.turnover} onChange={f.set("turnover")} unit="rupees" error={f.errors.turnover} />
+        <div className="grid gap-9">
+          <p className="text-[0.9375rem] leading-6 text-graphite">Example figures. Drag, tap or type your own.</p>
+          <NumberField label="Annual turnover" value={f.raw.turnover} onChange={f.set("turnover")} unit="rupees" error={f.errors.turnover} scale={AMOUNT} />
           <NumberField
             label="Cash profit"
             hint="Net profit + depreciation + interest, for the year."
@@ -46,6 +75,7 @@ export function BusinessLoanCalculator() {
             onChange={f.set("cashProfit")}
             unit="rupees"
             error={f.errors.cashProfit}
+            scale={{ min: 1_00_000, max: 200_00_00_000, log: true }}
           />
           <NumberField
             label="Existing annual loan repayments"
@@ -54,52 +84,59 @@ export function BusinessLoanCalculator() {
             onChange={f.set("existingRepayments")}
             unit="rupees"
             error={f.errors.existingRepayments}
+            scale={{ min: 1_00_000, max: 200_00_00_000, log: true, allowZero: true }}
           />
-          <NumberField label="Tenure" value={f.raw.tenureYears} onChange={f.set("tenureYears")} unit="years" error={f.errors.tenureYears} />
+          <div className="grid gap-9 sm:grid-cols-2">
+            <NumberField
+              label="Tenure"
+              value={f.raw.tenureYears}
+              onChange={f.set("tenureYears")}
+              unit="years"
+              error={f.errors.tenureYears}
+              presets={[3, 5, 7, 10].map((y) => ({ label: `${y} yrs`, value: y }))}
+            />
+            <NumberField
+              label="Target DSCR"
+              hint="How many times cash profit covers repayments."
+              value={f.raw.targetDscr}
+              onChange={f.set("targetDscr")}
+              unit="ratio"
+              error={f.errors.targetDscr}
+              presets={[1.25, 1.3, 1.5].map((x) => ({ label: `${x}×`, value: x }))}
+            />
+          </div>
           <NumberField
             label="Interest rate"
             value={f.raw.ratePct}
             onChange={f.set("ratePct")}
             unit="percent"
             error={f.errors.ratePct}
+            scale={{ min: 6, max: 24, step: 0.25 }}
             aside={
               <>
                 Default <PendingMark value={D.businessLoanRate.pending} />, editable.
               </>
             }
           />
-          <NumberField
-            label="Target DSCR"
-            hint="Debt service coverage: how many times cash profit covers repayments."
-            value={f.raw.targetDscr}
-            onChange={f.set("targetDscr")}
-            unit="ratio"
-            error={f.errors.targetDscr}
-          />
         </div>
       }
       result={
         <ResultPanel>
-          {result && range ? (
+          {input && result && range ? (
             <>
-              <p className="font-display text-[1.75rem] leading-[1.2] text-white sm:text-[2.125rem]">
-                {range.high > 0 ? `Indicative range: ${formatINRShort(range.low)}–${formatINRShort(range.high)}.` : "No room for a new term loan at these figures."}
-              </p>
-              <p className="mt-3 text-[0.9375rem] leading-7 text-cream/80">{CALCULATOR_DISCLAIMER}</p>
-              {range.high > 0 ? (
-                <p className="mt-3 text-sm leading-6 text-cream/70">{BUSINESS_LOAN_RANGE_ASSUMPTION}</p>
-              ) : null}
-              {result.annualCapacity <= 0 ? (
-                <p className="mt-4 border-l-2 border-gold pl-4 text-[0.9375rem] leading-7 text-cream/85">
-                  At this DSCR, existing repayments already use all of your cash profit, so there is no room for a new term loan.
-                </p>
-              ) : null}
-              <div className="mt-6">
-                <ResultFigure
-                  label="Amount available for a new loan each year (A)"
-                  value={formatINRShort(Math.max(0, result.annualCapacity))}
-                  note={`${formatINRShort(Math.max(0, result.monthlyCapacity))} a month`}
-                />
+              <ResultHero
+                label={rangeText ? "Indicative range: term loan" : "Term loan"}
+                value={rangeText ?? "No room yet"}
+                sub={rangeText ? `Over ${input.tenureYears} years at ${input.ratePct}%.` : "for a new term loan at these figures."}
+              />
+              <SplitBar
+                summary={`Cash profit of ${formatINRShort(input.cashProfit)}: ${parts.map((p) => `${p.label.toLowerCase()} ${p.display}`).join(", ")}.`}
+                segments={parts}
+              />
+              <Meaning>{businessLoanMeaning(input, result)}</Meaning>
+              <Disclaimer />
+              {rangeText ? <p className="mt-2 text-[0.9375rem] leading-6 text-cream/70">{BUSINESS_LOAN_RANGE_ASSUMPTION}</p> : null}
+              <div className="mt-5">
                 <ResultFigure
                   label="Working capital: indicative bank limit"
                   value={formatINRShort(result.workingCapital)}
@@ -110,11 +147,11 @@ export function BusinessLoanCalculator() {
                   }
                 />
               </div>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <ResultActions>
                 <PrimaryCtaLink surface="dark" />
                 <CtaButton cta={{ kind: "enquiry", label: "Get a free eligibility review", service: "capital-advisory" }} surface="dark" />
                 <ShareOnWhatsApp text={shareText} />
-              </div>
+              </ResultActions>
             </>
           ) : (
             <ResultPrompt />

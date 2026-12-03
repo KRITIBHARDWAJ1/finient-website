@@ -390,3 +390,31 @@ Each interaction answers a specific visitor question; none is decorative.
   - At most three on the homepage, lazy-loaded below the fold in fixed-ratio frames, so nothing shifts while they load.
 - **Replacing them.** Overwrite the file of the same name with a WebP of any size (it is cropped to its frame) and set `temporary: false`. No code change. Components use them only through `src/content/illustrations.ts` (tested).
 - **Before launch:** the client should approve them like the hero film (TD-26), or supply real photographs.
+
+## TD-35 — The free tools as flagship features — **Decided** (2026-12-03)
+
+- **What.** Each tool page leads with its result. The navy result panel opens with one large figure that updates as the visitor types, drags or taps. Under it are a visual drawn from the calculator's own numbers and a "What this means" sentence, with the disclaimer beside the result.
+  - Business loan: where the cash profit goes (existing loans, free for a new loan, the DSCR cushion).
+  - Home loan: income limit against the loan-to-value limit, with the one that applies marked.
+  - EMI: principal against interest.
+  - Working capital: the cash cycle as two timelines and the gap between them.
+  - Health Check: a gauge that fills as questions are answered, plus live points by area.
+  - Compliance Calendar: a year board of the filings in scope, every month hatched "awaiting verification". It still shows no dates (F7).
+- **Inputs.**
+  - Amount fields gain a slider: log scale, values rounded to two significant figures.
+  - Some fields gain one-tap quick picks (tenure, DSCR, FOIR, loan amount).
+  - The number field still takes any exact figure, and the amount is echoed under it in Indian form.
+  - Sliders, quick picks and answer buttons are at least 48px tall. Sliders are native range inputs, so arrow keys work.
+  - On phones, a slim bar pinned to the top of the calculator keeps the headline figure in view.
+- **Logic.**
+  - `src/lib/finance/calculators.ts` is unchanged.
+  - The "What this means" sentences (`src/lib/finance/explain.ts`) and the slider scale (`src/lib/ui/slider-scale.ts`) are pure functions with tests. They only restate inputs and results.
+  - The example figures each tool opens with live in `src/lib/finance/examples.ts`. The homepage and /tools cards preview those same results through the same calculator code, labelled as examples.
+- **One wording fix.** The home-loan result no longer prints the LTV band's ratio as "% of the value". For a ₹1 Cr property it showed ₹75 lakh as "80% of the value", which reads wrong. It now says what the loan-to-value rule allows "on this property".
+- **Text size.** The 15px floor now covers the tool pages, /tools and the sample MIS:
+  - the eyebrow label (site-wide)
+  - chart labels and legends (chart padding widened to fit)
+  - the MIS explorer's labels and tables
+- **Layout shift.**
+  - Each tool's result and ticker keep their boxes fixed while the web font swaps in, so CLS is 0 on the calculators.
+  - The shared tool-page hero still shifts slightly on a slow first load (Compliance Calendar 0.020, live before this change 0.033). The cause is the wide display heading rewrapping when Archivo replaces its fallback.

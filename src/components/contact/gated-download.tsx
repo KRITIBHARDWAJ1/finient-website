@@ -116,7 +116,7 @@ export function GatedDownload({ download, buttonLabel }: { download: DownloadKin
       <button type="submit" disabled={pending} className={buttonClasses("secondary", "light", "mt-8 disabled:opacity-60")}>
         {pending ? "Checking…" : buttonLabel}
       </button>
-      <p id={`${id}-preview`} className="mt-4 text-sm leading-6 text-navy/65">
+      <p id={`${id}-preview`} className="mt-4 text-[0.9375rem] leading-6 text-graphite">
         Preview: the download is not connected yet. Your details are checked, but no file is sent and nothing is stored.
       </p>
     </form>
