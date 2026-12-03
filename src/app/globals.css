@@ -15,6 +15,8 @@
   --color-ink: #0d1820;
   --color-gold: #b8892e;
   --color-gold-light: #c99a3f;
+  /* Gold for large text on white or stone: 3.8:1 on white (brand gold is 3.2:1). */
+  --color-gold-deep: #a67b28;
   --color-cream: #eeeae2;
   --color-ash: #cbd1d5;
   --color-graphite: #4e5a64;
