@@ -1,16 +1,23 @@
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { PENDING_IDS, isPendingId } from "../src/content/pending.ts";
 import { confirmed, isConfirmed, isIsoDate, isPending, pending } from "../src/lib/content/field.ts";
 import { parsePendingDoc } from "../src/lib/content/pending-doc.ts";
 import type { PendingId } from "../src/content/pending.ts";
 
-const docText = readFileSync(new URL("../docs/pending-data.md", import.meta.url), "utf8");
+// docs/pending-data.md is a client file kept locally and never committed, so it is
+// absent in CI and fresh clones. The sync checks run only where the file exists.
+const docUrl = new URL("../docs/pending-data.md", import.meta.url);
+const docPresent = existsSync(docUrl);
+const docText = docPresent ? readFileSync(docUrl, "utf8") : "";
 const docItems = parsePendingDoc(docText);
 const docIds = docItems.map((item) => item.id);
+const skipSync = docPresent
+  ? false
+  : "docs/pending-data.md not found (client file kept locally, not in Git); registry sync checks skipped";
 
-describe("pending registry matches docs/pending-data.md (TD-10)", () => {
+describe("pending registry matches docs/pending-data.md (TD-10)", { skip: skipSync }, () => {
   it("has no duplicate IDs on either side", () => {
     assert.equal(new Set(PENDING_IDS).size, PENDING_IDS.length, "duplicate in src/content/pending.ts");
     assert.equal(new Set(docIds).size, docIds.length, "duplicate in docs/pending-data.md");

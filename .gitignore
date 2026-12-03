@@ -43,3 +43,8 @@ next-env.d.ts
 
 # Source video masters stay in docs/ but out of Git; the site serves an identical copy from public/videos (TD-26)
 /docs/*.mp4
+
+# Client source files (kept local, never committed)
+/docs/*.docx
+/docs/*.pdf
+/docs/pending-data.md

@@ -6,6 +6,7 @@
 
 - Read the matching guide in `node_modules/next/dist/docs/` before using any Next.js API. This is Next.js 16.4. Examples: `revalidateTag(tag, profile)` takes two arguments; `<Image priority>` is deprecated in favour of `preload`; `cacheComponents` is on.
 - Source of truth for content: `docs/content-brief.pdf`. Requirements: `docs/requirements-checklist.md`. Missing client data: `docs/pending-data.md`. Plan: `docs/development-roadmap.md`. Decisions: `docs/technical-decisions.md`.
+- The client's files (`docs/*.pdf`, `docs/*.docx`, `docs/pending-data.md`) are kept locally and are not committed to Git (`.gitignore`). Get them from the project owner. Without `pending-data.md`, `tests/pending-registry.test.ts` skips its registry sync checks.
 
 ## Hard rules
 

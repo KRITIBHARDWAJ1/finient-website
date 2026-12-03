@@ -44,11 +44,14 @@ tests/               unit tests
 
 ## Project documents
 
+Files marked *local only* are client files. They are kept on disk locally and are not committed to Git (see `.gitignore`). Get them from the project owner.
+
 | File | Purpose |
 |---|---|
-| `docs/content-brief.pdf` | Client brief: copy, formulas, SEO, legal text |
+| `docs/content-brief.pdf` | Client brief: copy, formulas, SEO, legal text (*local only*) |
 | `docs/requirements-checklist.md` | Every requirement with page, phase, priority, status and acceptance test |
-| `docs/pending-data.md` | Information and decisions still needed from Finient |
+| `docs/pending-data.md` | Information and decisions still needed from Finient (*local only*) |
+| `docs/*.docx` | Client addenda and draft testimonials (*local only*) |
 | `docs/development-roadmap.md` | Task plan (T1–T14 for Phase 1) |
 | `docs/technical-decisions.md` | Architecture decisions (TD-xx) |
 | `docs/sitemap.md` | Routes and navigation |
