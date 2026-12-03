@@ -64,14 +64,15 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · GitHub �
 
 | File | Purpose | Origin |
 |---|---|---|
-| `content-brief.pdf` | Client brief, source of truth | Supplied by client |
+| `content-brief.pdf` | Client brief, source of truth | Supplied by client; kept locally, not in Git |
 | `requirements-checklist.md` | 246 client requirements + 1 project requirement (NFR-06), each with source page, phase, priority, status and acceptance test | Recovered v1.0 + NFR-06 added (v1.1) |
-| `pending-data.md` | Everything Finient still has to supply or decide | Recovered v1.0 |
+| `pending-data.md` | Everything Finient still has to supply or decide | Recovered v1.0; kept locally, not in Git |
 | `sitemap.md` | Routes, navigation, page groups and message pillars | Reconstructed |
 | `technical-decisions.md` | Architecture decisions log (TD-xx) | Reconstructed |
 | `development-roadmap.md` | Task plan T1–T14 for Phase 1, then Phases 2–3 | Reconstructed |
 | `daily-progress.md` | Session log with a shareable client update per session | Reconstructed + continued |
 | `project-overview.md` | This file | Reconstructed |
+| `*.docx` | Client addenda (additional info, FAQs) and draft testimonials | Supplied by client; kept locally, not in Git |
 
 ## Working rules
 
