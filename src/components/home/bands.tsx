@@ -55,6 +55,9 @@ function PlusMinus({ className = "" }: { className?: string }) {
   );
 }
 
+/** Two-digit ledger numbering for list rows: 01, 02, … */
+const ledgerNumber = (i: number) => String(i + 1).padStart(2, "0");
+
 const initials = (name: string) =>
   name
     .split(" ")
@@ -93,7 +96,10 @@ export function ServiceIndex({ band, services }: { band: Band<"services">; servi
             <summary
               className={`grid cursor-pointer list-none grid-cols-[1fr_3rem] items-center gap-x-6 gap-y-3 py-6 lg:py-7 [&::-webkit-details-marker]:hidden ${columns}`}
             >
-              <span className="text-[clamp(1.4375rem,2.1vw,1.875rem)] font-semibold leading-tight [font-stretch:112%]">
+              <span className="flex items-baseline gap-4 text-[clamp(1.4375rem,2.1vw,1.875rem)] font-semibold leading-tight [font-stretch:112%]">
+                <span aria-hidden="true" className="w-[2.25ch] shrink-0 text-[0.7em] font-bold tabular-nums text-graphite">
+                  {ledgerNumber(i)}
+                </span>
                 {service.card.title}
               </span>
               <span aria-hidden="true" className="row-start-2 lg:col-start-2 lg:row-start-1">
@@ -186,27 +192,33 @@ export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
   );
 }
 
-/** Band 6: "How we start". Each step's bar is a quarter longer than the last; they fill as the band scrolls into view. */
+/**
+ * Band 6: "How we start". Four steps on one ledger rule, each with a large
+ * numeral and a bar a quarter longer than the last; the bars fill as the band
+ * scrolls into view.
+ */
 export function HowWeStart({ band }: { band: Band<"howWeStart"> }) {
   return (
     <Section labelledBy="start-heading">
       <BandHeading id="start-heading">{band.title}</BandHeading>
-      <DrawOnView className="mt-14">
-        <ol className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <DrawOnView className="mt-14 lg:mt-20">
+        <ol className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:border-t-2 lg:border-navy">
           {band.steps.map((step, i) => {
             const last = i === band.steps.length - 1;
             return (
-              <li key={i}>
-                <span aria-hidden="true" className="block h-4">
+              <li key={i} className="border-t-2 border-navy pt-6 lg:border-t-0 lg:pt-8">
+                <p className="text-[clamp(4.5rem,7vw,6.5rem)] font-bold leading-[0.8] tracking-[-0.05em] [font-stretch:125%]">
+                  <span className="sr-only">{band.stepLabel} </span>
+                  {i + 1}
+                </p>
+                {/* Progress through the four steps: the track is all four steps, the bar how far this one takes you. */}
+                <span aria-hidden="true" className="mt-6 block h-3.5 rounded-full bg-ash/45">
                   <span
                     className={`draw-bar capsule h-full ${last ? "bg-gold" : "bg-navy"}`}
                     style={{ width: `${((i + 1) / band.steps.length) * 100}%`, "--draw-index": i } as CSSProperties}
                   />
                 </span>
-                <p className="mt-7 text-xl font-bold text-graphite [font-stretch:120%]">
-                  {band.stepLabel} {i + 1}
-                </p>
-                <h3 className="mt-2 text-[clamp(1.375rem,1.9vw,1.75rem)] font-semibold leading-tight [font-stretch:112%]">
+                <h3 className="mt-6 text-[clamp(1.375rem,1.9vw,1.75rem)] font-semibold leading-tight [font-stretch:112%]">
                   <CopyText copy={step.title} />
                 </h3>
                 <p className="mt-3 text-[1.0625rem] leading-relaxed text-graphite">
@@ -222,26 +234,41 @@ export function HowWeStart({ band }: { band: Band<"howWeStart"> }) {
   );
 }
 
-/** Band 7: what lands in your inbox every month, with the gated sample pack. */
+/**
+ * Band 7: what lands in your inbox every month, set as the monthly pack itself:
+ * a numbered sheet on a small stack of earlier months, with the gated sample.
+ */
 export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
   return (
     <Section tone="cream" labelledBy="inbox-heading">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
-        <BandHeading id="inbox-heading" className="max-w-[13em] lg:col-span-5">
-          {band.title}
-        </BandHeading>
-        <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-7 lg:row-span-2">
-          {band.items.map((item, i) => (
-            <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-3.5 py-3.5 text-lg leading-snug">
-              <span aria-hidden="true" className={`capsule mt-2 h-2.5 ${i === 0 ? "bg-gold" : "bg-navy"}`} />
-              <span>
-                <CopyText copy={item} />
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="lg:col-span-5 lg:self-end">
-          <CtaButton cta={band.cta} className="w-full sm:w-auto" />
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-6">
+        <div className="flex flex-col gap-10 lg:col-span-5">
+          <BandHeading id="inbox-heading" className="max-w-[11em]">
+            {band.title}
+          </BandHeading>
+          <CtaButton cta={band.cta} className="w-full sm:w-auto sm:self-start" />
+        </div>
+        <div className="relative lg:col-span-7">
+          {/* Earlier months, stacked behind this one. */}
+          <span aria-hidden="true" className="absolute inset-0 hidden translate-x-3 translate-y-3 rotate-[1.5deg] rounded-[1.75rem] bg-white/50 sm:block" />
+          <span aria-hidden="true" className="absolute inset-0 hidden translate-x-1.5 translate-y-1.5 rotate-[0.75deg] rounded-[1.75rem] bg-white/75 sm:block" />
+          <div className="relative rounded-[1.75rem] bg-white px-6 py-4 shadow-[0_30px_60px_-45px_rgba(13,24,32,0.5)] sm:px-10 sm:py-6">
+            <ol>
+              {band.items.map((item, i) => (
+                <li
+                  key={i}
+                  className="grid grid-cols-[2.75rem_1fr] items-baseline gap-4 border-b border-navy/10 py-5 text-lg leading-snug last:border-b-0 sm:grid-cols-[4rem_1fr] sm:text-xl"
+                >
+                  <span aria-hidden="true" className={`text-2xl font-bold tabular-nums [font-stretch:125%] sm:text-3xl ${i === 0 ? "text-gold-deep" : "text-navy"}`}>
+                    {ledgerNumber(i)}
+                  </span>
+                  <span>
+                    <CopyText copy={item} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </Section>
@@ -260,14 +287,17 @@ export function TestimonialSlots({ band }: { band: Band<"testimonials"> }) {
       <BandHeading id="testimonials-heading">{band.title}</BandHeading>
       <ul className="mt-12 grid gap-4 md:grid-cols-3">
         {band.slots.map((slot, i) => (
-          <li key={i} data-pending="B9" className="rounded-[1.75rem] bg-white p-7">
-            <p className="inline-block rounded-full bg-cream px-4 py-2.5 text-[0.9375rem] font-semibold">{slot.service}</p>
-            <div aria-hidden="true" className="mt-7 grid gap-3">
+          <li key={i} data-pending="B9" className="flex flex-col rounded-[1.75rem] bg-white p-7 sm:p-8">
+            <p className="self-start rounded-full bg-cream px-4 py-2.5 text-[0.9375rem] font-semibold">{slot.service}</p>
+            <span aria-hidden="true" className="mt-8 text-[5rem] font-bold leading-[0.6] text-ash [font-stretch:125%]">
+              &ldquo;
+            </span>
+            <div aria-hidden="true" className="mt-6 grid gap-3">
               <span className={line} />
               <span className={`${line} w-[86%]`} />
               <span className={`${line} w-[58%]`} />
             </div>
-            <div aria-hidden="true" className="mt-8 flex items-center gap-3">
+            <div aria-hidden="true" className="mt-auto flex items-center gap-3 pt-10">
               <span className="size-11 rounded-full bg-ash/50" />
               <span className={`${line} h-3 w-2/5`} />
             </div>
@@ -305,31 +335,37 @@ export function ToolTiles({ band }: { band: Band<"tools"> }) {
 }
 
 /**
- * Band 11: the client's five sectors. Where the Industries page has a "What we
- * watch" line for the sector it is shown word for word and the card opens that
- * row; the others show their name only and open the Industries page.
+ * Band 11: the client's five sectors as a typographic index. Where the
+ * Industries page has a "What we watch" line for the sector it is shown word
+ * for word and the row opens that sector; the others show their name only and
+ * open the Industries page.
  */
 export function IndustryChips({ band, sectors }: { band: Band<"industries">; sectors: readonly HomepageSector[] }) {
   return (
     <Section labelledBy="industries-heading" className={CONTINUES}>
       <BandHeading id="industries-heading">{band.title}</BandHeading>
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 border-b-2 border-navy">
         {sectors.map((sector) => (
-          <li key={sector.name}>
+          <li key={sector.name} className="border-t-2 border-navy">
             <SmartLink
               href={sector.slug ? `/industries#${sector.slug}` : "/industries"}
-              className="group flex h-full flex-col rounded-[1.75rem] border-2 border-navy px-7 py-6 transition-colors hover:bg-navy hover:text-white"
-              unavailableClassName="hover:bg-transparent hover:text-navy"
+              className="group grid items-center gap-x-6 gap-y-2 py-6 lg:grid-cols-[6fr_5fr_3.5rem] lg:py-7"
             >
-              <span className="text-[clamp(1.625rem,2.3vw,2.125rem)] font-semibold leading-tight tracking-[-0.02em] [font-stretch:120%]">
+              <span className="text-[clamp(2rem,4.4vw,4rem)] font-bold leading-none tracking-[-0.035em] transition-transform duration-300 [font-stretch:125%] group-hover:translate-x-2 motion-reduce:transition-none">
                 {sector.name}
               </span>
               {sector.watch ? (
-                <span className="mt-3 text-[1.0625rem] leading-snug text-graphite group-hover:text-white/80">
+                <span className="text-[1.0625rem] leading-snug text-graphite lg:text-lg">
                   <span className="sr-only">{INDUSTRIES_PAGE.columns[1]}: </span>
                   {sector.watch}
                 </span>
-              ) : null}
+              ) : (
+                <span className="max-lg:hidden" />
+              )}
+              <span
+                aria-hidden="true"
+                className="capsule hidden h-3 w-full origin-right scale-x-50 bg-navy transition-[transform,background-color] duration-300 group-hover:scale-x-100 group-hover:bg-gold lg:block"
+              />
             </SmartLink>
           </li>
         ))}
@@ -348,16 +384,16 @@ export function PartnerCards({ band, partners }: { band: Band<"people">; partner
       <BandHeading id="people-heading">{band.title}</BandHeading>
       <ul className="mt-12 grid gap-4 lg:grid-cols-2">
         {partners.map((person) => (
-          <li key={person.id} className="grid gap-6 rounded-[1.75rem] bg-white p-6 sm:grid-cols-[8.5rem_1fr] sm:p-8">
+          <li key={person.id} className="grid gap-6 rounded-[1.75rem] bg-white p-6 sm:grid-cols-[11rem_1fr] sm:gap-8 sm:p-8">
             <div
               aria-hidden="true"
               data-pending={person.photo.kind === "pending" ? person.photo.id : undefined}
-              className="flex aspect-[4/5] w-24 items-center justify-center rounded-[1.25rem] bg-navy text-4xl font-bold text-gold [font-stretch:120%] sm:w-full"
+              className="flex aspect-[4/5] w-28 items-center justify-center rounded-[1.25rem] bg-navy text-5xl font-bold text-gold [font-stretch:125%] sm:w-full sm:text-6xl"
             >
               {initials(typeof person.name === "string" ? person.name : "")}
             </div>
             <div>
-              <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] [font-stretch:120%]">
+              <h3 className="text-[clamp(1.75rem,2.4vw,2.25rem)] font-bold leading-tight tracking-[-0.025em] [font-stretch:120%]">
                 {person.credential ? `${person.credential} ` : ""}
                 <CopyText copy={person.name} />
               </h3>

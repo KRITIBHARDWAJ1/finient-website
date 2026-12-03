@@ -41,7 +41,7 @@ export function EnquiryForm({ submitLabel }: { submitLabel: string }) {
 
 function PreviewNote() {
   return (
-    <p className="mt-4 text-sm leading-6 text-navy/60">
+    <p className="mt-4 text-[0.9375rem] leading-6 text-graphite">
       Preview: your answers are checked, but this form is not connected yet, so nothing is sent or stored.
     </p>
   );
@@ -201,10 +201,10 @@ function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?
     <form key={reset} ref={formRef} onSubmit={onSubmit} noValidate className="relative">
       <input type="hidden" name="form" value="india" />
       <Honeypot />
-      <ol aria-label="Progress" className="mb-8 flex gap-6 text-sm">
+      <ol aria-label="Progress" className="mb-8 flex gap-6 text-[0.9375rem]">
         {["Your details", "What you need"].map((label, i) => (
           <li key={label} aria-current={step === i + 1 ? "step" : undefined} className={`flex items-center gap-2 ${step === i + 1 ? "text-navy" : "text-navy/70"}`}>
-            <span className={`flex size-6 items-center justify-center rounded-full border text-xs ${step === i + 1 ? "border-gold bg-gold text-navy" : "border-navy/25"}`}>
+            <span className={`flex size-7 items-center justify-center rounded-full border text-[0.9375rem] ${step === i + 1 ? "border-gold bg-gold text-navy" : "border-navy/25"}`}>
               {i + 1}
             </span>
             {label}
@@ -246,7 +246,7 @@ function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?
           <p id="needs-label" className="text-[0.9375rem] font-medium">
             What do you need?
           </p>
-          <p className="mt-1 text-sm text-navy/60">Choose all that apply.</p>
+          <p className="mt-1 text-[0.9375rem] text-graphite">Choose all that apply.</p>
           <div role="group" aria-labelledby="needs-label" aria-describedby={errors.needs ? "needs-error" : undefined} className="mt-3 flex flex-wrap gap-2">
             {NEEDS.filter((n) => n.id !== "us-tax").map((n) => (
               <label key={n.id} className="group relative cursor-pointer">
@@ -269,7 +269,7 @@ function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?
               {errors.needs}
             </p>
           ) : null}
-          <p className="mt-3 text-sm text-navy/60">
+          <p className="mt-3 text-[0.9375rem] text-graphite">
             For US tax outsourcing,{" "}
             <SmartLink href="/contact?service=us-tax-outsourcing" className="underline decoration-gold underline-offset-4">
               use the US firm form

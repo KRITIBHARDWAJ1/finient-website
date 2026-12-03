@@ -15,6 +15,7 @@ import { SERVICES } from "@/content/services/index";
 import { TEAM } from "@/content/team";
 import { Hero } from "@/components/home/hero";
 import { TrustStrip } from "@/components/home/trust-strip";
+import { MarginRule } from "@/components/home/margin-rule";
 import {
   ClosingBand,
   FaqBand,
@@ -63,12 +64,19 @@ function renderBand(band: HomeBand): ReactNode {
   }
 }
 
+/** The hero and trust strip open the page and the closing band ends it; the ledger rule runs through the bands between. */
+const OPENING = new Set<HomeBand["type"]>(["hero", "trustStrip"]);
+const CLOSING = new Set<HomeBand["type"]>(["closing"]);
+
+const bands = (filter: (band: HomeBand) => boolean) =>
+  HOME_BANDS.filter(filter).map((band) => <Fragment key={band.type}>{renderBand(band)}</Fragment>);
+
 export default function Home() {
   return (
     <>
-      {HOME_BANDS.map((band) => (
-        <Fragment key={band.type}>{renderBand(band)}</Fragment>
-      ))}
+      {bands((band) => OPENING.has(band.type))}
+      <MarginRule>{bands((band) => !OPENING.has(band.type) && !CLOSING.has(band.type))}</MarginRule>
+      {bands((band) => CLOSING.has(band.type))}
     </>
   );
 }
