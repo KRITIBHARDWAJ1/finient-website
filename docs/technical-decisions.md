@@ -378,3 +378,15 @@ Each interaction answers a specific visitor question; none is decorative.
   - Only `transform` and `opacity` are animated. Reduced motion shows the final state with no animation.
   - Outside the hero, motion appears only where it answers the visitor (ticking a checklist row, opening a row) or carries information (bars filling as they come into view, the trust-strip counters).
 - **Note on numbering.** The brief for this work named this decision TD-28; that number was already taken by the service pages (2026-12-02), so it is recorded as TD-33.
+
+## TD-34 — Temporary illustrations of people at work — **Decided** (2026-12-03), to be replaced before launch
+
+- **What.** Three photographs of people at work between the data-heavy homepage bands: two people going through printed statements at a desk ("How we start"), a colleague talking two others through a report on a laptop (monthly inbox), and someone reading figures on a tablet beside a factory floor (industries).
+- **Source.** AI-generated with Google Stitch for the client preview (several options per scene; the best kept). Originals are in `docs/illustrations-originals/` (kept out of Git); the site serves WebP copies (57–80 KB) from `public/images/illustrations/`.
+- **Rules.**
+  - Temporary: each entry in `src/content/illustrations.ts` carries `temporary: true`, and real photographs replace them before launch.
+  - They show no one from Finient and no client. No caption, and never presented as the team, partners, clients or a testimonial. No "CA" labels, certificates, readable text, logos or brand names (checked at full size).
+  - Alt text describes the scene only; a test rejects names, roles, credentials or the firm's name in it.
+  - At most three on the homepage, lazy-loaded below the fold in fixed-ratio frames, so nothing shifts while they load.
+- **Replacing them.** Overwrite the file of the same name with a WebP of any size (it is cropped to its frame) and set `temporary: false`. No code change. Components use them only through `src/content/illustrations.ts` (tested).
+- **Before launch:** the client should approve them like the hero film (TD-26), or supply real photographs.

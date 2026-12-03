@@ -29,6 +29,7 @@ import { FaqAnswer } from "@/components/ui/faq-accordion";
 import { SmartLink } from "@/components/ui/smart-link";
 import { BarLink } from "./bar-link";
 import { DrawOnView } from "./draw-on-view";
+import { Illustration } from "./illustration";
 import { PainChecklist } from "./pain-checklist";
 
 type Band<T extends HomeBand["type"]> = Extract<HomeBand, { type: T }>;
@@ -200,7 +201,12 @@ export function WhyOneFirm({ band }: { band: Band<"whyOneFirm"> }) {
 export function HowWeStart({ band }: { band: Band<"howWeStart"> }) {
   return (
     <Section labelledBy="start-heading">
-      <BandHeading id="start-heading">{band.title}</BandHeading>
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-6">
+        <BandHeading id="start-heading" className="lg:col-span-5">
+          {band.title}
+        </BandHeading>
+        <Illustration id="deskReview" sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[4/3] sm:aspect-[16/9] lg:col-span-7" />
+      </div>
       <DrawOnView className="mt-14 lg:mt-20">
         <ol className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:border-t-2 lg:border-navy">
           {band.steps.map((step, i) => {
@@ -248,7 +254,7 @@ export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
           </BandHeading>
           <CtaButton cta={band.cta} className="w-full sm:w-auto sm:self-start" />
         </div>
-        <div className="relative lg:col-span-7">
+        <div className="relative lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-start">
           {/* Earlier months, stacked behind this one. */}
           <span aria-hidden="true" className="absolute inset-0 hidden translate-x-3 translate-y-3 rotate-[1.5deg] rounded-[1.75rem] bg-white/50 sm:block" />
           <span aria-hidden="true" className="absolute inset-0 hidden translate-x-1.5 translate-y-1.5 rotate-[0.75deg] rounded-[1.75rem] bg-white/75 sm:block" />
@@ -270,6 +276,11 @@ export function MonthlyInbox({ band }: { band: Band<"monthlyInbox"> }) {
             </ol>
           </div>
         </div>
+        <Illustration
+          id="teamReport"
+          sizes="(min-width: 1024px) 38vw, 100vw"
+          className="aspect-[4/3] lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-end"
+        />
       </div>
     </Section>
   );
@@ -344,6 +355,7 @@ export function IndustryChips({ band, sectors }: { band: Band<"industries">; sec
   return (
     <Section labelledBy="industries-heading" className={CONTINUES}>
       <BandHeading id="industries-heading">{band.title}</BandHeading>
+      <Illustration id="factoryOffice" sizes="(min-width: 1280px) 1216px, 100vw" className="mt-12 aspect-[4/3] sm:aspect-[21/9]" />
       <ul className="mt-12 border-b-2 border-navy">
         {sectors.map((sector) => (
           <li key={sector.name} className="border-t-2 border-navy">
