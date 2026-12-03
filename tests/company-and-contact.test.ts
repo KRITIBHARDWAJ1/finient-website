@@ -18,7 +18,7 @@ import { ABOUT_FAQS } from "../src/content/faqs/addendum3.ts";
 import { ABOUT } from "../src/content/about.ts";
 import { isRouteLive } from "../src/lib/routes.ts";
 import { ctaHref } from "../src/lib/ui/cta.ts";
-import { mobileBarAction } from "../src/lib/ui/mobile-bar.ts";
+import { headerActions, mobileBarAction } from "../src/lib/ui/contact-actions.ts";
 
 const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -117,23 +117,28 @@ describe("company pages (T6)", () => {
   });
 });
 
-describe("phone action bar", () => {
+describe("phone and WhatsApp actions", () => {
   const pendingNumber = { kind: "pending", id: "D6" } as const;
   const number = (value: string) => ({ kind: "confirmed", value }) as const;
+  const whatsapp = number("+91 90000 00000");
+  const phone = number("+91 22 0000 0000");
 
-  it("shows WhatsApp once its number is confirmed", () => {
-    assert.deepEqual(mobileBarAction({ whatsapp: number("+91 90000 00000"), phone: pendingNumber }), {
-      channel: "whatsapp",
-      number: number("+91 90000 00000"),
-    });
+  it("header: shows each icon only once its number is confirmed, WhatsApp first", () => {
+    assert.deepEqual(headerActions({ whatsapp, phone }).map((a) => a.channel), ["whatsapp", "call"]);
+    assert.deepEqual(headerActions({ whatsapp: pendingNumber, phone }), [{ channel: "call", number: "+91 22 0000 0000" }]);
+    assert.deepEqual(headerActions({ whatsapp, phone: pendingNumber }), [{ channel: "whatsapp", number: "+91 90000 00000" }]);
+    assert.deepEqual(headerActions({ whatsapp: pendingNumber, phone: pendingNumber }), []);
   });
 
-  it("falls back to Call, then to Talk to a partner alone, never a dead button", () => {
-    assert.equal(mobileBarAction({ whatsapp: pendingNumber, phone: number("+91 22 0000 0000") })?.channel, "call");
+  it("phone bar: WhatsApp, then Call, then Talk to a partner alone, never a dead button", () => {
+    assert.equal(mobileBarAction({ whatsapp, phone })?.channel, "whatsapp");
+    assert.equal(mobileBarAction({ whatsapp: pendingNumber, phone })?.channel, "call");
     assert.equal(mobileBarAction({ whatsapp: pendingNumber, phone: pendingNumber }), null);
   });
 
-  it("blocks a launch build while the WhatsApp number is pending", () => {
+  it("renders no placeholder contact button and blocks a launch build while a number is pending", () => {
+    assert.ok(!/pending/i.test(src("src/components/site/contact-action.tsx").replace(/\/\*\*[\s\S]*?\*\//g, "")), "no pending branch");
+    assert.match(src("src/components/site/site-header.tsx"), /for \(const number of \[whatsapp, phone\]\) if \(number\.kind === "pending"\) assertNotPendingAtLaunch\(number\.id\)/);
     assert.match(src("src/components/site/mobile-action-bar.tsx"), /assertNotPendingAtLaunch\(whatsapp\.id\)/);
   });
 });

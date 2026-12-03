@@ -25,10 +25,11 @@ Branch `feat/design-c-homepage`, cut from `main` at `51eceb5` (after PR #12). No
 - **After review:**
   - Trust strip: the equal bars are removed; numbers and labels only.
   - Phone action bar: the WhatsApp number is pending (D6), so the bar shows Call when a phone number exists, otherwise only Talk to a partner at full width. A launch build fails while the WhatsApp number is pending.
+  - Mobile header: the WhatsApp and call icons appear only once each number exists, from the same helper as the bar (`src/lib/ui/contact-actions.ts`). A launch build fails while either is pending.
   - Before and after: below 640px a two-option switch shows one whole side at a time; the drag slider stays from 640px.
 
 **TESTS PERFORMED:**
-- `npm run check`: lint, typecheck, **190/190 tests** (new: the once-per-session intro script, the checklist meter threshold and the phone action bar's fallback; the film test now checks both encodes and the playback rules), copy check (136 files) and build.
+- `npm run check`: lint, typecheck, **190/190 tests** (new: the once-per-session intro script, the checklist meter threshold, and the header and phone-bar contact actions; the film test now checks both encodes and the playback rules), copy check (136 files) and build.
 - Hero sequence captured at 1440, 768 and 390px (first frame, about 0.8 s, settled) and full pages at 1440 and 390px, in `design/review/` (not in Git). No horizontal overflow.
 - Contrast on every quarter-second film frame at 1440, 768 and 390px with the text hidden: lowest 5.56:1 (H1, desktop). All AA.
 - Mobile vitals (local production build, headless Chrome, 4× CPU, 150 ms RTT, 1.6 Mbps): CLS 0; LCP about 2.0 s (the poster) in 4 of 5 runs. In 1 of 5, Chrome re-reported LCP at the video's first frame (about 3.35 s). Lighthouse itself was not run.
