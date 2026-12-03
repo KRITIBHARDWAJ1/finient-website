@@ -1,8 +1,9 @@
 /**
  * Site header (brief p.4; NAV-03, NAV-04).
  * Desktop: logo · navigation · phone number · Talk to a partner.
- * Mobile: logo · WhatsApp icon · call icon · menu. Each icon appears only once
- * its number is confirmed; a launch build fails while either is pending.
+ * Mobile: logo · WhatsApp icon · call icon · menu.
+ * The phone number and each icon appear only once confirmed; the header shows
+ * no pending markers. A launch build fails while either number is pending.
  * The logo PNG has a solid white background, so the header is exactly white (TD-12).
  */
 import Image from "next/image";
@@ -12,7 +13,6 @@ import { SITE } from "@/content/site";
 import { assertNotPendingAtLaunch } from "@/lib/launch";
 import { headerActions } from "@/lib/ui/contact-actions";
 import { Container } from "@/components/layout/container";
-import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
 import { PhoneIcon } from "@/components/ui/icons";
 import { ContactAction } from "./contact-action";
@@ -50,12 +50,7 @@ export function SiteHeader() {
               <PhoneIcon className="size-4 text-gold" />
               {phone.value}
             </a>
-          ) : (
-            <span className="inline-flex items-center gap-2 text-sm text-navy/70">
-              <PhoneIcon className="size-4 text-gold" />
-              <PendingMark value={phone} label="Phone" />
-            </span>
-          )}
+          ) : null}
           <PrimaryCtaLink className="min-h-11 px-5" />
         </div>
 

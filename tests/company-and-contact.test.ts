@@ -141,4 +141,10 @@ describe("phone and WhatsApp actions", () => {
     assert.match(src("src/components/site/site-header.tsx"), /for \(const number of \[whatsapp, phone\]\) if \(number\.kind === "pending"\) assertNotPendingAtLaunch\(number\.id\)/);
     assert.match(src("src/components/site/mobile-action-bar.tsx"), /assertNotPendingAtLaunch\(whatsapp\.id\)/);
   });
+
+  it("header: shows the desktop phone number only once confirmed, with no pending marker", () => {
+    const header = src("src/components/site/site-header.tsx");
+    assert.ok(!/PendingMark|data-pending/.test(header), "no pending marker in the header");
+    assert.match(header, /phone\.kind === "confirmed" \? \([\s\S]*?href=\{`tel:[\s\S]*?\) : null\}/);
+  });
 });
