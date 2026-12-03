@@ -86,7 +86,7 @@ export function SiteFooter() {
               if (!links.length) return null;
               return (
                 <nav key={column.title} aria-label={`Footer: ${column.title}`}>
-                  <h2 className="eyebrow font-sans text-gold before:hidden">{column.title}</h2>
+                  <h2 className="text-[0.9375rem] font-semibold uppercase tracking-[0.12em] text-gold">{column.title}</h2>
                   <ul className="mt-5 space-y-2.5 text-[0.9375rem]">
                     {links.map((link) => (
                       <li key={link.href}>
@@ -106,7 +106,7 @@ export function SiteFooter() {
         <div className="mt-14 grid empty:hidden gap-8 border-t border-cream/12 pt-10 text-[0.9375rem] sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           {phone || email || hours || mapUrl ? (
             <div className="lg:col-span-4">
-              <h2 className="text-xs uppercase tracking-[0.14em] text-cream/55">Talk to us</h2>
+              <h2 className="text-[0.9375rem] uppercase tracking-[0.12em] text-cream/70">Talk to us</h2>
               <ul className="mt-2 space-y-1 leading-6 text-cream/90">
                 {phone ? (
                   <li>
@@ -135,7 +135,7 @@ export function SiteFooter() {
           ) : null}
           {socialLinks.length ? (
             <div className="lg:col-span-4">
-              <h2 className="text-xs uppercase tracking-[0.14em] text-cream/55">Follow</h2>
+              <h2 className="text-[0.9375rem] uppercase tracking-[0.12em] text-cream/70">Follow</h2>
               <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
                 {socialLinks.map((s) => (
                   <li key={s.url}>
@@ -150,7 +150,7 @@ export function SiteFooter() {
         </div>
 
         {/* Legal block (LEG-01/02). The legal-review requirement (D8) is tracked internally, not shown on the site. */}
-        <div className="mt-10 grid gap-6 border-t border-cream/12 pb-28 pt-8 text-[0.8125rem] leading-6 text-cream/60 lg:grid-cols-12 lg:gap-10 xl:pb-12">
+        <div className="mt-10 grid gap-6 border-t border-cream/12 pb-28 pt-8 text-[0.9375rem] leading-6 text-cream/70 lg:grid-cols-12 lg:gap-10 xl:pb-12">
           <div className="lg:col-span-9">
             <p className="font-medium text-cream/85">{identity}</p>
             {FOOTER_LEGAL.paragraphs.map((text) => (

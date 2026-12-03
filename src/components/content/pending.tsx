@@ -17,7 +17,7 @@ export function PendingMark({ value, label }: { value: PendingValue; label?: str
     <span
       data-pending={value.id}
       title={`Pending client input: ${value.id} (docs/pending-data.md)`}
-      className="inline-flex items-center rounded border border-dashed border-gold bg-gold/10 px-1.5 py-px text-[0.85em] leading-snug"
+      className="inline-flex items-center rounded border border-dashed border-gold bg-gold/10 px-1.5 py-px text-[max(0.85em,0.9375rem)] leading-snug"
     >
       {text}
       <span className="sr-only"> (pending client input {value.id})</span>

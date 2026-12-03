@@ -79,7 +79,7 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
 
   return (
     <div>
-      <div className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
+      <div className="grid gap-3 text-[0.9375rem] leading-6 sm:grid-cols-2">
         <p>
           <span className="font-semibold">Before.</span> What most owners get: a Tally P&amp;L and trial balance export.
         </p>
@@ -94,7 +94,7 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
           {VIEWS.map((option) => (
             <label
               key={option.id}
-              className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold text-navy transition-colors has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
+              className="cursor-pointer rounded-full px-4 py-2.5 text-[0.9375rem] font-semibold text-navy transition-colors has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
             >
               <input
                 type="radio"
@@ -150,7 +150,7 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
           </svg>
         </span>
       </div>
-      <p className="mt-3 text-xs leading-5 text-navy/70">
+      <p className="mt-3 text-[0.9375rem] leading-6 text-navy/70">
         Fictional company, illustrative numbers. Both sides show {ind.label.toLowerCase()} data for {period}.{" "}
         <span className="hidden sm:inline">Drag the handle, or use the arrow keys.</span>
       </p>
@@ -165,7 +165,7 @@ function BeforePanel({ t, period }: { t: T; period: string }) {
   const rightTotal = t.credit.reduce((s, l) => s + l.amount, 0);
   const indirectTotal = t.indirect.reduce((s, l) => s + l.amount, 0) + t.profit;
   return (
-    <div className="h-full min-h-full bg-[#fbfbf8] p-4 font-mono text-[0.6875rem] leading-[1.55] text-[#1d1d1d] sm:p-6 sm:text-xs">
+    <div className="h-full min-h-full bg-[#fbfbf8] p-4 font-mono text-[0.9375rem] leading-[1.55] text-[#1d1d1d] sm:p-6">
       <p className="text-center font-semibold">Profit &amp; Loss A/c</p>
       <p className="text-center text-[#555]">{period}</p>
       <p className="text-center text-[#555]">Fictional company · illustrative numbers</p>
@@ -205,8 +205,8 @@ function BeforePanel({ t, period }: { t: T; period: string }) {
 function Row({ l, bold = false, rule = false }: { l: Ledger; bold?: boolean; rule?: boolean }) {
   return (
     <p className={`flex justify-between gap-2 py-0.5 ${bold ? "font-semibold" : ""} ${rule ? "border-t border-[#999]" : ""}`}>
-      <span className="truncate">{l.name}</span>
-      <span className="tabular-nums">{formatIndianAmount(l.amount)}</span>
+      <span className="min-w-0">{l.name}</span>
+      <span className="shrink-0 tabular-nums">{formatIndianAmount(l.amount)}</span>
     </p>
   );
 }
@@ -224,20 +224,20 @@ function AfterPanel({ t, notesText, period }: { t: T; notesText: readonly string
   return (
     <div className="p-4 text-navy sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-gold pb-2">
-        <p className="font-display text-lg leading-tight sm:text-xl">One-page MIS · {period}</p>
-        <p className="text-[0.6875rem] uppercase tracking-[0.14em] text-navy/70">Fictional company</p>
+        <p className="font-display text-xl leading-tight sm:text-2xl">One-page MIS · {period}</p>
+        <p className="text-[0.9375rem] uppercase tracking-[0.1em] text-navy/70">Fictional company</p>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
         {tiles.map((tile) => (
           <div key={tile.label} className="border-b border-navy/10 py-2">
-            <dt className="text-[0.6875rem] text-navy/65">{tile.label}</dt>
-            <dd className="text-base font-medium tabular-nums sm:text-lg">{tile.value}</dd>
-            <dd className="text-[0.6875rem] text-navy/70">{tile.note}</dd>
+            <dt className="text-[0.9375rem] text-graphite">{tile.label}</dt>
+            <dd className="text-xl font-medium tabular-nums sm:text-2xl">{tile.value}</dd>
+            <dd className="text-[0.9375rem] text-graphite">{tile.note}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-navy/70">What to do this month</p>
-      <ol className="mt-1 space-y-1.5 text-xs leading-5 sm:text-[0.8125rem]">
+      <p className="mt-4 text-[0.9375rem] font-semibold uppercase tracking-[0.1em] text-navy/70">What to do this month</p>
+      <ol className="mt-2 space-y-2 text-[0.9375rem] leading-6">
         {notesText.map((text, i) => (
           <li key={i} className="flex gap-2">
             <span className="font-semibold text-navy/70">{i + 1}</span>
