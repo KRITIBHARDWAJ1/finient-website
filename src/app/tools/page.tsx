@@ -1,7 +1,7 @@
 /**
  * Free tools (/tools, TOOL-01; brief p.25–28). The sample MIS first, as the
  * featured piece (p.29: "Tools menu, first item"), then the six tools, each
- * with what it does and an "Open tool" action.
+ * previewing its own result.
  */
 import type { Metadata } from "next";
 import { HOME_BANDS } from "@/content/home";
@@ -9,9 +9,8 @@ import { SAMPLE_MIS_LINK, TOOLS } from "@/content/tools";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { ButtonLink } from "@/components/ui/button";
-import { SmartLink } from "@/components/ui/smart-link";
-import { ArrowRightIcon } from "@/components/ui/icons";
 import { SampleMisCard } from "@/components/home/sample-mis-card";
+import { ToolPreviewGrid } from "@/components/home/tool-previews";
 import { IndiaClosing } from "@/components/service/service-parts";
 
 export const metadata: Metadata = {
@@ -44,7 +43,7 @@ export default function ToolsPage() {
                 Open the sample MIS
               </ButtonLink>
             </div>
-            <p className="mt-6 max-w-xl text-sm leading-6 text-cream/65">{SAMPLE_MIS_LINK.summary}</p>
+            <p className="mt-6 max-w-xl text-[0.9375rem] leading-6 text-cream/70">{SAMPLE_MIS_LINK.summary}</p>
           </div>
           <div className="hero-rise hero-rise-late xl:col-span-5 xl:col-start-8">
             <SampleMisCard card={card} />
@@ -56,26 +55,8 @@ export default function ToolsPage() {
         <h2 id="six-tools-heading" className="text-[2.125rem] sm:text-5xl">
           Six free tools
         </h2>
-        <ol className="mt-12 grid gap-px border-y border-navy/12 bg-navy/12 md:grid-cols-2 xl:grid-cols-3">
-          {TOOLS.map((tool, i) => (
-            <li key={tool.href} className="bg-white">
-              <SmartLink href={tool.href} className="group flex h-full flex-col justify-between gap-8 py-8 transition-colors hover:bg-cream md:px-8">
-                <span>
-                  <span aria-hidden="true" className="numeral text-sm text-navy/70">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="mt-4 block font-display text-[1.75rem] leading-tight tracking-[-0.015em]">{tool.label}</span>
-                  <span className="mt-3 block text-[0.9375rem] leading-7 text-navy/75">{tool.summary}</span>
-                </span>
-                <span className="inline-flex items-center gap-2 text-[0.9375rem] font-medium">
-                  Open tool
-                  <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              </SmartLink>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-8 max-w-3xl text-sm leading-6 text-navy/65">
+        <ToolPreviewGrid tools={TOOLS} />
+        <p className="mt-8 max-w-3xl text-[0.9375rem] leading-6 text-graphite">
           Calculator results are estimates, not offers of credit. Lenders decide on their own assessment.
         </p>
       </Section>
