@@ -270,6 +270,55 @@
   transform: scaleX(0);
 }
 
+/*
+ * Calculator sliders: a 48px touch row around a 6px track, the filled part in
+ * navy up to the thumb (--fill is set by the component).
+ */
+.range-input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-navy) var(--fill, 0%), var(--color-ash) var(--fill, 0%));
+}
+
+.range-input::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-navy) var(--fill, 0%), var(--color-ash) var(--fill, 0%));
+}
+
+.range-input::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -11px;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-navy);
+  border-radius: 999px;
+  background: var(--color-gold);
+  transition: transform 0.15s ease;
+}
+
+.range-input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--color-navy);
+  border-radius: 999px;
+  background: var(--color-gold);
+}
+
+.range-input:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
 /* Disclosure rows (services, FAQ): the opened panel fades in; nothing animates height. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes disclosure-in {

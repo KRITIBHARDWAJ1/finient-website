@@ -6,17 +6,32 @@
  * table, all updating as the visitor types. A 0% rate is handled (EMI = P/n).
  */
 import { amortisation, emi } from "@/lib/finance/calculators";
-import { CALCULATOR_DISCLAIMER } from "@/content/tools";
+import { emiMeaning } from "@/lib/finance/explain";
+import { EMI_EXAMPLE } from "@/lib/finance/examples";
 import { formatINR, formatINRShort } from "@/lib/format/inr";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
 import { CHART_GOLD, ChartFigure, NAVY, StackedColumns } from "@/components/charts/chart-kit";
-import { CalculatorLayout, NumberField, ResultFigure, ResultPanel, ResultPrompt, ShareOnWhatsApp, useCalculatorFields } from "./tool-ui";
+import { SplitBar } from "./result-visuals";
+import {
+  CalculatorLayout,
+  Disclaimer,
+  Meaning,
+  NumberField,
+  ResultActions,
+  ResultHero,
+  ResultPanel,
+  ResultPrompt,
+  ShareOnWhatsApp,
+  useCalculatorFields,
+} from "./tool-ui";
+
+const LOAN_PRESETS = [10_00_000, 25_00_000, 1_00_00_000, 5_00_00_000].map((value) => ({ label: formatINRShort(value), value }));
 
 export function EmiCalculator() {
   const f = useCalculatorFields({
-    principal: { initial: 25_00_000, rule: { positive: true, max: 1_000_00_00_000 }, unit: "rupees" },
-    ratePct: { initial: 9, rule: { max: 40 }, unit: "percent" },
-    tenureYears: { initial: 10, rule: { min: 1, max: 40, integer: true }, unit: "years" },
+    principal: { initial: EMI_EXAMPLE.principal, rule: { positive: true, max: 1_000_00_00_000 }, unit: "rupees" },
+    ratePct: { initial: EMI_EXAMPLE.ratePct, rule: { max: 40 }, unit: "percent" },
+    tenureYears: { initial: EMI_EXAMPLE.tenureYears, rule: { min: 1, max: 40, integer: true }, unit: "years" },
   });
   const months = Math.round(f.values.tenureYears * 12);
   const instalment = f.valid ? emi(f.values.principal, f.values.ratePct, months) : null;
@@ -31,32 +46,57 @@ export function EmiCalculator() {
   return (
     <>
       <CalculatorLayout
+        ticker={instalment !== null ? { label: "Monthly EMI", value: formatINR(instalment) } : null}
         inputs={
-          <div className="grid gap-7 sm:grid-cols-2">
-            <p className="text-sm leading-6 text-navy/65 sm:col-span-2">Example figures are filled in. Replace them with yours.</p>
-            <NumberField label="Loan amount" value={f.raw.principal} onChange={f.set("principal")} unit="rupees" error={f.errors.principal} />
-            <NumberField label="Interest rate (a year)" value={f.raw.ratePct} onChange={f.set("ratePct")} unit="percent" error={f.errors.ratePct} />
-            <NumberField label="Tenure" value={f.raw.tenureYears} onChange={f.set("tenureYears")} unit="years" error={f.errors.tenureYears} />
+          <div className="grid gap-9">
+            <p className="text-[0.9375rem] leading-6 text-graphite">Example figures. Drag, tap or type your own.</p>
+            <NumberField
+              label="Loan amount"
+              value={f.raw.principal}
+              onChange={f.set("principal")}
+              unit="rupees"
+              error={f.errors.principal}
+              scale={{ min: 1_00_000, max: 500_00_00_000, log: true }}
+              presets={LOAN_PRESETS}
+            />
+            <NumberField
+              label="Interest rate (a year)"
+              value={f.raw.ratePct}
+              onChange={f.set("ratePct")}
+              unit="percent"
+              error={f.errors.ratePct}
+              scale={{ min: 5, max: 20, step: 0.25 }}
+            />
+            <NumberField
+              label="Tenure"
+              value={f.raw.tenureYears}
+              onChange={f.set("tenureYears")}
+              unit="years"
+              error={f.errors.tenureYears}
+              scale={{ min: 1, max: 30, step: 1 }}
+              presets={[5, 10, 15, 20].map((y) => ({ label: `${y} yrs`, value: y }))}
+            />
           </div>
         }
         result={
           <ResultPanel>
             {instalment !== null ? (
               <>
-                <p className="text-sm text-cream/70">Monthly EMI</p>
-                <p className="mt-1 font-display text-[2.5rem] leading-none tabular-nums text-white sm:text-[3rem]">{formatINR(instalment)}</p>
-                <div className="mt-6 grid grid-cols-2 gap-x-6">
-                  <ResultFigure label="Principal" value={formatINRShort(f.values.principal)} />
-                  <ResultFigure label="Total interest" value={formatINRShort(totalInterest)} />
-                  <ResultFigure label="Total repayment" value={formatINRShort(total)} note={`${months} instalments`} />
-                  <ResultFigure label="Interest share" value={`${((totalInterest / total) * 100).toFixed(1)}%`} note="of everything you repay" />
-                </div>
-                <p className="mt-4 text-[0.9375rem] leading-7 text-cream/80">{CALCULATOR_DISCLAIMER}</p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <ResultHero label="Monthly EMI" value={formatINR(instalment)} sub={`${months} instalments; ${formatINRShort(total)} repaid in all.`} />
+                <SplitBar
+                  summary={`Of ${formatINRShort(total)} repaid, ${formatINRShort(f.values.principal)} is principal and ${formatINRShort(totalInterest)} is interest (${((totalInterest / total) * 100).toFixed(1)}%).`}
+                  segments={[
+                    { label: "Principal", value: f.values.principal, display: formatINRShort(f.values.principal), tone: "bg-cream/70" },
+                    { label: "Interest", value: totalInterest, display: `${formatINRShort(totalInterest)} (${((totalInterest / total) * 100).toFixed(1)}%)`, tone: "bg-gold" },
+                  ]}
+                />
+                <Meaning>{emiMeaning(f.values.principal, instalment, months)}</Meaning>
+                <Disclaimer />
+                <ResultActions>
                   <PrimaryCtaLink surface="dark" />
                   <CtaButton cta={{ kind: "enquiry", label: "Get a free eligibility review", service: "capital-advisory" }} surface="dark" />
                   <ShareOnWhatsApp text={shareText} />
-                </div>
+                </ResultActions>
               </>
             ) : (
               <ResultPrompt />
@@ -85,9 +125,9 @@ export function EmiCalculator() {
             />
           </ChartFigure>
           <div className="min-w-0">
-            <h2 className="font-sans text-[0.9375rem] font-semibold leading-normal tracking-normal">Year-wise amortisation</h2>
+            <h2 className="font-sans text-base font-semibold leading-normal tracking-normal [font-stretch:100%]">Year-wise amortisation</h2>
             <div className="mt-4 max-h-[26rem] overflow-auto border-y border-navy/12" tabIndex={0} role="region" aria-label="Year-wise amortisation table">
-              <table className="w-full min-w-[32rem] text-right text-sm tabular-nums">
+              <table className="w-full min-w-[32rem] text-right text-[0.9375rem] tabular-nums">
                 <thead className="sticky top-0 bg-white">
                   <tr className="border-b border-navy/15 text-navy/65">
                     <th scope="col" className="py-2 pr-3 text-left font-medium">Year</th>

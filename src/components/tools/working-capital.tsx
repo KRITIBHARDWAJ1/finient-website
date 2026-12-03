@@ -8,23 +8,39 @@
  * at the CC rate. The hook: "Cutting 10 debtor days frees ₹X."
  */
 import { workingCapitalCycle } from "@/lib/finance/calculators";
+import { workingCapitalMeaning } from "@/lib/finance/explain";
+import { WORKING_CAPITAL_EXAMPLE } from "@/lib/finance/examples";
 import { CALCULATOR_DEFAULTS } from "@/content/tools";
 import { formatINRShort } from "@/lib/format/inr";
 import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
-import { CHART_GOLD, NAVY, SLATE, Legend } from "@/components/charts/chart-kit";
-import { CalculatorLayout, NumberField, ResultFigure, ResultPanel, ResultPrompt, ShareOnWhatsApp, useCalculatorFields } from "./tool-ui";
+import { CycleTimeline } from "./result-visuals";
+import {
+  CalculatorLayout,
+  Disclaimer,
+  Meaning,
+  NumberField,
+  ResultActions,
+  ResultHero,
+  ResultPanel,
+  ResultPrompt,
+  ShareOnWhatsApp,
+  useCalculatorFields,
+} from "./tool-ui";
 
 const D = CALCULATOR_DEFAULTS;
+const E = WORKING_CAPITAL_EXAMPLE;
 const days = (n: number) => `${Math.round(n)} days`;
+const FLOW = { min: 10_00_000, max: 2000_00_00_000, log: true } as const;
+const BALANCE = { ...FLOW, allowZero: true } as const;
 
 export function WorkingCapitalCalculator() {
   const f = useCalculatorFields({
-    revenue: { initial: 36_50_00_000, rule: { positive: true }, unit: "rupees" },
-    cogs: { initial: 25_00_00_000, rule: { positive: true }, unit: "rupees" },
-    debtors: { initial: 6_00_00_000, rule: {}, unit: "rupees" },
-    inventory: { initial: 4_00_00_000, rule: {}, unit: "rupees" },
-    creditors: { initial: 3_00_00_000, rule: {}, unit: "rupees" },
+    revenue: { initial: E.revenue, rule: { positive: true }, unit: "rupees" },
+    cogs: { initial: E.cogs, rule: { positive: true }, unit: "rupees" },
+    debtors: { initial: E.debtors, rule: {}, unit: "rupees" },
+    inventory: { initial: E.inventory, rule: {}, unit: "rupees" },
+    creditors: { initial: E.creditors, rule: {}, unit: "rupees" },
     ccRatePct: { initial: D.ccRate.value, rule: { max: 40 }, unit: "percent" },
   });
   const result = f.valid ? workingCapitalCycle(f.values) : null;
@@ -32,22 +48,25 @@ export function WorkingCapitalCalculator() {
   const hook = ok ? `Cutting 10 debtor days frees ${formatINRShort(ok.cashReleasedBy10Days)}.` : "";
 
   return (
-    <>
-      <CalculatorLayout
-        inputs={
-          <div className="grid gap-7 sm:grid-cols-2">
-            <p className="text-sm leading-6 text-navy/65 sm:col-span-2">Example figures are filled in. Replace them with yours (annual figures; balances at year-end).</p>
-            <NumberField label="Annual revenue" value={f.raw.revenue} onChange={f.set("revenue")} unit="rupees" error={f.errors.revenue} />
-            <NumberField label="Cost of goods sold" value={f.raw.cogs} onChange={f.set("cogs")} unit="rupees" error={f.errors.cogs} />
-            <NumberField label="Debtors" hint="What customers owe you." value={f.raw.debtors} onChange={f.set("debtors")} unit="rupees" error={f.errors.debtors} />
-            <NumberField label="Inventory" value={f.raw.inventory} onChange={f.set("inventory")} unit="rupees" error={f.errors.inventory} />
-            <NumberField label="Creditors" hint="What you owe suppliers." value={f.raw.creditors} onChange={f.set("creditors")} unit="rupees" error={f.errors.creditors} />
+    <CalculatorLayout
+      ticker={ok ? { label: "10 fewer debtor days frees", value: formatINRShort(ok.cashReleasedBy10Days) } : null}
+      inputs={
+        <div className="grid gap-9">
+          <p className="text-[0.9375rem] leading-6 text-graphite">Example figures. Use yearly totals and year-end balances.</p>
+          <div className="grid gap-9 sm:grid-cols-2">
+            <NumberField label="Annual revenue" value={f.raw.revenue} onChange={f.set("revenue")} unit="rupees" error={f.errors.revenue} scale={FLOW} />
+            <NumberField label="Cost of goods sold" value={f.raw.cogs} onChange={f.set("cogs")} unit="rupees" error={f.errors.cogs} scale={FLOW} />
+            <NumberField label="Debtors" hint="What customers owe you." value={f.raw.debtors} onChange={f.set("debtors")} unit="rupees" error={f.errors.debtors} scale={BALANCE} />
+            <NumberField label="Inventory" hint="Stock at year-end." value={f.raw.inventory} onChange={f.set("inventory")} unit="rupees" error={f.errors.inventory} scale={BALANCE} />
+            <NumberField label="Creditors" hint="What you owe suppliers." value={f.raw.creditors} onChange={f.set("creditors")} unit="rupees" error={f.errors.creditors} scale={BALANCE} />
             <NumberField
               label="CC interest rate"
+              hint="Rate on your cash credit limit."
               value={f.raw.ccRatePct}
               onChange={f.set("ccRatePct")}
               unit="percent"
               error={f.errors.ccRatePct}
+              scale={{ min: 6, max: 20, step: 0.25 }}
               aside={
                 <>
                   Default <PendingMark value={D.ccRate.pending} />, editable.
@@ -55,87 +74,37 @@ export function WorkingCapitalCalculator() {
               }
             />
           </div>
-        }
-        result={
-          <ResultPanel>
-            {ok ? (
-              <>
-                <p className="font-display text-[1.75rem] leading-[1.2] text-white sm:text-[2.125rem]">{hook}</p>
-                <p className="mt-2 text-[0.9375rem] leading-7 text-cream/80">
-                  That saves about {formatINRShort(ok.interestSavedPerYear)} a year in interest at {f.values.ccRatePct}% on your CC.
-                </p>
-                <div className="mt-6">
-                  <ResultFigure
-                    label="Cash cycle"
-                    value={days(ok.cashCycle)}
-                    note={
-                      ok.cashCycle < 0
-                        ? "Suppliers fund your cycle: you collect before you pay."
-                        : `${days(ok.debtorDays)} to collect + ${days(ok.inventoryDays)} in stock − ${days(ok.creditorDays)} of supplier credit`
-                    }
-                  />
-                </div>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <PrimaryCtaLink surface="dark" />
-                  <ShareOnWhatsApp text={`${hook} Cash cycle: ${days(ok.cashCycle)}.`} />
-                </div>
-              </>
-            ) : result && "error" in result ? (
-              <ResultPrompt>{result.error}</ResultPrompt>
-            ) : (
-              <ResultPrompt />
-            )}
-          </ResultPanel>
-        }
-      />
-      {ok ? <CycleBreakdown debtor={ok.debtorDays} inventory={ok.inventoryDays} creditor={ok.creditorDays} cycle={ok.cashCycle} /> : null}
-    </>
-  );
-}
-
-/**
- * The cycle as two timelines on one day scale: money out (stock, then
- * debtors) against supplier credit; the gap is the cash cycle.
- */
-function CycleBreakdown({ debtor, inventory, creditor, cycle }: { debtor: number; inventory: number; creditor: number; cycle: number }) {
-  const span = Math.max(inventory + debtor, creditor, 1);
-  const pct = (d: number) => `${(d / span) * 100}%`;
-  return (
-    <figure className="mt-16">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <figcaption className="text-[0.9375rem] font-semibold">Your cycle, in days</figcaption>
-        <Legend
-          items={[
-            { label: "Inventory days", color: NAVY },
-            { label: "Debtor days", color: CHART_GOLD },
-            { label: "Creditor days", color: SLATE },
-          ]}
-        />
-      </div>
-      <div className="mt-6 space-y-5" role="img" aria-label={`Inventory ${Math.round(inventory)} days plus debtors ${Math.round(debtor)} days, less creditors ${Math.round(creditor)} days, gives a cash cycle of ${Math.round(cycle)} days.`}>
-        <div>
-          <p className="text-sm text-navy/70">Cash tied up: stock, then customers</p>
-          <div className="mt-2 flex h-6 gap-0.5">
-            <div className="rounded-l-[3px] bg-navy" style={{ width: pct(inventory) }} />
-            <div className="rounded-r-[4px] bg-[#a67b28]" style={{ width: pct(debtor) }} />
-          </div>
-          <div className="mt-1 flex text-xs tabular-nums text-navy/70">
-            <span style={{ width: pct(inventory) }}>{days(inventory)}</span>
-            <span>{days(debtor)}</span>
-          </div>
         </div>
-        <div>
-          <p className="text-sm text-navy/70">Supplier credit</p>
-          <div className="mt-2 flex h-6">
-            <div className="rounded-r-[4px] bg-[#7a8794]" style={{ width: pct(creditor) }} />
-          </div>
-          <p className="mt-1 text-xs tabular-nums text-navy/70">{days(creditor)}</p>
-        </div>
-        <p className="border-t border-navy/12 pt-4 text-[1.0625rem]">
-          Cash cycle: <span className="font-semibold tabular-nums">{days(cycle)}</span>
-          <span className="text-navy/70"> = {days(inventory)} + {days(debtor)} − {days(creditor)}</span>
-        </p>
-      </div>
-    </figure>
+      }
+      result={
+        <ResultPanel>
+          {ok ? (
+            <>
+              <ResultHero
+                label="Cutting 10 debtor days frees"
+                value={formatINRShort(ok.cashReleasedBy10Days)}
+                sub={`About ${formatINRShort(ok.interestSavedPerYear)} a year less interest at ${f.values.ccRatePct}% on your CC.`}
+              />
+              <CycleTimeline
+                inventory={ok.inventoryDays}
+                debtor={ok.debtorDays}
+                creditor={ok.creditorDays}
+                summary={`Inventory ${Math.round(ok.inventoryDays)} days plus debtors ${Math.round(ok.debtorDays)} days, less creditors ${Math.round(ok.creditorDays)} days, gives a cash cycle of ${Math.round(ok.cashCycle)} days.`}
+              />
+              <Meaning>{workingCapitalMeaning(ok)}</Meaning>
+              <Disclaimer>This is an estimate from year-end balances. Lenders decide on their own assessment.</Disclaimer>
+              <ResultActions>
+                <PrimaryCtaLink surface="dark" />
+                <ShareOnWhatsApp text={`${hook} Cash cycle: ${days(ok.cashCycle)}.`} />
+              </ResultActions>
+            </>
+          ) : result && "error" in result ? (
+            <ResultPrompt>{result.error}</ResultPrompt>
+          ) : (
+            <ResultPrompt />
+          )}
+        </ResultPanel>
+      }
+    />
   );
 }

@@ -9,11 +9,12 @@
  */
 import { useId, useState } from "react";
 import { HEALTH_POINTS, healthBand, healthScore, type HealthAnswer } from "@/lib/finance/calculators";
+import { healthMeaning } from "@/lib/finance/explain";
 import { HEALTH_AREAS } from "@/content/tools";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
-import { HorizontalBars } from "@/components/charts/chart-kit";
 import { GatedDownload } from "@/components/contact/gated-download";
-import { ResultPanel, ShareOnWhatsApp } from "./tool-ui";
+import { AreaBars, ScoreGauge } from "./result-visuals";
+import { CalculatorLayout, Meaning, ResultActions, ResultPanel, ShareOnWhatsApp } from "./tool-ui";
 
 const ANSWERS: readonly { id: HealthAnswer; label: string }[] = [
   { id: "yes", label: "Yes" },
@@ -21,6 +22,11 @@ const ANSWERS: readonly { id: HealthAnswer; label: string }[] = [
   { id: "no", label: "No" },
 ];
 const QUESTIONS = HEALTH_AREAS.flatMap((a) => a.questions.map((q) => ({ area: a.area, q })));
+const BANDS = [
+  { range: "0–49", label: "At risk" },
+  { range: "50–74", label: "Needs work" },
+  { range: "75–100", label: "In control" },
+] as const;
 
 export function HealthCheck() {
   const [answers, setAnswers] = useState<(HealthAnswer | null)[]>(() => QUESTIONS.map(() => null));
@@ -41,101 +47,116 @@ export function HealthCheck() {
     : [];
 
   return (
-    <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
-      <div className="space-y-12 lg:col-span-7">
-        {HEALTH_AREAS.map((area, ai) => (
-          <fieldset key={area.area}>
-            <legend className="font-display text-[1.75rem] leading-tight">
-              <span className="numeral mr-3 text-base text-navy/70">{String(ai + 1).padStart(2, "0")}</span>
-              {area.area}
-            </legend>
-            <div className="mt-4 divide-y divide-navy/10 border-y border-navy/12">
-              {area.questions.map((question, qi) => {
-                const index = ai * 3 + qi;
-                return (
-                  <div key={question} role="radiogroup" aria-labelledby={`${base}-q${index}`} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p id={`${base}-q${index}`} className="text-[1.0625rem] leading-7 sm:max-w-md">
-                      {question}
-                    </p>
-                    <div className="inline-flex shrink-0 self-start rounded-xs border border-navy/20 p-0.5 sm:self-auto">
-                      {ANSWERS.map((ans) => (
-                        <label
-                          key={ans.id}
-                          className={`flex min-h-11 min-w-[4.5rem] cursor-pointer items-center justify-center rounded-[2px] px-3 text-[0.9375rem] has-focus-visible:outline-2 has-focus-visible:outline-navy ${answers[index] === ans.id ? "bg-navy text-white" : "text-navy/75 hover:bg-cream"}`}
-                        >
-                          <input
-                            type="radio"
-                            className="sr-only"
-                            name={`${base}-q${index}`}
-                            value={ans.id}
-                            checked={answers[index] === ans.id}
-                            onChange={() => setAnswers((prev) => prev.map((p, i) => (i === index ? ans.id : p)))}
-                          />
-                          {ans.label}
-                        </label>
-                      ))}
+    <CalculatorLayout
+      ticker={score !== null && band ? { label: band, value: `${score} / 100` } : { label: "Answered", value: `${answered.length} of ${QUESTIONS.length}` }}
+      inputs={
+        <div className="space-y-12">
+          {HEALTH_AREAS.map((area, ai) => (
+            <fieldset key={area.area}>
+              <legend className="flex items-baseline gap-3 text-[1.75rem] font-bold leading-tight tracking-[-0.02em] [font-stretch:112%]">
+                <span className="numeral text-lg text-graphite">{String(ai + 1).padStart(2, "0")}</span>
+                {area.area}
+              </legend>
+              <div className="mt-4 divide-y divide-navy/10 border-y border-navy/12">
+                {area.questions.map((question, qi) => {
+                  const index = ai * 3 + qi;
+                  return (
+                    <div key={question} role="radiogroup" aria-labelledby={`${base}-q${index}`} className="flex flex-col gap-3 py-5 xl:flex-row xl:items-center xl:justify-between">
+                      <p id={`${base}-q${index}`} className="text-[1.0625rem] leading-7 xl:max-w-sm">
+                        {question}
+                      </p>
+                      <div className="grid shrink-0 grid-cols-3 gap-1 rounded-full border border-navy/20 p-1 sm:self-start xl:self-auto">
+                        {ANSWERS.map((ans) => (
+                          <label
+                            key={ans.id}
+                            className={`flex min-h-12 min-w-[5.5rem] cursor-pointer items-center justify-center rounded-full px-3 text-base font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-navy ${answers[index] === ans.id ? "bg-navy text-white" : "text-navy/80 hover:bg-cream"}`}
+                          >
+                            <input
+                              type="radio"
+                              className="sr-only"
+                              name={`${base}-q${index}`}
+                              value={ans.id}
+                              checked={answers[index] === ans.id}
+                              onChange={() => setAnswers((prev) => prev.map((p, i) => (i === index ? ans.id : p)))}
+                            />
+                            {ans.label}
+                          </label>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-      </div>
-
-      <div className="lg:col-span-5">
-        <div className="space-y-8 lg:sticky lg:top-8">
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      }
+      result={
+        <div className="space-y-8">
           <ResultPanel title="Your score">
+            <ScoreGauge score={score} progress={answered.length / QUESTIONS.length} ticks={[50, 75]}>
+              {score !== null ? (
+                <p className="text-[clamp(3.5rem,9vw,5rem)] font-bold leading-none tracking-[-0.03em] tabular-nums text-white [font-stretch:112%]">
+                  {score}
+                  <span className="text-2xl font-medium text-cream/70"> / 100</span>
+                </p>
+              ) : (
+                <p className="pb-1 text-[2rem] font-bold leading-none tabular-nums text-white">
+                  {answered.length}
+                  <span className="text-xl font-medium text-cream/70"> of {QUESTIONS.length} answered</span>
+                </p>
+              )}
+            </ScoreGauge>
+            <ul className="mt-6 grid grid-cols-3 gap-2 text-center" aria-label="Score bands">
+              {BANDS.map((b) => (
+                <li
+                  key={b.label}
+                  aria-current={band === b.label ? "true" : undefined}
+                  className={`rounded-2xl px-2 py-2.5 text-[0.9375rem] leading-5 ${band === b.label ? "bg-gold font-semibold text-navy" : "bg-cream/10 text-cream/80"}`}
+                >
+                  {b.label}
+                  <span className="block tabular-nums opacity-80">{b.range}</span>
+                </li>
+              ))}
+            </ul>
+            <AreaBars areas={byArea} max={30} />
             {score !== null && band ? (
               <>
-                <p className="font-display text-[4rem] leading-none tabular-nums text-white">
-                  {score}
-                  <span className="text-2xl text-cream/60"> / 100</span>
-                </p>
-                <p className="mt-3 inline-flex rounded-xs border border-gold/60 px-2.5 py-1 text-sm font-medium text-white">{band}</p>
+                <Meaning>{healthMeaning(byArea)}</Meaning>
                 {weakest.length ? (
-                  <div className="mt-6 border-t border-cream/12 pt-5">
-                    <p className="text-sm text-cream/70">Start with</p>
-                    <ul className="mt-2 space-y-2 text-[0.9375rem] leading-6 text-cream/90">
+                  <div className="mt-6 border-t border-cream/15 pt-5">
+                    <p className="text-[0.9375rem] text-cream/75">Start with</p>
+                    <ul className="mt-2 space-y-2 text-base leading-6 text-cream/90">
                       {weakest.map((w) => (
                         <li key={w.q}>
-                          <span className="text-cream/60">{w.area}:</span> {w.q}
+                          <span className="text-cream/70">{w.area}:</span> {w.q}
                         </li>
                       ))}
                     </ul>
                   </div>
                 ) : null}
-                <div className="mt-6 flex flex-wrap gap-3">
+                <ResultActions>
                   <PrimaryCtaLink surface="dark" />
                   <CtaButton cta={{ kind: "enquiry", label: "Book a call to go through your score", service: "cfo-services" }} surface="dark" />
                   <ShareOnWhatsApp text={`My Finance Health Check score: ${score}/100 (${band}).`} />
-                </div>
+                </ResultActions>
               </>
             ) : (
-              <p className="text-[1.0625rem] leading-7 text-cream/80">
-                {answered.length} of {QUESTIONS.length} answered. Your score appears as soon as all twelve are answered.
-              </p>
+              <p className="mt-6 text-[1.0625rem] leading-7 text-cream/85">Your score appears as soon as all twelve are answered.</p>
             )}
           </ResultPanel>
 
-          <div>
-            <p className="text-[0.9375rem] font-semibold">Points by area (out of 30)</p>
-            <div className="mt-3">
-              <HorizontalBars rows={byArea} max={30} format={(x) => `${x}`} ariaLabel={`Points by area: ${byArea.map((a) => `${a.label} ${a.value} of 30`).join(", ")}.`} />
-            </div>
-          </div>
-
           {complete ? (
-            <div className="border border-navy/10 bg-cream p-6 sm:p-8">
-              <h2 className="font-sans text-lg font-semibold leading-snug tracking-normal">Get the detailed report</h2>
-              <p className="mt-2 text-[0.9375rem] leading-7 text-navy/75">Score by area, your three weakest answers, and what to fix first.</p>
+            <div className="rounded-[1.75rem] bg-cream p-6 sm:p-8">
+              <h2 className="font-sans text-lg font-semibold leading-snug tracking-normal [font-stretch:100%]">Get the detailed report</h2>
+              <p className="mt-2 text-[0.9375rem] leading-7 text-navy/80">Score by area, your three weakest answers, and what to fix first.</p>
               <div className="mt-6">
                 <GatedDownload download="health-check-report" buttonLabel="Request the report" />
               </div>
             </div>
           ) : null}
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
