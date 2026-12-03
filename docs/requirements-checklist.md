@@ -239,7 +239,7 @@ Bracketed values like `[25+]`, `[10th]`, `[₹X]` in the brief are client data s
 
 | ID | Requirement | Src | Affects | Ph | Pri | Status | Acceptance |
 |---|---|---|---|---|---|---|---|
-| TOOL-01 | Each tool has its own URL under /tools/ (SEO); /tools index page | 25–26 | Routes | 1 | P0 | Built (tools pass, 2026-12-02, TD-31) · /tools index and six tool pages under /tools/ | — |
+| TOOL-01 | Each tool has its own URL under /tools/ (SEO); /tools index page | 25–26 | Routes | 1 | P0 | Built (tools pass, 2026-12-02, TD-31) · /tools index and six tool pages under /tools/ · *2026-12-03 (TD-36):* homepage and three service pages suggest one tool once the visitor is halfway down | — |
 | TOOL-02 | Runs in the browser; stores nothing unless the user asks for a report | 26 | All tools | 1 | P0 | Built (tools pass, 2026-12-02, TD-31) · calculators run in the browser; no network calls on input; reports only through the gated form (preview, sends nothing) | No network calls on input; verified in DevTools |
 | TOOL-03 | "Share on WhatsApp" button for each result | 26 | `ShareWhatsApp` | 1 | P1 | Built (tools pass, 2026-12-02, TD-31) · "Share on WhatsApp" on every result; opens wa.me with result text and page URL only | Opens wa.me with pre-filled result text; no personal data in URL |
 | TOOL-04 | Every tool result ends with "Talk to a partner" | 4 | `ToolResult` | 1 | P0 | Built (tools pass, 2026-12-02, TD-31) · "Talk to a partner" on every result, beside the brief's own button | — |
