@@ -355,6 +355,14 @@ Each interaction answers a specific visitor question; none is decorative.
 - **Buttons.** Fully rounded. The primary button is gold with navy text on both light and dark grounds; this applies across the site through `src/components/ui/button.tsx`. The enquiry form's "Continue" step button became secondary, so only the final submit is primary.
 - **Logos.** Logo areas stay exactly #13212C or #FFFFFF (TD-12); the cream change does not touch them.
 - **No decorative bars.** A bar appears only where its length means something. The trust strip shows numbers and labels only (BRD-05).
+- **Mid-page bands (2026-12-03, second pass).**
+  - "How we start": large step numerals on one ledger rule; each step's bar fills its share of a track that stands for all four steps.
+  - The monthly inbox is set as the pack itself: a numbered sheet (01–06) on a small stack of earlier months.
+  - Industries become a typographic index (large sector names on ledger rules) instead of a card grid. Services carry 01–06 ledger numbers; the trust strip sits on hairline rules.
+  - Testimonial placeholders keep only their service tag and grey lines, now with a grey opening quote mark. Partner monograms are larger.
+  - A gold ledger rule runs down the left margin through the middle of the page (from 1280px), drawn to match how far the visitor has read. It is decorative (`aria-hidden`), scroll-scrubbed with a transform only, and absent under reduced motion. A second variant (short lead-in rules before each heading) was tried and dropped: too faint to add anything.
+  - `gold-deep` (#A67B28, the chart gold from TD-31) is added for large gold text on white or stone: 3.8:1 on white, where brand gold is 3.2:1.
+  - Text is at least 15px everywhere on the homepage, including the before/after facsimile, the enquiry form's step labels, pending markers and the footer.
 - **Scope.** Only the homepage is redesigned. Other pages keep their layouts with the new tokens, font and buttons.
 - **Status.** Proposed until the client signs off the design (BRD-05).
 
