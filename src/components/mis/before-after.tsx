@@ -10,16 +10,23 @@
  * sides are rendered from the draft dataset, which is itself marked as a
  * draft on the page (F2).
  *
- * The divider is a native range input stretched over the panel: it works
- * with a mouse, touch (drag anywhere) and the keyboard (arrow keys), and
+ * From 640px the divider is a native range input stretched over the panel: it
+ * works with a mouse, touch (drag anywhere) and the keyboard (arrow keys), and
  * screen readers announce it as a slider. Without JavaScript the split sits
- * at 50%, so both sides are visible.
+ * at 50%, so both sides are visible. On narrower screens half a page is too
+ * little to read, so a two-option switch shows one whole side at a time.
  */
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { INDUSTRIES, MONTH_LABELS, monthView, notes, type IndustryId } from "@/content/sample-mis";
 import { formatIndianAmount, formatLakhFigure } from "@/lib/format/inr";
 
 const LAKH = 100_000;
+
+const VIEWS = [
+  { id: "before", label: "Tally export" },
+  { id: "after", label: "Finient MIS" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
 
 interface Ledger {
   readonly name: string;
@@ -63,6 +70,7 @@ function tallyLines(industry: IndustryId, month: number) {
 
 export function BeforeAfter({ industry = "manufacturing", month = 11 }: { industry?: IndustryId; month?: number }) {
   const [split, setSplit] = useState(50);
+  const [view, setView] = useState<View>("after");
   const id = useId();
   const ind = INDUSTRIES.find((i) => i.id === industry)!;
   const t = tallyLines(industry, month);
@@ -80,14 +88,39 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
         </p>
       </div>
 
-      <div className="relative mt-5 grid overflow-hidden rounded-sm border border-navy/15 bg-white shadow-[0_30px_60px_-40px_rgba(13,24,32,0.45)]">
+      <fieldset className="mt-5 sm:hidden">
+        <legend className="sr-only">Show</legend>
+        <div className="inline-flex rounded-full bg-cream p-1">
+          {VIEWS.map((option) => (
+            <label
+              key={option.id}
+              className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold text-navy transition-colors has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
+            >
+              <input
+                type="radio"
+                name={`${id}-view`}
+                value={option.id}
+                checked={view === option.id}
+                onChange={() => setView(option.id)}
+                className="sr-only"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="relative mt-3 grid overflow-hidden sm:mt-5 rounded-sm border border-navy/15 bg-white shadow-[0_30px_60px_-40px_rgba(13,24,32,0.45)]">
         {/* Both panels share one grid cell, so the frame is as tall as the taller one. */}
         {/* After (underneath, full width) */}
         <div className="col-start-1 row-start-1">
           <AfterPanel t={t} notesText={[n.revenue, n.debtors, n.cashFlow]} period={period} />
         </div>
-        {/* Before (on top, clipped to the left of the divider) */}
-        <div className="col-start-1 row-start-1" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
+        {/* Before (on top): shown whole or not at all on phones, clipped to the left of the divider from 640px */}
+        <div
+          className="col-start-1 row-start-1 [clip-path:inset(0_var(--hide-phone)_0_0)] sm:[clip-path:inset(0_var(--hide-split)_0_0)]"
+          style={{ "--hide-phone": view === "before" ? "0%" : "100%", "--hide-split": `${100 - split}%` } as CSSProperties}
+        >
           <BeforePanel t={t} period={period} />
         </div>
         <label htmlFor={id} className="sr-only">
@@ -103,13 +136,13 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
           value={split}
           onChange={(e) => setSplit(Number(e.target.value))}
           aria-valuetext={`${split}% Tally export, ${100 - split}% Finient MIS`}
-          className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+          className="peer absolute inset-0 z-10 hidden h-full w-full cursor-ew-resize touch-pan-y opacity-0 sm:block"
         />
         {/* Divider line and handle; the handle shows the keyboard focus ring for the input. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 bg-gold" style={{ left: `calc(${split}% - 1px)` }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 hidden w-0.5 bg-gold sm:block" style={{ left: `calc(${split}% - 1px)` }} />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-navy text-white shadow-lg peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy"
+          className="pointer-events-none absolute top-1/2 hidden size-11 sm:flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-navy text-white shadow-lg peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy"
           style={{ left: `${split}%` }}
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -118,7 +151,8 @@ export function BeforeAfter({ industry = "manufacturing", month = 11 }: { indust
         </span>
       </div>
       <p className="mt-3 text-xs leading-5 text-navy/70">
-        Fictional company, illustrative numbers. Both sides show {ind.label.toLowerCase()} data for {period}. Drag the handle, or use the arrow keys.
+        Fictional company, illustrative numbers. Both sides show {ind.label.toLowerCase()} data for {period}.{" "}
+        <span className="hidden sm:inline">Drag the handle, or use the arrow keys.</span>
       </p>
     </div>
   );
