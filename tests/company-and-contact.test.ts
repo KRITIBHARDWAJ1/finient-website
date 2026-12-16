@@ -38,7 +38,7 @@ describe("enquiry form rules (T8, LEAD-04…06, LEAD-11)", () => {
   it("uses the brief's consent wording, seven needs and five turnover bands", () => {
     assert.equal(CONSENT_TEXT, "I agree to Finient Growth Advisory contacting me by phone, email and WhatsApp about this enquiry.");
     assert.deepEqual(NEEDS.map((n) => n.label), [
-      "CFO Services", "Business loan", "Home loan or LAP", "Compliance", "SME IPO or due diligence", "Fundraising", "US tax outsourcing",
+      "CFO Services", "Business loan", "Home loan or LAP", "Compliance", "SME IPO or due diligence", "Fundraising", "US Tax Preparation",
     ]);
     assert.equal(TURNOVER_BANDS.length, 5);
   });
@@ -107,8 +107,16 @@ describe("company pages (T6)", () => {
     assert.equal(FAQ_PAGE_GROUPS[0].items[0], ABOUT_FAQS.whatWeDo);
   });
 
-  it("uses Addendum 2's About story and milestones", () => {
-    assert.match(ABOUT.story[0], /^Our lending practice began in 2012/);
+  it("uses the client's company profile (9 Dec 2026) and Addendum 2's milestones", () => {
+    assert.match(ABOUT.intro, /^Finient Growth Advisory LLP helps promoter-led businesses run on numbers/);
+    assert.ok(ABOUT.intro.endsWith("Since 2012, our lending practice has arranged more than ₹750 crore across 500+ loans."));
+    assert.equal(ABOUT.profile.length, 4);
+    assert.match(ABOUT.profile[0], /^Finient Growth Advisory LLP is a Mumbai-based finance partner/);
+    // The profile says "arranged"; the key facts (stats.ts) say "disbursed". Each as supplied.
+    assert.ok(ABOUT.profile[2].includes("has arranged more than ₹750 crore across 500+ loans"));
+    assert.ok(ABOUT.profile[2].includes("Partners CA Bhavik Doshi and Kashyap Joshi lead a team of 25+ finance professionals"));
+    assert.equal(ABOUT.profile[3], "Finient Growth Advisory LLP (LLPIN ADD-8940) was incorporated on 5 November 2026.");
+    assert.ok(ABOUT.intro.startsWith(ABOUT.metaDescription));
     assert.deepEqual(ABOUT.milestones.map((m) => m.when), ["2012", "2012", "2014", "5 November 2026"]);
   });
 

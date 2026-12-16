@@ -1,7 +1,7 @@
 /**
  * All FAQ sets by ID. Service pages show their Addendum 3 group(s) at the
  * bottom (Addendum 3 dev note); Capital Advisory shows two groups (business
- * loans; home loans and LAP). US Taxation keeps the brief's own FAQ.
+ * loans; home loans and LAP). US Tax Preparation keeps the brief's own FAQ.
  */
 import type { ServiceSlug } from "../types/services.ts";
 import type { FaqGroup, FaqSet, FaqSetId } from "../types/faq.ts";
@@ -27,7 +27,7 @@ export const SERVICE_FAQ_GROUPS: Readonly<Record<ServiceSlug, readonly FaqGroup[
   compliance: [{ title: "Compliance", items: COMPLIANCE_FAQS }],
   "ipo-readiness": [{ title: "SME IPO and Due Diligence", items: IPO_FAQS }],
   fundraising: [{ title: "Fundraising", items: FUNDRAISING_FAQS }],
-  "us-tax-outsourcing": [{ title: "US Taxation", items: US_TAX_FAQS }],
+  "us-tax-outsourcing": [{ title: "US Tax Preparation", items: US_TAX_FAQS }],
 };
 
 const serviceSet = (id: ServiceSlug): FaqSet => ({ id, items: SERVICE_FAQ_GROUPS[id].flatMap((g) => g.items) });

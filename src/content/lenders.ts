@@ -1,8 +1,9 @@
 /**
  * Lending Partners page (/lending-partners): Addendum 2 §4, word for word.
  * Thirty lenders across four groups. Finient confirms the final list before
- * launch (B11): any name it does not confirm is removed, and the "[30]+"
- * counter (stats.ts, B4) must equal the number of names shown.
+ * launch (B11): any name it does not confirm is removed. The "30+" counter
+ * (stats.ts; confirmed in the client's key facts, 9 Dec 2026) must stay
+ * consistent with the names shown: at least 30.
  *
  * Names as text only: no logos until Finient sends each lender's written
  * permission (PRF-05). Grievance redressal links are added beside each name
@@ -63,5 +64,5 @@ export const LENDING_PARTNERS = {
   ],
 } as const;
 
-/** Total names shown; the homepage counter must equal it once B4 is confirmed (Addendum 2 dev note). */
+/** Total names shown; the "30+" counter must not exceed it (Addendum 2 dev note). */
 export const LENDER_NAME_COUNT = LENDING_PARTNERS.groups.reduce((n, g) => n + g.lenders.length, 0);

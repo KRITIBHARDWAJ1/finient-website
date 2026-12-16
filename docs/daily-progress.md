@@ -9,6 +9,43 @@ Newest entry first. A feature is only listed as complete when it has been implem
 
 ---
 
+## DATE: 2026-12-16 (Session 19: client content update, "Additional Info" of 9 Dec 2026)
+
+Branch `review/latest-main`. Not committed or pushed: for review first. Decision recorded in TD-37.
+
+**WORK COMPLETED:**
+- **Company profile:**
+  - Short version: footer and default meta description (GEN-11).
+  - Medium version: About introduction (ABT-01).
+  - Full version: About body, word for word.
+- **Services:** the client's one line per service is now shown in the homepage index, cards, mega-menu, related services and Service JSON-LD (new `card.summary`).
+- **US Tax Preparation:** replaces "US Taxation" in the header, footer, cards, FAQ group and enquiry form. The URL `/us-tax-outsourcing` is unchanged.
+- **Partners:** short profiles added on the homepage and About page. Designations confirmed as "Partner · …"; "Director" is not used anywhere. Associates are unchanged (Team page only, hidden in a launch build until C7).
+- **Facts:**
+  - 30+ lenders confirmed (B4). The Lending Partners page lists 30 names.
+  - Compliance record year FY 2025-26 (B6).
+  - Wider team line "25+" (C5).
+  - LLPIN, incorporation date and office address were already confirmed and are unchanged.
+- **Excluded services:** no statutory audit, tax audit, certification, mutual funds, fixed deposits or insurance offering was added. The existing "we don't provide" notes remain.
+
+**TESTS PERFORMED:**
+- `npm run lint`, `npm run typecheck`, `npm run check:copy` (148 files) and `npm run build` (26 pages) pass.
+- `npm test`: 212/216. The 4 failures predate this session and are Windows-only test issues: `illustrations.test.ts` builds `C:\C:\…` paths from `URL.pathname`, and the hero film test's regex expects LF line endings in a CRLF file. Neither touches content.
+- Production server: all 15 changed or affected routes return 200 and keep `noindex`. New copy checked in the HTML. No "US Taxation" remains except an associate's Addendum 2 role line.
+
+**PUBLIC-CONTENT CLEANUP (same day, TD-38):**
+- Every bracketed placeholder is removed from public copy by rewriting the sentence without the value. Nothing is invented. This covers the homepage, the six service pages, FAQ, sample MIS, Team (associate years), Contact (pending details hidden), the calculators (default-rate hints) and SEO.
+- The mobile field's example "98765 43210" was an HTML placeholder hint, not a prefilled value or Finient's number. It now reads "10-digit mobile number".
+- Homepage figures: each shows once; the second copy in the markup is screen-reader-only.
+- Checks: lint, typecheck, copy check and build pass. Tests 214/218; the same 4 Windows-only failures. A re-crawl of 21 routes finds no bracketed or "pending" text; `noindex` is unchanged.
+
+**BLOCKERS AND CLIENT INPUT:**
+- `pending-data.md` is not in this working copy: B4, B6 and C5 need marking as supplied (9 Dec 2026).
+- The client's document still brackets "[FY 2025-26]". It is published as supplied on the owner's instruction; confirm with the client.
+- Unchanged: contact details (D6), GSTIN (D4), social links (D7), photos (C1–C4, C9), as-of date (B16), ICAI position for associates (C7).
+
+---
+
 ## DATE: 2026-12-03 (Session 18: homepage concept C, "The Bar Stack")
 
 Branch `feat/design-c-homepage`, cut from `main` at `51eceb5` (after PR #12). Not committed or pushed: for review first. Decisions recorded in TD-26 (updated), TD-32 and TD-33.

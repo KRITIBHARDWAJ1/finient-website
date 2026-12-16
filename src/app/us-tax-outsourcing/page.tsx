@@ -1,5 +1,5 @@
 /**
- * US Taxation (/us-tax-outsourcing), brief p.19–21. A different buyer (US CPA
+ * US Tax Preparation (/us-tax-outsourcing), brief p.19–21. A different buyer (US CPA
  * firms, Enrolled Agents and accounting firms), so its own structure: trust
  * strip · who it's for · returns we prepare · seat pricing (USD) · how it
  * works · software · security and IRS rules · FAQ (the brief's own) · closing.

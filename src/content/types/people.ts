@@ -22,6 +22,12 @@ export interface Person {
   readonly linkedIn: Field<`https://www.linkedin.com/${string}`>;
   /** One line for the homepage "people" band (HOME-16). The brief does not supply these lines. */
   readonly homeLine: Field<string>;
+  /**
+   * Partners only: the client's short profile (about 50 words, "Additional
+   * Info", 9 Dec 2026, §2) for the homepage and About page. The Team page
+   * keeps the full bio.
+   */
+  readonly shortProfile?: string;
 }
 
 export interface Team {

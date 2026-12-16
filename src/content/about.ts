@@ -1,13 +1,28 @@
 /**
- * About page (/about). Addendum 2 (26 Nov 2026) replaces the brief's story and
- * milestones (ABT-01, ABT-02); "How we work" is the brief's (p.22, ABT-03).
- * Word for word. Office photos are pending (D5), so none are shown.
+ * About page (/about). The company profile is the client's ("Additional Info",
+ * 9 Dec 2026, §1), word for word: the medium version is the page introduction
+ * and the full version is the page body (ABT-01). It replaces Addendum 2's
+ * story. Milestones are Addendum 2's (ABT-02); "How we work" is the brief's
+ * (p.22, ABT-03). Office photos are pending (D5), so none are shown.
+ *
+ * The profile says the lending practice has "arranged" ₹750 crore; the key
+ * facts (stats.ts) say "disbursed". Both are the client's own wording for
+ * their own context: keep each as supplied.
  */
 export const ABOUT = {
   h1: "We've sat on both sides of the table: with the promoter and with the lender.",
-  story: [
-    "Our lending practice began in 2012, when Kashyap Joshi started arranging business and home loans in Mumbai. Since then, more than ₹750 crore has been disbursed across 500+ loans. The same year, Bhavik Doshi qualified as a Chartered Accountant and went on to run finance, MIS and due diligence for promoter-led businesses.",
-    "Clients on both sides kept asking for the other half: borrowers needed clean books and a plan the bank could trust; CFO clients needed the right lender at the right time. In November 2026, Bhavik and Kashyap brought both under one roof as Finient Growth Advisory LLP, with a team of 25+ finance professionals.",
+  /** Medium company profile (about 75 words). */
+  intro:
+    "Finient Growth Advisory LLP helps promoter-led businesses run on numbers and raise the money they need. We act as an outsourced CFO, delivering a monthly MIS, cash flow plans and controls. We arrange working capital, term loans, home loans and loans against property through 30+ banks and NBFCs. And we keep GST, TDS, income tax and ROC filings on time. Since 2012, our lending practice has arranged more than ₹750 crore across 500+ loans.",
+  /** First sentence of the medium profile: the page's meta description. */
+  metaDescription:
+    "Finient Growth Advisory LLP helps promoter-led businesses run on numbers and raise the money they need.",
+  /** Full company profile (about 200 words), one entry per paragraph. */
+  profile: [
+    "Finient Growth Advisory LLP is a Mumbai-based finance partner for growing businesses. We work with promoter-led companies with turnover between ₹5 crore and ₹500 crore, in manufacturing, services, logistics, education and the performing arts, and with individuals buying or refinancing property.",
+    "Most businesses use one person for accounts, another for loans and a third for advice, and nobody sees the whole picture. At Finient, the team that closes your books every month also prepares your loan file and sits with you in the bank meeting, so the numbers the lender sees are the numbers you run the business on.",
+    "Our lending practice began in 2012 and has arranged more than ₹750 crore across 500+ loans with public sector banks, private banks, NBFCs and housing finance companies. Our CFO practice delivers the monthly MIS, budgets, cash flow forecasts, due diligence and SME IPO readiness that promoter-led businesses need as they grow. Partners CA Bhavik Doshi and Kashyap Joshi lead a team of 25+ finance professionals from our office in Mulund, Mumbai.",
+    "Finient Growth Advisory LLP (LLPIN ADD-8940) was incorporated on 5 November 2026.",
   ],
   milestones: [
     { when: "2012", what: "Lending practice begins" },

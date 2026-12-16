@@ -8,6 +8,7 @@ export const capitalAdvisory: Service = {
   card: {
     title: "Capital Advisory",
     oneLine: "The right loan from the right lender.",
+    summary: "Working capital, term loans, CGTMSE, loan against property, lease rental discounting, home loans and balance transfers through 30+ lenders.",
     ticks: ["Working capital (CC/OD)", "Term and machinery loans", "CGTMSE collateral-free loans", "Home loans and LAP"],
   },
   hero: {

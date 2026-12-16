@@ -1,7 +1,7 @@
 /**
  * The six approved services (GEN-02) in the brief's order (p.6), plus the
  * navigation groupings: five India services in the Services mega-menu and
- * US Taxation as its own top-level item (NAV-02, NAV-03).
+ * US Tax Preparation as its own top-level item (NAV-02, NAV-03).
  */
 import type { Service, ServiceSlug } from "../types/services.ts";
 import { capitalAdvisory } from "./capital-advisory.ts";

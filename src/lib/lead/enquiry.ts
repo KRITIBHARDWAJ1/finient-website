@@ -7,7 +7,7 @@
  * - India (all "Talk to a partner" buttons): step 1 Name · Mobile (WhatsApp) ·
  *   Email · Company · City; step 2 What do you need? (chips) · Turnover band ·
  *   Message (optional); consent unticked by default.
- * - US (US Taxation page only): Firm name · Returns filed last season · Tax
+ * - US (US Tax Preparation page only): Firm name · Returns filed last season · Tax
  *   software · Seats needed · Time zone, with name and email to reply to.
  *
  * Data minimisation (LEG-07, LEAD-11): only what the enquiry needs; never PAN,
@@ -30,7 +30,7 @@ export const NEEDS = [
   { id: "compliance", label: "Compliance" },
   { id: "ipo", label: "SME IPO or due diligence" },
   { id: "fundraising", label: "Fundraising" },
-  { id: "us-tax", label: "US tax outsourcing" },
+  { id: "us-tax", label: "US Tax Preparation" },
 ] as const;
 
 export type NeedId = (typeof NEEDS)[number]["id"];

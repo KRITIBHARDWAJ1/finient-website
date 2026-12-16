@@ -13,7 +13,6 @@
  * approved content yet, so the results band stays hidden; testimonials show
  * grey placeholder blocks until approved text arrives (Addendum 2 §6).
  */
-import { pending } from "../lib/content/field.ts";
 import { LENDER_COUNT, STATS_FOOTNOTE, TRUST_STRIP_STATS, getStat, type StatFigure } from "./stats.ts";
 import { TOOLS, type ToolLink } from "./tools.ts";
 import type { Copy, Cta, Field, InternalHref } from "./types/common.ts";
@@ -159,15 +158,13 @@ export type HomeBand =
       readonly smallPrint: string;
     };
 
-const MIS_DAY = pending("A11", "[10th]");
-
 export const HOME_BANDS: readonly HomeBand[] = [
   // 1. Hero (p.5, HOME-02, HOME-03)
   {
     type: "hero",
     eyebrow: "CFO SERVICES · BUSINESS & HOME LOANS · COMPLIANCE",
     h1: "From books to bank to board. One finance partner for your business.",
-    // Addendum 2 §2: "[30]+" replaces the brief's "[25+]".
+    // Addendum 2 §2: "30+" replaces the brief's "[25+]" (confirmed 9 Dec 2026).
     subhead: [
       "We run your accounts and monthly MIS, arrange working capital and term loans from ",
       LENDER_COUNT,
@@ -255,7 +252,8 @@ export const HOME_BANDS: readonly HomeBand[] = [
     comparison: {
       columns: ["Typical set-up", "With Finient"],
       rows: [
-        { topic: "Monthly MIS", typical: "Rarely, or 45+ days late", withFinient: ["By the ", MIS_DAY, " of every month"] },
+        // The brief's "By the [10th] of every month": the day is unconfirmed (A11), so no day is named.
+        { topic: "Monthly MIS", typical: "Rarely, or 45+ days late", withFinient: "Every month, on an agreed date" },
         {
           topic: "Loan file",
           typical: "Agent collects documents, sends to whichever lender pays most",
@@ -294,13 +292,15 @@ export const HOME_BANDS: readonly HomeBand[] = [
         title: "Free finance health check.",
         body: "We review the last 12 months of books, GST returns and bank limits, then give you a written list of the three things to fix first.",
       },
+      // The brief's "Proposal in [2] working days", "Onboarding in [2] weeks" and "first MIS delivered
+      // by [date]": the timings are unconfirmed (A11), so the steps name none.
       {
-        title: ["Proposal in ", pending("A11", "[2]"), " working days."],
+        title: "A written proposal.",
         body: "Fixed monthly fee and a clear scope. No hourly billing.",
       },
       {
-        title: ["Onboarding in ", pending("A11", "[2]"), " weeks."],
-        body: ["Accounting access, compliance calendar set up, first MIS delivered by ", pending("A11", "[date]"), "."],
+        title: "Onboarding.",
+        body: "Accounting access, compliance calendar set up, and your first MIS delivered.",
       },
     ],
     // Step 1 is the call itself, so the band ends with the primary button (HOME-01).
@@ -312,7 +312,8 @@ export const HOME_BANDS: readonly HomeBand[] = [
     type: "monthlyInbox",
     title: "What lands in your inbox every month",
     items: [
-      ["MIS pack by the ", MIS_DAY, ": Revenue vs Target, Gross Margin, EBITDA, Working Capital, Debtors and Creditors Ageing"],
+      // The brief's "MIS pack by the [10th]": the day is unconfirmed (A11).
+      "Monthly MIS pack: Revenue vs Target, Gross Margin, EBITDA, Working Capital, Debtors and Creditors Ageing",
       "13-week cash flow forecast",
       "Debtor follow-up list, sorted by amount and age",
       "Compliance tracker: filed, due, pending",

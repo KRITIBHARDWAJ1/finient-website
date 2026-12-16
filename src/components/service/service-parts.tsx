@@ -128,7 +128,7 @@ export function RelatedServices({ services, title = "Related services" }: { serv
             >
               <span>
                 <span className="block font-display text-[1.75rem] leading-tight tracking-[-0.015em] text-navy">{s.card.title}</span>
-                <span className="mt-2 block text-[0.9375rem] leading-7 text-navy/70">{s.card.oneLine}</span>
+                <span className="mt-2 block text-[0.9375rem] leading-7 text-navy/70">{s.card.summary}</span>
               </span>
               <ArrowRightIcon className="size-5 text-navy/40 transition-[transform,color] group-hover:translate-x-1 group-hover:text-navy" />
             </SmartLink>
@@ -210,7 +210,7 @@ export function ServiceJsonLd({ service }: { service: Service }) {
         "@context": "https://schema.org",
         "@type": "Service",
         name: service.card.title,
-        description: `${service.card.oneLine} ${service.hero.h1}`,
+        description: service.card.summary,
         serviceType: service.card.title,
         areaServed: service.audience === "us" ? "US" : "IN",
         provider: { "@type": "Organization", name: LEGAL_NAME },

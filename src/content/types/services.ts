@@ -23,10 +23,17 @@ export interface Service {
    * "us": its own top-level menu item, sold to US CPA firms (NAV-02, US-01).
    */
   readonly audience: "india" | "us";
-  /** Homepage "What we do" card (HOME-07); the title and one line also feed the mega-menu. */
+  /** Homepage "What we do" card (HOME-07); the title and summary also feed the mega-menu. */
   readonly card: {
     readonly title: string;
+    /** The brief's short tagline (p.6), shown as the eyebrow beside the service page hero. */
     readonly oneLine: string;
+    /**
+     * The client's one-line service description ("Additional Info", 9 Dec 2026,
+     * "Services, one line each"), word for word. Used wherever the service is
+     * described: homepage index, cards, menus, related services, structured data.
+     */
+    readonly summary: string;
     readonly ticks: readonly [string, string, string, string];
   };
   readonly hero: {

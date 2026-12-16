@@ -5,7 +5,8 @@ import { copyToText } from "../src/lib/content/copy.ts";
 import { isConfirmed, isIsoDate, isPending, pending } from "../src/lib/content/field.ts";
 import { SEO, type SeoRoute } from "../src/content/seo.ts";
 import { SITE } from "../src/content/site.ts";
-import { LENDER_COUNT, STATS, STATS_AS_OF, STATS_FOOTNOTE, formatAsOfDate, formatStat, getStat } from "../src/content/stats.ts";
+import { LENDER_COUNT, STATS, STATS_AS_OF, STATS_FOOTNOTE, formatAsOfDate, formatStat, statPart } from "../src/content/stats.ts";
+import { LENDER_NAME_COUNT } from "../src/content/lenders.ts";
 import type { Cta, Field } from "../src/content/types/common.ts";
 import { HOME_BANDS, type HomeBand } from "../src/content/home.ts";
 import { INDIA_SERVICES, SERVICES, US_SERVICE, getService } from "../src/content/services/index.ts";
@@ -111,13 +112,13 @@ describe("statistics (stats.ts, PRF-01, GEN-20)", () => {
     }
   });
 
-  it("confirms only Addendum 2's figures, written exactly; everything else stays pending", () => {
+  it("confirms only the client's figures (Addendum 2; key facts, 9 Dec 2026), written exactly; everything else stays pending", () => {
     const shown = Object.fromEntries(STATS.map((s) => [s.id, isConfirmed(s.figure) ? formatStat(s.figure.value) : s.figure.id]));
     assert.deepEqual(shown, {
       "years-arranging-loans": "14+",
       "loans-disbursed": "₹750 Cr+",
       "loans-arranged": "500+",
-      "lending-partners": "B4",
+      "lending-partners": "30+",
       "on-time-filing-rate": "100%",
       "finance-professionals": "25+",
       "businesses-served": "B2",
@@ -136,11 +137,15 @@ describe("statistics (stats.ts, PRF-01, GEN-20)", () => {
     }
   });
 
-  it("dates every confirmed number: the shared as-of date is pending (B16) or a valid, non-future date", () => {
-    if (isPending(STATS_AS_OF)) assert.equal(STATS_AS_OF.id, "B16");
-    else assert.ok(isIsoDate(STATS_AS_OF.value) && STATS_AS_OF.value <= today, `as-of ${STATS_AS_OF.value}`);
-    assert.deepEqual(pendingIdsIn(STATS_FOOTNOTE), isPending(STATS_AS_OF) ? ["B16"] : []);
-    assert.match(copyToText(STATS_FOOTNOTE), /^Figures as of .+\. Loan figures cover loans arranged by our partners since 2012\.$/);
+  it("shows the as-of date only once confirmed (B16); never an unconfirmed date", () => {
+    assert.deepEqual(pendingIdsIn(STATS_FOOTNOTE), []);
+    if (isPending(STATS_AS_OF)) {
+      assert.equal(STATS_AS_OF.id, "B16");
+      assert.equal(copyToText(STATS_FOOTNOTE), "Loan figures cover loans arranged by our partners since 2012.");
+    } else {
+      assert.ok(isIsoDate(STATS_AS_OF.value) && STATS_AS_OF.value <= today, `as-of ${STATS_AS_OF.value}`);
+      assert.match(copyToText(STATS_FOOTNOTE), /^Figures as of .+\. Loan figures cover loans arranged by our partners since 2012\.$/);
+    }
   });
 
   it("writes a confirmed as-of date the way Addendum 2 does", () => {
@@ -149,7 +154,10 @@ describe("statistics (stats.ts, PRF-01, GEN-20)", () => {
   });
 
   it("uses one lender count everywhere: hero, homepage FAQ and SEO descriptions read stats.ts", () => {
-    assert.equal(LENDER_COUNT, getStat("lending-partners").figure);
+    assert.equal(LENDER_COUNT, statPart("lending-partners"));
+    assert.equal(LENDER_COUNT, "30+");
+    // "30+" must stay true of the Lending Partners page.
+    assert.ok(LENDER_NAME_COUNT >= 30, `${LENDER_NAME_COUNT} lenders listed`);
     const hero = HOME_BANDS.find((b) => b.type === "hero");
     assert.ok(hero && hero.type === "hero" && Array.isArray(hero.subhead) && hero.subhead.includes(LENDER_COUNT));
     const q1 = FAQ_SETS.home.items.find((q) => q.id === "about-what-we-do");
@@ -219,10 +227,10 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     );
   });
 
-  it("uses the brief's hero copy, with Addendum 2's lender count pending", () => {
+  it("uses the brief's hero copy, with the client's confirmed lender count", () => {
     const hero = band("hero");
     assert.equal(hero.h1, "From books to bank to board. One finance partner for your business.");
-    assert.match(copyToText(hero.subhead), /from \[30\]\+ banks and NBFCs/);
+    assert.ok(copyToText(hero.subhead).includes("from 30+ banks and NBFCs"));
     assert.equal(hero.ctas[0].kind, "primary");
   });
 
@@ -236,7 +244,7 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     assert.match(card.tallyCheck, /within ₹2,140 on ₹48\.22 Cr of sales/);
   });
 
-  it("shows Addendum 2's six counters with their exact labels; [30]+ and the as-of date pending", () => {
+  it("shows Addendum 2's six counters with their exact labels, each figure once, and no unconfirmed date", () => {
     const strip = band("trustStrip");
     assert.deepEqual(strip.counters.map((c) => c.label), [
       "years arranging business and home loans",
@@ -249,8 +257,9 @@ describe("homepage (home.ts, HOME-01…18)", () => {
     const shown = strip.counters.map((c) =>
       c.figure.kind === "confirmed" ? `${c.figure.value.prefix ?? ""}${c.figure.value.value}${c.figure.value.suffix}` : c.figure.briefText,
     );
-    assert.deepEqual(shown, ["14+", "₹750 Cr+", "500+", "[30]+", "100%", "25+"]);
-    assert.deepEqual(pendingIdsIn(strip.footnote), ["B16"]);
+    assert.deepEqual(shown, ["14+", "₹750 Cr+", "500+", "30+", "100%", "25+"]);
+    assert.equal(new Set(strip.counters.map((c) => c.label)).size, strip.counters.length, "no counter repeated");
+    assert.deepEqual(pendingIdsIn(strip.footnote), []);
   });
 
   it("has six pain cards, a five-row comparison, four steps, six inbox items and six tool tiles", () => {
@@ -369,8 +378,20 @@ describe("team (team.ts, TEAM-01…04, HOME-16)", () => {
     for (const a of TEAM.associates) assert.ok(!/partner/i.test(copyToText(a.role)), a.id);
   });
 
-  it("keeps the wider team size pending (C5)", () => {
-    assert.deepEqual(pendingIdsIn(TEAM.widerTeamLine), ["C5"]);
+  it("states the wider team size from the client's key facts (C5, 9 Dec 2026)", () => {
+    assert.deepEqual(pendingIdsIn(TEAM.widerTeamLine), []);
+    assert.equal(copyToText(TEAM.widerTeamLine), "25+ people across accounting, compliance, credit and US tax.");
+  });
+
+  it("gives each partner the client's designation and short profile; Partner, never Director (9 Dec 2026)", () => {
+    assert.deepEqual(TEAM.partners.map((p) => copyToText(p.role)), [
+      "Partner · Virtual CFO, Due Diligence and Transactions",
+      "Partner · Capital Advisory and Lending",
+    ]);
+    assert.ok(TEAM.partners[0].shortProfile?.startsWith("Chartered Accountant (2012) with 14+ years"));
+    assert.ok(TEAM.partners[1].shortProfile?.startsWith("Kashyap has arranged business and home loans since 2012"));
+    for (const p of everyone) assert.ok(!/director/i.test(copyToText(p.role)), p.id);
+    for (const a of TEAM.associates) assert.equal(a.shortProfile, undefined, a.id);
   });
 });
 
@@ -401,11 +422,18 @@ describe("homepage FAQ (faqs/home.ts, HOME-17)", () => {
     assert.match(cost, /₹1,00,000 a month for ₹25–100 crore, plus GST/);
   });
 
-  it("keeps the lender count, cities and onboarding numbers pending", () => {
+  it("states the confirmed lender count, and no unconfirmed cities or onboarding numbers", () => {
     const byId = Object.fromEntries(faq.items.map((q) => [q.id, q]));
-    assert.deepEqual(pendingIdsIn(byId["about-what-we-do"].answer), ["B4"]);
-    assert.deepEqual(pendingIdsIn(byId["about-location"].answer), ["A8"]);
-    assert.deepEqual((byId["about-getting-started"].list ?? []).flatMap(pendingIdsIn), ["A11", "A11"]);
+    assert.ok(copyToText(byId["about-what-we-do"].answer).includes("through 30+ banks and NBFCs"));
+    for (const q of faq.items) {
+      assert.deepEqual(pendingIdsIn(q.answer), [], q.id);
+      assert.deepEqual((q.list ?? []).flatMap(pendingIdsIn), [], q.id);
+    }
+    assert.ok(!/Thane|Pune/.test(copyToText(byId["about-location"].answer)), "A8 cities wait for the client");
+  });
+
+  it("keeps every homepage band free of pending placeholders (public cleanup, 2026-12-16)", () => {
+    assert.ok(!/"kind":"pending"/.test(JSON.stringify(HOME_BANDS)));
   });
 
   it("is the set the homepage FAQ band points to", () => {
@@ -425,7 +453,8 @@ describe("navigation (navigation.ts, brief p.4, NAV-01…09)", async () => {
   };
 
   it("orders the desktop header as the brief does", () => {
-    assert.deepEqual(HEADER_NAV.map((i) => i.label), ["Services", "US Taxation", "Tools", "Insights", "About"]);
+    // The brief's "US Taxation", renamed by the client (9 Dec 2026); the URL is unchanged.
+    assert.deepEqual(HEADER_NAV.map((i) => i.label), ["Services", "US Tax Preparation", "Tools", "Insights", "About"]);
   });
 
   it("puts the five India services and Industries in the Services mega-menu, with one line each for services", () => {
@@ -433,10 +462,10 @@ describe("navigation (navigation.ts, brief p.4, NAV-01…09)", async () => {
     assert.equal(services.layout, "mega");
     assert.deepEqual(services.items.map((l) => l.href), [...INDIA_SERVICES.map((s) => s.href), "/industries"]);
     for (const link of services.items.slice(0, 5)) assert.ok(link.description, link.label);
-    assert.ok(!services.items.some((l) => l.href === US_SERVICE.href), "US Taxation must not be in the India menu");
+    assert.ok(!services.items.some((l) => l.href === US_SERVICE.href), "US Tax Preparation must not be in the India menu");
   });
 
-  it("makes US Taxation its own top-level link (NAV-02)", () => {
+  it("makes US Tax Preparation its own top-level link (NAV-02)", () => {
     const us = HEADER_NAV[1];
     assert.equal(us.kind, "link");
     assert.equal(us.kind === "link" && us.href, "/us-tax-outsourcing");

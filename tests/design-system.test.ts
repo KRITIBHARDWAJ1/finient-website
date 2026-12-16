@@ -144,9 +144,12 @@ describe("FAQ visibility and FAQPage data (SVC-03, TD-20)", () => {
     const data = faqPageJsonLd(HOME_FAQ);
     assert.ok(data);
     assert.equal(data["@type"], "FAQPage");
-    // Q1 (lender count), Q4 (cities) and Q5 (proposal/onboarding days) still contain pending values.
+    // No homepage answer holds a pending value any more, so all six qualify.
     assert.deepEqual(data.mainEntity.map((q) => q.name), [
+      "What does Finient do?",
       "Are you a CA firm? Do you do audits?",
+      "Where are you based? Do you work outside Mumbai?",
+      "How do we get started?",
       "What does a virtual CFO do that my accountant doesn't?",
       "What does it cost?",
     ]);

@@ -15,7 +15,6 @@ import { homeLoanMeaning } from "@/lib/finance/explain";
 import { HOME_LOAN_EXAMPLE } from "@/lib/finance/examples";
 import { AGE_CAP_OPTIONS, CALCULATOR_DEFAULTS } from "@/content/tools";
 import { formatINR, formatINRShort } from "@/lib/format/inr";
-import { PendingMark } from "@/components/content/pending";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
 import { LimitBars } from "./result-visuals";
 import {
@@ -110,11 +109,8 @@ export function HomeLoanCalculator() {
               unit="percent"
               error={f.errors.ratePct}
               scale={{ min: 6, max: 15, step: 0.05 }}
-              aside={
-                <>
-                  Default <PendingMark value={D.homeLoanRate.pending} />, editable.
-                </>
-              }
+              // The default rate is unconfirmed (A15), so the hint doesn't name it as Finient's figure.
+              aside="Change it to the rate your lender quotes."
             />
             <NumberField
               label="FOIR"
@@ -137,7 +133,7 @@ export function HomeLoanCalculator() {
               ))}
             </div>
             <p className="mt-1.5 text-[0.9375rem] leading-6 text-graphite">
-              Age cap <PendingMark value={D.ageCap.pending} />: lenders differ.
+              Lenders differ on the age by which a loan must end.
             </p>
           </fieldset>
         </div>

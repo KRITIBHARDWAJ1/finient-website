@@ -4,7 +4,7 @@
  * tools from tools.ts.
  *
  * Desktop header (p.4): Logo · Services (mega-menu: five India services and
- * Industries) · US Taxation · Tools · Insights · About (About, Team, Results,
+ * Industries) · US Tax Preparation · Tools · Insights · About (About, Team, Results,
  * Careers) · phone number · Talk to a partner.
  *
  * Items carry the brief's launch phase (p.45). Only items up to LIVE_PHASE are
@@ -61,7 +61,7 @@ const FAQ_LINK: NavLink = { label: "FAQ", href: "/faq", phase: 1 };
 const serviceLink = (s: (typeof SERVICES)[number]): NavLink => ({
   label: s.card.title,
   href: s.href,
-  description: s.card.oneLine,
+  description: s.card.summary,
   phase: 1,
 });
 

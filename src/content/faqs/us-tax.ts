@@ -1,5 +1,5 @@
 /**
- * US Taxation FAQ: the brief's own six questions (p.20–21). Addendum 3 does
+ * US Tax Preparation FAQ: the brief's own six questions (p.20–21). Addendum 3 does
  * not cover this page ("the US Taxation page keeps its own FAQs from the
  * brief"). Bracketed values are pending: overlap hours (G5) and the contract
  * term (A5).
@@ -11,17 +11,14 @@ export const US_TAX_FAQS: readonly Faq[] = [
   {
     id: "us-location",
     question: "Where is the work done?",
-    answer: [
-      "In Mumbai, India, with ",
-      pending("G5", "[X]"),
-      " hours' overlap with US Eastern time. We say this upfront because you'll need it for your client consents.",
-    ],
+    // The brief adds "with [X] hours' overlap with US Eastern time"; the hours are unconfirmed (G5).
+    answer: "In Mumbai, India. We say this upfront because you'll need it for your client consents.",
   },
   {
     id: "us-consent",
     question: "Do we need client consent?",
-    // The template itself is still to come (G3), so the sentence that relies on it is pending.
-    answer: ["Yes. Section 7216 requires it for preparers outside the US. ", pending("G3", "[Our template covers it.]")],
+    // The brief adds "Our template covers it."; the template is still to come (G3), so that sentence waits for it.
+    answer: "Yes. Section 7216 requires it for preparers outside the US.",
   },
   {
     id: "us-signing",
@@ -36,7 +33,9 @@ export const US_TAX_FAQS: readonly Faq[] = [
   {
     id: "us-contract",
     question: "Is there a contract?",
+    // The whole answer is still to come (A5), so the question stays off the page until then.
     answer: [pending("A5", "[Month to month after the first X months.]")],
+    hiddenUntil: "A5",
   },
   {
     id: "us-revisions",

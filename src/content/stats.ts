@@ -50,6 +50,7 @@ export interface SiteStat {
 }
 
 const ADDENDUM_2 = "Addendum 2 §2, 26 Nov 2026";
+const ADDITIONAL_INFO = "Additional Info §1 (key facts), 9 Dec 2026";
 
 /** "Figures as of [31 October 2026]" (Addendum 2 §2). Shared by all confirmed figures. */
 export const STATS_AS_OF: Field<IsoDate> = pending("B16", "[31 October 2026]");
@@ -68,8 +69,12 @@ export function formatAsOfDate(date: IsoDate): string {
   return `${d} ${month} ${y}`;
 }
 
-/** The as-of line shown under the figures: "Figures as of [31 October 2026]. Loan figures cover…". */
-export const STATS_FOOTNOTE: Copy = asOfLine(STATS_AS_OF);
+/**
+ * The line shown under the figures. Once the as-of date (B16) is confirmed:
+ * "Figures as of 31 October 2026. Loan figures cover…". Until then, only the
+ * loan-figures sentence, so no unconfirmed date appears on the site.
+ */
+export const STATS_FOOTNOTE: Copy = STATS_AS_OF.kind === "pending" ? LOAN_FIGURES_NOTE : asOfLine(STATS_AS_OF);
 
 export const STATS: readonly SiteStat[] = [
   {
@@ -95,10 +100,11 @@ export const STATS: readonly SiteStat[] = [
     usedOn: ["/", "/capital-advisory"],
   },
   {
-    // Addendum 2 brackets it: it must equal the number of names on the Lending Partners page.
+    // Addendum 2 bracketed it (B4); the client's key facts (9 Dec 2026) confirm "30+". It must
+    // stay consistent with the names on the Lending Partners page (30 today; see lenders.ts).
     id: "lending-partners",
     label: "banks and NBFCs we work with",
-    figure: pending("B4", "[30]+"),
+    figure: confirmed({ value: 30, suffix: "+", sourceRef: ADDITIONAL_INFO }),
     sourceOfTruth: "Active DSA or tie-up agreements",
     usedOn: ["/", "/capital-advisory", "/lending-partners"],
   },
@@ -157,7 +163,7 @@ export function statPart(id: StatId): string | PendingValue {
 }
 
 /**
- * "[30]+" banks and NBFCs: the hero sub-head, homepage FAQ and SEO
+ * "30+" banks and NBFCs: the hero sub-head, homepage FAQ and SEO
  * descriptions all read this one value, so they always match the counter and
  * the Lending Partners page (Addendum 2 dev note).
  */
