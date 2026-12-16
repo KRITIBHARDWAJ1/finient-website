@@ -12,7 +12,6 @@ import { workingCapitalMeaning } from "@/lib/finance/explain";
 import { WORKING_CAPITAL_EXAMPLE } from "@/lib/finance/examples";
 import { CALCULATOR_DEFAULTS } from "@/content/tools";
 import { formatINRShort } from "@/lib/format/inr";
-import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink } from "@/components/ui/button";
 import { CycleTimeline } from "./result-visuals";
 import {
@@ -67,11 +66,8 @@ export function WorkingCapitalCalculator() {
               unit="percent"
               error={f.errors.ccRatePct}
               scale={{ min: 6, max: 20, step: 0.25 }}
-              aside={
-                <>
-                  Default <PendingMark value={D.ccRate.pending} />, editable.
-                </>
-              }
+              // The default rate is unconfirmed (A15), so the hint doesn't name it as Finient's figure.
+              aside="Change it to the rate your bank charges."
             />
           </div>
         </div>

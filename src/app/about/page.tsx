@@ -1,5 +1,5 @@
 /**
- * About (/about): Addendum 2's story and milestones (ABT-01, ABT-02), the
+ * About (/about): the client's company profile (ABT-01), Addendum 2's milestones (ABT-02), the
  * brief's "How we work" (ABT-03), the two partners, and a closing band.
  * Office photos are pending (D5), so none are shown.
  */
@@ -16,7 +16,7 @@ import { IndiaClosing } from "@/components/service/service-parts";
 
 export const metadata: Metadata = {
   title: "About",
-  description: ABOUT.story[0],
+  description: ABOUT.metaDescription,
   alternates: { canonical: "/about" },
 };
 
@@ -33,14 +33,18 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Story (ABT-01): editorial two-column text with a large serif lead. */}
+      {/* Company profile (ABT-01): the medium profile as a large serif lead, the full profile as the body. */}
       <Section labelledBy="story-heading">
         <h2 id="story-heading" className="sr-only">
           Our story
         </h2>
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
-          <p className="font-display text-[1.75rem] leading-[1.35] tracking-[-0.01em] lg:col-span-7 sm:text-[2.125rem]">{ABOUT.story[0]}</p>
-          <p className="text-lg leading-8 text-navy/75 lg:col-span-4 lg:col-start-9 lg:pt-3">{ABOUT.story[1]}</p>
+          <p className="font-display text-[1.75rem] leading-[1.35] tracking-[-0.01em] lg:col-span-8 sm:text-[2.125rem]">{ABOUT.intro}</p>
+          <div className="space-y-6 text-lg leading-8 text-navy/75 lg:col-span-6 lg:col-start-7">
+            {ABOUT.profile.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -99,6 +103,7 @@ export default function AboutPage() {
               {p.homeLine.kind === "confirmed" ? (
                 <p className="mt-5 border-l border-gold pl-5 font-display text-xl italic leading-8">{p.homeLine.value}</p>
               ) : null}
+              {p.shortProfile ? <p className="mt-5 text-[1.0625rem] leading-7 text-navy/75">{p.shortProfile}</p> : null}
             </li>
           ))}
         </ul>

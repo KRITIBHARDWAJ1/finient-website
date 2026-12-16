@@ -4,9 +4,9 @@
  * - CFO and compliance prices are confirmed; all prices exclude GST (§5).
  * - No loan fees, charges or commissions anywhere: the brief's fee sentence on
  *   home loans and "[Fee policy as decided.]" in the disclosure are deleted (§5).
- * - "[30]+" lenders replaces "[25+]" and comes from stats.ts (§2).
+ * - "30+" lenders replaces "[25+]" and comes from stats.ts (§2; confirmed 9 Dec 2026).
  * - The compliance on-time line is added after "How we keep it on time" (§2).
- * FAQs come from faqs/ (Addendum 3; US Taxation keeps the brief's own).
+ * FAQs come from faqs/ (Addendum 3; US Tax Preparation keeps the brief's own).
  *
  * Bracketed values are pending (pending-data.md) and render as marked
  * placeholders until supplied; a launch build fails while any remains (TD-23).
@@ -14,12 +14,13 @@
  * PTINs G1, the security plan G2, the consent template G3) are pending too,
  * rather than stated as fact.
  */
-import { pending } from "../../lib/content/field.ts";
+import { formatFY } from "../../lib/format/inr.ts";
 import { LENDER_COUNT } from "../stats.ts";
 import type { CapitalPage, CfoPage, CompliancePage, FundraisingPage, IpoPage, UsTaxPage } from "../types/service-pages.ts";
 
-const MIS_DAY = pending("A11", "[10th]");
-const CLOSE_DAY = pending("A11", "[7]");
+// Unconfirmed process numbers (A11: MIS day "[10th]", close day "[7]", "[3]" Cr, "[2]" weeks,
+// "[3]" working days, "[3–5]" lenders, "[7]" days; A13: "[25–250]" Cr, "[2–4]" weeks, "[3–9]"
+// months; A16: "[X]" lenders) are left out of the copy below until the client confirms them.
 
 // CFO Services (/cfo-services), brief p.9–11.
 export const CFO_PAGE: CfoPage = {
@@ -33,21 +34,14 @@ export const CFO_PAGE: CfoPage = {
   ],
   whenNot: {
     title: "When you don't need us",
-    body: [
-      "If you're under ₹",
-      pending("A11", "[3]"),
-      " Cr turnover and only need returns filed, our Compliance plan is enough. We'll say so on the first call.",
-    ],
+    body: "If you only need returns filed, our Compliance plan is enough. We'll say so on the first call.",
     link: { label: "Compliance", href: "/compliance" },
   },
   included: [
     {
       label: "Reporting",
-      detail: [
-        "Monthly MIS by the ",
-        MIS_DAY,
-        ": Revenue vs Target, Gross Margin, EBITDA, Working Capital, Debtors and Creditors Ageing. Product, customer and branch profitability. KPI dashboard",
-      ],
+      detail:
+        "Monthly MIS: Revenue vs Target, Gross Margin, EBITDA, Working Capital, Debtors and Creditors Ageing. Product, customer and branch profitability. KPI dashboard",
     },
     { label: "Planning", detail: "Annual budget, quarterly re-forecast, 13-week cash flow, pricing and costing reviews" },
     { label: "Working capital", detail: "Debtor collection routine, inventory days, supplier terms, drawing power" },
@@ -65,11 +59,7 @@ export const CFO_PAGE: CfoPage = {
     },
     {
       title: "Days 31–60, controls and cash.",
-      body: [
-        "Month-end close by day ",
-        CLOSE_DAY,
-        ", 13-week cash flow live, debtor follow-up routine running, bank documents in order.",
-      ],
+      body: "Month-end close on a set timetable, 13-week cash flow live, debtor follow-up routine running, bank documents in order.",
     },
     {
       title: "Days 61–90, plan and decide.",
@@ -97,7 +87,7 @@ export const CFO_PAGE: CfoPage = {
     columns: ["Full-time CFO", "Finient CFO Services"],
     rows: [
       { label: "Annual cost", fullTime: "₹40–80 lakh CTC, plus hiring cost", finient: "Fixed monthly fee, a fraction of that" },
-      { label: "Time to start", fullTime: "3–6 months to hire", finient: [pending("A11", "[2]"), " weeks"] },
+      // "Time to start: [2] weeks" returns once A11 confirms the figure.
       { label: "Who does the work", fullTime: "One person", finient: "A partner, plus accounts and compliance staff" },
       { label: "Lender access", fullTime: "Depends on the person", finient: [LENDER_COUNT, " lender relationships in-house"] },
       { label: "Flexibility", fullTime: "Fixed cost", finient: "Scale up or down each quarter" },
@@ -137,11 +127,7 @@ export const CAPITAL_PAGE: CapitalPage = {
     steps: [
       {
         title: "Free eligibility review.",
-        body: [
-          "Share 2–3 years' financials, GST returns, bank statements and existing sanction letters. In ",
-          pending("A11", "[3]"),
-          " working days we tell you what you can realistically borrow, and from whom.",
-        ],
+        body: "Share 2–3 years' financials, GST returns, bank statements and existing sanction letters. We tell you what you can realistically borrow, and from whom.",
       },
       {
         title: "File preparation.",
@@ -149,11 +135,7 @@ export const CAPITAL_PAGE: CapitalPage = {
       },
       {
         title: "Lender shortlist.",
-        body: [
-          "We approach ",
-          pending("A11", "[3–5]"),
-          " lenders that fit your size, sector and collateral. No mass applications that pile up credit enquiries.",
-        ],
+        body: "We approach a short list of lenders that fit your size, sector and collateral. No mass applications that pile up credit enquiries.",
       },
       {
         title: "Offer comparison.",
@@ -184,11 +166,7 @@ export const CAPITAL_PAGE: CapitalPage = {
       "Loan against residential or commercial property",
     ],
     // Addendum 2 §5: the bracketed fee sentence that followed is deleted.
-    body: [
-      "We compare offers from ",
-      pending("A16", "[X]"),
-      " lenders, handle the paperwork and stay with you until disbursement.",
-    ],
+    body: "We compare offers from the lenders that fit, handle the paperwork and stay with you until disbursement.",
     ctas: [
       { kind: "secondary", label: "Home loan eligibility", href: "/tools/home-loan-eligibility" },
       { kind: "secondary", label: "EMI calculator", href: "/tools/emi-calculator" },
@@ -242,13 +220,10 @@ export const COMPLIANCE_PAGE: CompliancePage = {
   ],
   onTime: {
     title: "How we keep it on time",
-    body: [
-      "Every due date sits on a shared tracker you can open any time. You get a WhatsApp reminder ",
-      pending("A11", "[7]"),
-      " days before we need anything from you, and a monthly summary of what was filed and paid.",
-    ],
-    // Addendum 2 §2, placed after "How we keep it on time".
-    record: ["Every return we filed in ", pending("B6", "[FY 2025-26]"), " went in by its due date."],
+    body: "Every due date sits on a shared tracker you can open any time. You get a WhatsApp reminder before we need anything from you, and a monthly summary of what was filed and paid.",
+    // Addendum 2 §2, placed after "How we keep it on time". The year (B6) is confirmed in the
+    // client's key facts (9 Dec 2026): "100% of returns filed on time in FY 2025-26".
+    record: `Every return we filed in ${formatFY(2025)} went in by its due date.`,
   },
   fees: {
     title: "Fees",
@@ -258,18 +233,15 @@ export const COMPLIANCE_PAGE: CompliancePage = {
 
 // SME IPO Readiness & Due Diligence (/ipo-readiness), brief p.16–17.
 export const IPO_PAGE: IpoPage = {
-  whoFor: [
-    "Promoter companies at ₹",
-    pending("A13", "[25–250]"),
-    " Cr turnover planning to list in the next 12–36 months, and companies whose merchant banker has already flagged gaps.",
-  ],
+  whoFor:
+    "Promoter companies planning to list in the next 12–36 months, and companies whose merchant banker has already flagged gaps.",
   readiness: [
     {
-      title: ["Readiness assessment (", pending("A13", "[2–4]"), " weeks)."],
+      title: "Readiness assessment.",
       body: "Eligibility against the exchange's current criteria, a gap list across financials, tax and governance, and a written report with a realistic timeline.",
     },
     {
-      title: ["Clean-up (", pending("A13", "[3–9]"), " months)."],
+      title: "Clean-up.",
       body: "Accounting policies, related-party transactions, revenue recognition, old debtors and inventory, statutory dues, GST and tax reconciliations.",
     },
     {
@@ -278,11 +250,7 @@ export const IPO_PAGE: IpoPage = {
     },
     {
       title: "Reporting and controls.",
-      body: [
-        "Month-end close in ",
-        CLOSE_DAY,
-        " days, monthly MIS, internal financial controls documented, support to your peer-reviewed auditor on restated financials.",
-      ],
+      body: "Month-end close on a set timetable, monthly MIS, internal financial controls documented, support to your peer-reviewed auditor on restated financials.",
     },
     {
       title: "Listing support.",
@@ -327,14 +295,12 @@ export const FUNDRAISING_PAGE: FundraisingPage = {
   steps: ["Readiness review", "Model and investment story", "Data room and diligence", "Close and report"],
 };
 
-// US Taxation (/us-tax-outsourcing), brief p.19–21. Sold to US CPA firms; prices in USD.
+// US Tax Preparation (/us-tax-outsourcing), brief p.19–21. Sold to US CPA firms; prices in USD.
 export const US_TAX_PAGE: UsTaxPage = {
-  trust: [
-    [pending("B7", "[X]"), " returns prepared last season"],
-    [pending("G1", "[Preparers hold active PTINs]")],
-    [pending("G5", "[X]"), " hours' overlap with US Eastern time"],
-    "NDA for every preparer",
-  ],
+  // The brief's other trust points wait for the client: "[X] returns prepared last season" (B7),
+  // "[Preparers hold active PTINs]" (G1) and "[X] hours' overlap with US Eastern time" (G5).
+  // Until then the strip repeats approved points from the service card.
+  trust: ["Works in your tax software", "White-label, under your brand", "NDA for every preparer"],
   whoFor:
     "Firms short of seasonal staff, firms that want year-round capacity for extensions and business returns, and firms building an offshore team without setting up their own entity in India.",
   // The brief asks to list only the forms the team prepares today (G4 confirms the bracketed ones).
@@ -342,31 +308,30 @@ export const US_TAX_PAGE: UsTaxPage = {
     { category: "Individuals", forms: "1040, 1040-NR, 1040-X, state returns" },
     { category: "Partnerships and S corporations", forms: "1065, 1120-S, with K-1s" },
     { category: "C corporations", forms: "1120" },
-    { category: "Trusts and estates", forms: [pending("G4", "[1041, 706]")] },
+    // "Trusts and estates [1041, 706]" and "Non-profits [990, 990-EZ]" are listed once G4 confirms them.
     { category: "International", forms: "FBAR (FinCEN 114), Form 8938, 5471, 5472" },
-    { category: "Non-profits", forms: [pending("G4", "[990, 990-EZ]")] },
     { category: "Extensions", forms: "4868, 7004, 8868" },
   ],
+  // Seat prices ("$[X]/month") and the volume threshold are unconfirmed (A5), so each seat is quoted on request.
   seats: [
     {
       seat: "Tax Associate",
-      price: ["$", pending("A5", "[X]"), "/month"],
+      price: "On request",
       role: "1040 data entry, business return input from client books, FBAR, missing-document lists, first-level checks",
     },
     {
       seat: "Tax Senior",
-      price: ["$", pending("A5", "[X]"), "/month"],
+      price: "On request",
       role: "Workpapers, individual, business and international returns, adjusting entries, first review of associates' work",
     },
     {
       seat: "Tax Manager",
-      price: ["$", pending("A5", "[X]"), "/month"],
+      price: "On request",
       role: "Review-ready returns, review of the team's work, research, planning and projections, client walkthroughs",
     },
   ],
   seatNotes: [
     "Full-time and dedicated.",
-    ["Volume pricing for ", pending("A5", "[100+]"), " returns a season."],
     "Same monthly rate year-round.",
   ],
   steps: [
@@ -378,27 +343,21 @@ export const US_TAX_PAGE: UsTaxPage = {
     },
     {
       title: "Full-season delivery.",
-      body: ["Returns arrive review-ready within ", pending("G5", "[24–48]"), " hours of complete documents."],
+      // The brief: "within [24–48] hours of complete documents"; the turnaround is unconfirmed (G5).
+      body: "Returns arrive review-ready once the documents are complete.",
     },
   ],
-  // Brief: list only what the team has used (G4).
-  software: [
-    { label: "Tax software", tools: [pending("G4", "[UltraTax CS, Lacerte, ProConnect, Drake, CCH Axcess, ProSeries]")] },
-    { label: "Document and workflow tools", tools: [pending("G4", "[SmartVault, ShareFile, TaxDome, Canopy, Karbon]")] },
-  ],
+  // Brief: list only what the team has used (G4). Until G4 confirms the product names
+  // ([UltraTax CS, Lacerte, ProConnect, Drake, CCH Axcess, ProSeries] and [SmartVault, ShareFile,
+  // TaxDome, Canopy, Karbon]), the page states the client's own line: the firm's own software.
+  software: [{ label: "Tax software", tools: "Your firm's own tax software." }],
   // SOC 2 / ISO 27001 is mentioned only if obtained (G6), so it is left out.
+  // The brief's WISP point ("[Written Information Security Plan (WISP) following IRS Publications
+  // 4557 and 5708 and the FTC Safeguards Rule, shared with your firm on request]") waits for the
+  // plan itself (G2); the consent-template sentence below waits for the template (G3).
   security: [
-    [
-      pending(
-        "G2",
-        "[Written Information Security Plan (WISP) following IRS Publications 4557 and 5708 and the FTC Safeguards Rule, shared with your firm on request]",
-      ),
-    ],
     "Multi-factor authentication on every system, named logins, no client data on personal email or devices, NDA for every team member",
-    [
-      "Section 7216: because we work outside the US, your firm must get each taxpayer's written consent before sharing return information with us. ",
-      pending("G3", "[We provide a consent template, and can work with SSNs masked.]"),
-    ],
+    "Section 7216: because we work outside the US, your firm must get each taxpayer's written consent before sharing return information with us.",
     "Returns are filed under your firm's EFIN. We never e-file on our own.",
   ],
 };

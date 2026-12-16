@@ -3,13 +3,13 @@
  * table (p.39–41, SEO-03), copied word for word. Only the eight routes the
  * brief covers are listed; other pages get their SEO when they are built.
  *
- * The lender count inside two descriptions comes from stats.ts ("[30]+",
- * Addendum 2 §2, pending B4), so it always matches the homepage counter.
+ * The lender count inside two descriptions comes from stats.ts ("30+",
+ * confirmed in the client's key facts, 9 Dec 2026), so it always matches the
+ * homepage counter.
  * Titles already end in "| Finient", so pages must set them as absolute titles
  * (not through the layout's "%s | Finient" template) to avoid a double suffix.
  */
 import { HOME_TITLE } from "../lib/brand.ts";
-import { pending } from "../lib/content/field.ts";
 import { LENDER_COUNT } from "./stats.ts";
 import type { Seo } from "./types/common.ts";
 
@@ -37,12 +37,9 @@ export const SEO: Readonly<Record<SeoRoute, Seo>> = {
   // Brief row "CFO Services".
   "/cfo-services": {
     title: "Virtual CFO Services for SMEs in Mumbai | Finient",
-    // The brief's SEO table writes "the 10th" unbracketed, but the MIS day is still pending everywhere else (A11).
-    description: [
-      "Part-time CFO for 10-250 Cr businesses: MIS by the ",
-      pending("A11", "[10th]"),
-      ", cash flow forecasts, budgets and bank meetings. Fixed monthly fee.",
-    ],
+    // The brief's SEO table says "MIS by the 10th", but the MIS day is unconfirmed everywhere else (A11),
+    // so the description says "monthly MIS" until it is confirmed.
+    description: "Part-time CFO for 10-250 Cr businesses: monthly MIS, cash flow forecasts, budgets and bank meetings. Fixed monthly fee.",
     keywords: ["virtual CFO services", "outsourced CFO India", "part-time CFO", "MIS reporting services"],
   },
   // Brief row "Capital Advisory".
@@ -81,7 +78,7 @@ export const SEO: Readonly<Record<SeoRoute, Seo>> = {
       "Investor-ready financial models, data rooms, diligence Q&A and term sheet review for startups and SMEs raising equity.",
     keywords: ["financial model for fundraising", "data room set-up", "term sheet review"],
   },
-  // Brief row "US Taxation".
+  // Brief row "US Taxation" (shown on the site as "US Tax Preparation").
   "/us-tax-outsourcing": {
     title: "US Tax Preparation Outsourcing for CPA Firms | Finient",
     description:

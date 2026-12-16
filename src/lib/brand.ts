@@ -23,9 +23,13 @@ export const HOME_TITLE = "Virtual CFO, Business Loans & Compliance | Finient";
 /** GEN-18: the one primary button label used everywhere. */
 export const PRIMARY_CTA = "Talk to a partner";
 
-/** GEN-11: one-line description (brief p.2). Default meta description. */
+/**
+ * GEN-11: one-line description. The client's short company profile
+ * ("Additional Info", 9 Dec 2026, §1), word for word: footer and default
+ * meta description.
+ */
 export const ONE_LINE_DESCRIPTION =
-  "Finient Growth Advisory is a Mumbai-based finance partner for growing businesses: outsourced CFO, business and home loans, and tax compliance under one roof.";
+  "Finient Growth Advisory is a Mumbai finance partner for growing businesses: outsourced CFO services, business and home loans through 30+ lenders, and tax compliance under one roof.";
 
 /**
  * GEN-10: the brief's recommended tagline. Final choice is PENDING CLIENT

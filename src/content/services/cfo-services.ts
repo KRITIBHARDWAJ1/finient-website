@@ -8,6 +8,7 @@ export const cfoServices: Service = {
   card: {
     title: "CFO Services",
     oneLine: "A senior finance head, part-time.",
+    summary: "A part-time CFO: monthly MIS, budgets, cash flow, and a partner in your bank and investor meetings.",
     ticks: ["Monthly MIS", "Budgets and cash flow", "Bank and investor meetings", "Review of your accounts team"],
   },
   hero: {

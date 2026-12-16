@@ -8,6 +8,7 @@ export const fundraising: Service = {
   card: {
     title: "Equity Fundraising Support",
     oneLine: "Numbers that hold up in investor diligence.",
+    summary: "Financial models, data rooms and diligence support for startups and SMEs raising capital.",
     ticks: ["Financial model", "Data room", "Term sheet review", "Investor reporting"],
   },
   hero: {

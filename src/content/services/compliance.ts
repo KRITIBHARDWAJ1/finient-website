@@ -8,6 +8,7 @@ export const compliance: Service = {
   card: {
     title: "Compliance",
     oneLine: "Every filing, on a calendar.",
+    summary: "Accounting in Tally or Zoho, plus GST, TDS, income tax, ROC and payroll filings on a tracked calendar.",
     ticks: ["Accounting in Tally/Zoho", "GST and TDS", "Income tax", "ROC and payroll"],
   },
   hero: {

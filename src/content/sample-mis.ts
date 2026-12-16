@@ -121,7 +121,8 @@ const manufacturing: Industry = {
 const logistics: Industry = {
   id: "logistics",
   label: "Logistics",
-  company: [pending("F1", "[Demo Logistics Co.]")],
+  // The fictional company's name comes from Finient (F1, "[Demo Logistics Co.]"); until then a plain label.
+  company: "Logistics company",
   ccLimit: 500,
   customers: ["Customer P", "Customer Q", "Customer R", "Customer S", "Customer T", "All others"],
   customerShare: [24, 18, 14, 11, 8, 25],
@@ -155,7 +156,7 @@ const logistics: Industry = {
 
 export const INDUSTRIES: readonly Industry[] = [manufacturing, logistics];
 
-/** "Draft dataset awaiting Finient's approval" (F2); a launch build fails while it is pending. */
+/** "Draft dataset awaiting Finient's approval" (F2). Tracked here; not shown on the page (the data is labelled fictional and illustrative). */
 export const DATASET_APPROVAL = pending("F2", "[Draft figures and notes, awaiting Finient's approval]");
 
 // ---------------------------------------------------------------------------
@@ -380,6 +381,7 @@ export const ISSUES: Readonly<Record<IndustryId, readonly { readonly finding: st
 
 /** Addendum 2 §7: cost structure (manufacturing), loans and cash. */
 export const COST_STRUCTURE_NOTE = "Customer A is a third of sales. Any customer above 30% gets a line in the Issues Log.";
+/** Unconfirmed (F2), so the "Term loan outstanding" row is not shown until Finient confirms it. */
 export const TERM_LOAN_OUTSTANDING = pending("F2", "[180]");
 
 /**
@@ -405,13 +407,12 @@ export function ebitdaBridge(v: MonthView) {
 
 /** /sample-mis page copy (brief p.30 and p.33), word for word; bracketed parts are pending. */
 export const SAMPLE_MIS_PAGE = {
-  h1: ["This is what lands in your inbox on the ", pending("A11", "[10th]"), " of every month."],
-  subhead: [
-    "A sample MIS for a fictional ",
-    pending("F3", "[manufacturing]"),
-    " company. Switch the industry or the month to see how the numbers and the notes change. ",
-    pending("F12", "[Clients receive it as an Excel pack, with a review call with a partner.]"),
-  ],
+  // Brief: "…on the [10th] of every month" (A11), "a fictional [manufacturing] company" (F3) and the
+  // closing sentence "[Clients receive it as an Excel pack, with a review call with a partner.]" (F12)
+  // are unconfirmed, so the copy leaves them out until the client confirms them.
+  h1: "This is what lands in your inbox every month.",
+  subhead:
+    "A sample MIS for a fictional company. Switch the industry or the month to see how the numbers and the notes change.",
   getThis: { kind: "enquiry", label: "Get this for your business", service: "cfo-services" },
   downloadLabel: "Download the Excel version",
   /** Downloadable sample pack contents (p.33). The files are pending (F4). */

@@ -12,7 +12,6 @@
  */
 import { useId, useState } from "react";
 import { COMPLIANCE_CALENDAR } from "@/content/tools";
-import { PendingMark } from "@/components/content/pending";
 import { PrimaryCtaLink, buttonClasses } from "@/components/ui/button";
 import { CalculatorLayout, ResultHero, ResultPanel } from "./tool-ui";
 
@@ -93,10 +92,8 @@ export function ComplianceCalendar() {
               <span aria-hidden="true" className={`size-5 shrink-0 rounded ${HATCH}`} />
               Date awaiting verification
             </div>
-            <p className="mt-6 border-t border-cream/15 pt-5 text-base leading-7 text-white">
-              Due dates: <PendingMark value={COMPLIANCE_CALENDAR.dueDates} />
-            </p>
-            <p className="mt-2 text-[0.9375rem] leading-6 text-cream/75">
+            {/* Due dates come only from Finient's verified sheet (COMPLIANCE_CALENDAR.dueDates, F7). */}
+            <p className="mt-6 border-t border-cream/15 pt-5 text-[0.9375rem] leading-6 text-cream/75">
               This calendar shows no dates until Finient has verified them. A wrong date does more harm than no date.
             </p>
           </ResultPanel>

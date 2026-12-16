@@ -108,7 +108,7 @@ export function ServiceIndex({ band, services }: { band: Band<"services">; servi
                 <span className="capsule h-2.5 w-full scale-x-[0.3] bg-ash transition-[transform,background-color] duration-500 group-hover:scale-x-[0.6] group-open:scale-x-100 group-open:bg-gold motion-reduce:transition-none" />
               </span>
               <span className="row-start-3 text-[1.0625rem] text-graphite lg:col-start-3 lg:row-start-1 lg:text-lg">
-                {service.card.oneLine}
+                {service.card.summary}
               </span>
               <PlusMinus className="col-start-2 row-span-3 row-start-1 bg-cream group-open:bg-navy group-open:text-white lg:col-start-4 lg:row-span-1" />
             </summary>
@@ -372,7 +372,7 @@ export function IndustryChips({ band, sectors }: { band: Band<"industries">; sec
 }
 
 /**
- * Band 12: the two partners (Addendum 2 §3). Photos are pending, so monogram
+ * Band 12: the two partners (Addendum 2 §3) with their short profiles (9 Dec 2026). Photos are pending, so monogram
  * initials stand in, never a stock photo; the monogram is decorative.
  */
 export function PartnerCards({ band, partners }: { band: Band<"people">; partners: readonly Person[] }) {
@@ -400,6 +400,7 @@ export function PartnerCards({ band, partners }: { band: Band<"people">; partner
               {person.homeLine.kind === "confirmed" ? (
                 <p className="mt-5 text-xl font-medium leading-snug">{person.homeLine.value}</p>
               ) : null}
+              {person.shortProfile ? <p className="mt-4 text-[1.0625rem] leading-7 text-graphite">{person.shortProfile}</p> : null}
               {person.tags.kind === "confirmed" ? (
                 <ul className="mt-5 flex flex-wrap gap-1.5">
                   {person.tags.value.map((tag) => (

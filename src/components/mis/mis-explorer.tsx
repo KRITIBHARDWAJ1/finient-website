@@ -15,12 +15,10 @@
 import { useId, useState, type ReactNode } from "react";
 import {
   COST_STRUCTURE_NOTE,
-  DATASET_APPROVAL,
   INDUSTRIES,
   ISSUES,
   MONTHS,
   MONTH_LABELS,
-  TERM_LOAN_OUTSTANDING,
   ebitdaBridge,
   monthView,
   notes,
@@ -28,7 +26,7 @@ import {
   type IndustryId,
 } from "@/content/sample-mis";
 import { formatLakhFigure } from "@/lib/format/inr";
-import { CopyText, PendingMark } from "@/components/content/pending";
+import { CopyText } from "@/components/content/pending";
 import { CheckIcon } from "@/components/ui/icons";
 import { CHART_GOLD, ChartFigure, ColumnsVsTarget, HorizontalBars, LineVsLimit, NAVY, SLATE, Waterfall } from "@/components/charts/chart-kit";
 import { BeforeAfter } from "./before-after";
@@ -100,9 +98,6 @@ export function MisExplorer({ initialIndustry = "manufacturing" as IndustryId })
           <p className="flex items-start gap-2 text-navy/80">
             <CheckIcon className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={2} />
             {industry.tallyCheck}
-          </p>
-          <p className="text-[0.9375rem] text-navy/70">
-            <PendingMark value={DATASET_APPROVAL} />
           </p>
         </div>
       </div>
@@ -417,14 +412,7 @@ function FullMisTables({ v, industryId }: { v: ReturnType<typeof monthView>; ind
               <dd className="tabular-nums">{val}</dd>
             </div>
           ))}
-          {industryId === "manufacturing" ? (
-            <div className="flex justify-between gap-4 py-2.5">
-              <dt>Term loan outstanding</dt>
-              <dd className="tabular-nums">
-                ₹<PendingMark value={TERM_LOAN_OUTSTANDING} /> lakh
-              </dd>
-            </div>
-          ) : null}
+          {/* "Term loan outstanding" returns once its figure is confirmed (TERM_LOAN_OUTSTANDING, F2). */}
         </dl>
         <IssuesLog industryId={industryId} />
       </section>
@@ -532,14 +520,7 @@ function FullYear({ industryId }: { industryId: IndustryId }) {
               <dt>Bank balance</dt>
               <dd className="tabular-nums">{lakh(march.cash)}</dd>
             </div>
-            {industryId === "manufacturing" ? (
-              <div className="flex justify-between gap-4 py-2.5">
-                <dt>Term loan outstanding</dt>
-                <dd className="tabular-nums">
-                  ₹<PendingMark value={TERM_LOAN_OUTSTANDING} /> lakh
-                </dd>
-              </div>
-            ) : null}
+            {/* "Term loan outstanding" returns once its figure is confirmed (TERM_LOAN_OUTSTANDING, F2). */}
           </dl>
         </section>
         <section aria-label="Issues log">

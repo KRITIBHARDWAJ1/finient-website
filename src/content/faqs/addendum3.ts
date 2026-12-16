@@ -16,7 +16,6 @@ import { pending } from "../../lib/content/field.ts";
 import { LENDER_COUNT } from "../stats.ts";
 import type { Faq } from "../types/faq.ts";
 
-const MIS_DAY = pending("A11", "[10th]");
 
 // 1. About Finient
 export const ABOUT_FAQS = {
@@ -44,11 +43,10 @@ export const ABOUT_FAQS = {
   location: {
     id: "about-location",
     question: "Where are you based? Do you work outside Mumbai?",
-    answer: [
-      "Our office is in Mulund, Mumbai. Most of our work happens online, so we work with clients across India. We visit in person for the kick-off and for bank meetings in ",
-      pending("A8", "[Mumbai, Thane, Navi Mumbai and Pune]"),
-      ".",
-    ],
+    // Addendum 3 adds: "We visit in person for the kick-off and for bank meetings in [Mumbai, Thane,
+    // Navi Mumbai and Pune]." The cities are unconfirmed (A8), so that sentence waits for them.
+    answer:
+      "Our office is in Mulund, Mumbai. Most of our work happens online, so we work with clients across India.",
   },
   gettingStarted: {
     id: "about-getting-started",
@@ -57,8 +55,9 @@ export const ABOUT_FAQS = {
     list: [
       "A 20-minute call with a partner. No preparation needed.",
       "A free finance health check or loan eligibility review, with a written list of what to fix first.",
-      ["A proposal with a fixed fee within ", pending("A11", "[2]"), " working days."],
-      ["Onboarding in about ", pending("A11", "[2]"), " weeks."],
+      // Addendum 3: "within [2] working days" and "in about [2] weeks"; both unconfirmed (A11).
+      "A proposal with a fixed fee.",
+      "Onboarding, with your first MIS.",
     ],
   },
   dataSafety: {
@@ -94,9 +93,8 @@ export const CFO_FAQS = {
     id: "cfo-monthly",
     question: "What do we get every month?",
     answer: [
-      "An MIS pack by the ",
-      MIS_DAY,
-      ": revenue against target, gross margin, EBITDA, working capital, and debtors and creditors ageing, with a note on what each number means and what to do about it. You also get a 13-week cash flow, a compliance tracker and a review call with a partner.",
+      // Addendum 3: "An MIS pack by the [10th]"; the day is unconfirmed (A11).
+      "A monthly MIS pack: revenue against target, gross margin, EBITDA, working capital, and debtors and creditors ageing, with a note on what each number means and what to do about it. You also get a 13-week cash flow, a compliance tracker and a review call with a partner.",
     ],
   },
   cost: {
@@ -170,13 +168,10 @@ export const BUSINESS_LOAN_FAQS: readonly Faq[] = [
   {
     id: "loans-timeline",
     question: "How long does it take?",
-    answer: [
-      "Renewals and enhancements usually take ",
-      pending("A12", "[3–6]"),
-      " weeks; new term loans ",
-      pending("A12", "[4–10]"),
-      " weeks. The biggest factor is how ready your documents are, which is why we prepare the file before going to any lender.",
-    ],
+    // Addendum 3 opens with "Renewals and enhancements usually take [3–6] weeks; new term loans
+    // [4–10] weeks." The durations are unconfirmed (A12), so the answer starts with the deciding factor.
+    answer:
+      "It depends on the lender and the facility. The biggest factor is how ready your documents are, which is why we prepare the file before going to any lender.",
   },
   {
     id: "loans-credit-score",
@@ -265,11 +260,9 @@ export const COMPLIANCE_FAQS: readonly Faq[] = [
   {
     id: "compliance-tracker",
     question: "How will we know what's due and when?",
-    answer: [
-      "Every due date sits on a shared tracker you can open at any time. We send a WhatsApp reminder ",
-      pending("A11", "[7]"),
-      " days before we need anything from you, and a monthly summary of what was filed and paid.",
-    ],
+    // Addendum 3: "a WhatsApp reminder [7] days before"; the lead time is unconfirmed (A11).
+    answer:
+      "Every due date sits on a shared tracker you can open at any time. We send a WhatsApp reminder before we need anything from you, and a monthly summary of what was filed and paid.",
   },
 ];
 
@@ -284,11 +277,10 @@ export const IPO_FAQS: readonly Faq[] = [
   {
     id: "ipo-timeline",
     question: "How long does preparation take?",
-    answer: [
-      "Most companies need ",
-      pending("A13", "[12–24]"),
-      " months from the readiness assessment to filing. Three years of clean, restated financials is usually the longest part.",
-    ],
+    // Addendum 3 opens with "Most companies need [12–24] months from the readiness assessment to
+    // filing." The range is unconfirmed (A13); the readiness assessment gives each company its own timeline.
+    answer:
+      "It depends on where your books, tax records and governance stand today; the readiness assessment gives you a realistic timeline. Three years of clean, restated financials is usually the longest part.",
   },
   {
     id: "ipo-merchant-banker",

@@ -12,7 +12,6 @@ import { businessLoanMeaning } from "@/lib/finance/explain";
 import { BUSINESS_LOAN_EXAMPLE } from "@/lib/finance/examples";
 import { BUSINESS_LOAN_RANGE_ASSUMPTION, CALCULATOR_DEFAULTS } from "@/content/tools";
 import { formatINRShort } from "@/lib/format/inr";
-import { PendingMark } from "@/components/content/pending";
 import { CtaButton, PrimaryCtaLink } from "@/components/ui/button";
 import { SplitBar } from "./result-visuals";
 import {
@@ -112,11 +111,8 @@ export function BusinessLoanCalculator() {
             unit="percent"
             error={f.errors.ratePct}
             scale={{ min: 6, max: 24, step: 0.25 }}
-            aside={
-              <>
-                Default <PendingMark value={D.businessLoanRate.pending} />, editable.
-              </>
-            }
+            // The default rate is unconfirmed (A15), so the hint doesn't name it as Finient's figure.
+            aside="Change it to the rate your lender quotes."
           />
         </div>
       }

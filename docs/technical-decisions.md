@@ -436,3 +436,30 @@ Each interaction answers a specific visitor question; none is decorative.
   - Esc or the close button dismisses it for the rest of the visit. This uses session storage only, and the site carries on if storage is blocked.
   - It rises in and its chart draws only when motion is allowed. Under reduced motion it simply appears.
 - **"Try it free"** is a secondary button. The primary button text stays "Talk to a partner".
+
+## TD-37 — Client content update from "Additional Info" (9 Dec 2026) — **Decided** (2026-12-16)
+
+- **Source.** `docs/Additional Info 09.12.26.docx` (kept locally, not in Git): company profile in three lengths, one line per service, key facts, partner short profiles and the associate rule.
+- **Service descriptions.** A new `card.summary` field holds the client's one line per service, word for word. It is used wherever a service is described: the homepage "What we do" index, service cards, the Services mega-menu, related services and the Service JSON-LD. `card.oneLine` keeps the brief's short tagline for the eyebrow beside each service hero, where a full sentence would not fit the uppercase style. No layout changed.
+- **US Tax Preparation.** The visible name replaces "US Taxation" (header, footer, cards, FAQ group, enquiry form). The route stays `/us-tax-outsourcing`, so no redirect is needed. An associate's role line ("Associate · Audit Readiness and US Taxation") is Addendum 2's description of that person's expertise, not the service name, so it is unchanged.
+- **Partners.** An optional `shortProfile` on `Person` holds each partner's short profile, shown on the homepage people band and the About page. The Team page keeps the full bios. Associates have none.
+- **Confirmed values.** The lender count becomes "30+" (B4). The Lending Partners page lists 30 names, and a test keeps the list at 30 or more. The compliance year becomes FY 2025-26 (B6), even though the client's document still brackets it, on the project owner's instruction. The wider team line uses "25+" (C5) from `stats.ts`.
+- **Wording kept as supplied.** The company profile says ₹750 crore "arranged"; the key facts say "disbursed". Each stays where the client used it.
+- **pending-data.md.** It is not in this working copy. B4, B6 and C5 must be marked supplied there, with the date, when it is next updated.
+
+## TD-38 — No pending placeholders in public copy — **Decided** (2026-12-16)
+
+- **What.** Copy no longer shows the brief's bracketed values ("[10th]", "[2] weeks", "[31 October 2026]" and so on) as visible placeholders. This replaces the visible-placeholder approach of TD-10 for page copy. Each sentence that relied on an unconfirmed value is rewritten so it stays true without it, or the item is left out until confirmed. No figure, date or timeline is invented.
+- **Tracking stays.** A code comment beside each rewrite keeps the brief's wording and its pending-data ID, so the value can be restored once the client confirms it. Fields that are still `pending(...)` but not shown (contact details, the as-of date, the dataset approval, the term loan figure, the compliance due dates, calculator defaults) keep their IDs and launch guards.
+- **How it shows.**
+  - Contact details render only once confirmed, as in the footer.
+  - The as-of line shows the date only once B16 is confirmed.
+  - Rows and points that can't be stated without the value are hidden: the US forms rows, the trust points, the WISP point, the term-loan row and "Time to start".
+  - FAQ questions whose whole answer is pending use `hiddenUntil`.
+- **Kept on purpose.**
+  - The grey testimonial blocks (client request, Addendum 2 §6; no text).
+  - Monogram initials in place of photos.
+  - The honest "preview, not connected" notices on the enquiry and download forms, which must stay until delivery is connected (E1).
+  - Screen-reader text "(not yet available)" on links to pages that don't exist yet.
+  - The internal `/design-system` page (TD-19).
+- **Tests.** Sweep tests fail if any homepage band, service page or visible service FAQ holds a pending value.

@@ -8,6 +8,7 @@ export const ipoReadiness: Service = {
   card: {
     title: "SME IPO Readiness & Due Diligence",
     oneLine: "Get listing-ready before you appoint the banker.",
+    summary: "Getting listing-ready for BSE SME or NSE Emerge, and financial and tax due diligence for deals.",
     ticks: ["Readiness check", "Restated numbers support", "Governance set-up", "Due diligence"],
   },
   hero: {

@@ -4,8 +4,8 @@
  * (p.9), the promise the form makes.
  *
  * Contact details: the registered office is confirmed (Addendum 2 §1); phone,
- * email, WhatsApp, hours and map link are still to come (D6) and show as
- * marked placeholders. The form is a preview until a CRM is chosen (E1): it
+ * email, WhatsApp, hours and map link are still to come (D6) and are not
+ * shown until confirmed. The form is a preview until a CRM is chosen (E1): it
  * says so, and a launch build fails here until delivery is connected (TD-23).
  */
 import { Suspense } from "react";
@@ -15,7 +15,6 @@ import { SITE, formatAddress } from "@/content/site";
 import { ENQUIRY_DELIVERY } from "@/lib/lead/enquiry";
 import { assertNotPendingAtLaunch } from "@/lib/launch";
 import { Container } from "@/components/layout/container";
-import { PendingMark } from "@/components/content/pending";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
@@ -41,12 +40,14 @@ function howWeStart() {
   return band;
 }
 
+/** One office detail. Nothing renders until the client confirms it (D6), as in the footer. */
 function Detail<T>({ term, field, format }: { term: string; field: Field<T>; format: (v: T) => string }) {
+  if (field.kind === "pending") return null;
   return (
     <div className="border-t border-cream/15 py-5">
       <dt className="text-xs uppercase tracking-[0.14em] text-cream/55">{term}</dt>
       <dd className="mt-2 leading-7 text-cream/90">
-        {field.kind === "pending" ? <PendingMark value={field} label={term} /> : format(field.value)}
+        {format(field.value)}
       </dd>
     </div>
   );
@@ -92,7 +93,7 @@ export default function ContactPage() {
         </Container>
       </section>
 
-      {/* What happens after an enquiry: the brief's four steps, with its pending numbers. */}
+      {/* What happens after an enquiry: the brief's four steps. */}
       <Section tone="cream" labelledBy="start-heading">
         <SectionHeading id="start-heading" title={start.title} />
         <StepList steps={start.steps} className="mt-14" />

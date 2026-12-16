@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Enquiry form (T8, LEAD-04…06). India: two steps; US Taxation: its own
+ * Enquiry form (T8, LEAD-04…06). India: two steps; US Tax Preparation: its own
  * fields (brief p.37–38). Validated in the browser step by step and again on
  * the server (submitEnquiry).
  *
@@ -220,7 +220,7 @@ function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?
           <input id="name" name="name" autoComplete="name" className={INPUT} aria-invalid={!!errors.name} aria-describedby={describedBy("name", errors.name)} />
         </Field>
         <Field id="mobile" label="Mobile (WhatsApp)" error={errors.mobile}>
-          <input id="mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" className={INPUT} aria-invalid={!!errors.mobile} aria-describedby={describedBy("mobile", errors.mobile)} />
+          <input id="mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel" placeholder="10-digit mobile number" className={INPUT} aria-invalid={!!errors.mobile} aria-describedby={describedBy("mobile", errors.mobile)} />
         </Field>
         <Field id="email" label="Email" error={errors.email}>
           <input id="email" name="email" type="email" autoComplete="email" className={INPUT} aria-invalid={!!errors.email} aria-describedby={describedBy("email", errors.email)} />
@@ -270,7 +270,7 @@ function IndiaForm({ submitLabel, preselect }: { submitLabel: string; preselect?
             </p>
           ) : null}
           <p className="mt-3 text-[0.9375rem] text-graphite">
-            For US tax outsourcing,{" "}
+            For US Tax Preparation,{" "}
             <SmartLink href="/contact?service=us-tax-outsourcing" className="underline decoration-gold underline-offset-4">
               use the US firm form
             </SmartLink>
